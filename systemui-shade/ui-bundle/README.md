@@ -11,7 +11,7 @@ working files from these five modules using a pinned launcher APK:
 - `hifi_n6iii_status_icons`: Cayin status icons and boot priority script.
 - `hifi_n6iii_navigation_icons`: three-button navigation icons.
 
-`prebuilt/` contains the pinned launcher and overlay APKs. Candidate 1.22 pins Hi-Fi Control 1.0.0-rc.3/code120010 with the permanent release certificate. Only module metadata and the embedded launcher changed from 1.21; boot scripts and RROs are unchanged. RC3 APK and theme 1.6.3 were tested on Cayin over installed Bundle 1.21. The newly packaged 1.22 ZIP passed packaging checks but was not installed or reboot-tested: see [RC3 verification](../../docs/en/DEVICE_CHECK_RC3_2026-12-18.md).
+`prebuilt/` contains the pinned launcher and overlay APKs. Bundle 1.23 pins Hi-Fi Control 1.0.0-rc.4 (versionCode 120011) with the permanent release certificate. Compared with Bundle 1.22, the ZIP changes only the module metadata and embedded launcher. The RC4 bundle passed packaging checks. Refer to the release notes for device verification.
 `prebuilt.sha256` records their hashes. Run `sh build-module.sh` here to build
 `build/hifi-n6iii-ui-bundle.zip`. The build checks the launcher's package,
 `versionCode`, `versionName`, and SHA-256 signing certificate fingerprint.

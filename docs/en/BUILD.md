@@ -29,9 +29,9 @@ For terminal builds, set `JAVA_HOME` to JDK 17 and, if needed, `ANDROID_SDK_ROOT
 
 The first build needs internet access for dependencies. Use `--offline` only with a populated cache. Debug builds are not needed for a release.
 
-Output: `build/outputs/apk/hifiWithQuickstep/release/Hi-Fi-Control-1.0.0-rc.3.apk`. The version no longer depends on Git/CI. The root `release.properties` defines versionName 1.0.0-rc.3 and versionCode 120010. Also check `output-metadata.json`. This is the **application version, not the Cayin firmware version**.
+Output: `build/outputs/apk/hifiWithQuickstep/release/Hi-Fi-Control-1.0.0-rc.4.apk`. The version no longer depends on Git/CI. The root `release.properties` defines versionName 1.0.0-rc.4 and versionCode 120011. Also check `output-metadata.json`. This is the **application version, not the Cayin firmware version**.
 
-Increase versionCode for every distributed update, including RC and final releases. The sequence continues after the old 120005; the next release must use at least 120011. versionName follows the application's own sequence, such as 1.0.0-rc.2 → 1.0.0-rc.3 → 1.0.0. See [Android versioning](https://developer.android.com/studio/publish/versioning).
+Increase versionCode for every distributed update, including RC and final releases. The sequence continues after the old 120005; the next release must use at least 120012. versionName follows the application's own sequence, such as 1.0.0-rc.3 → 1.0.0-rc.4 → 1.0.0. See [Android versioning](https://developer.android.com/studio/publish/versioning).
 
 ## Signing
 
