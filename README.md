@@ -8,23 +8,29 @@
 
 The project combines a home screen, collection carousel, music library, queue, playback, device settings and a custom lock screen. It supports DLNA output to network MediaRenderers, including WiiM Ultra. It uses the stock Cayin firmware and audio stack; it does not include a replacement kernel or audio drivers.
 
-Current release candidate: **1.0.0-rc.1** (versionCode 120006). The required Cayin firmware version remains **1.7**.
+Current release candidate: **1.0.0-rc.2** (versionCode 120007). The required Cayin firmware version remains **1.7**.
 
-**English UI:** available in the current 1.0.0-rc.2 source tree; the published RC1 APK predates it. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
+**English and Russian UI:** included in RC2. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
 
-[Download RC 1.0.0-rc.1](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.1) · [Device verification](docs/en/DEVICE_CHECK_2026-12-18.md)
+[Download RC 1.0.0-rc.2](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.2) · [Device verification](docs/en/DEVICE_CHECK_RC2_2026-12-18.md)
 
 ## Screenshots
 
-Real screenshots captured on a Cayin N6iii running Hi-Fi Control **1.0.0-rc.1**, theme **1.6.0**, R202 and official firmware 1.7. These captures show the Russian interface. Click an image to view the original.
+Real English screenshots captured on Cayin N6iii with **Hi-Fi Control 1.0.0-rc.2**, R202 and official firmware 1.7. Click an image to view the original. Russian screenshots remain in the [Russian README](README.ru.md).
 
 | Collection | Now playing | Music library |
 |:---:|:---:|:---:|
-| <a href="docs/screenshots/collection.png"><img src="docs/screenshots/collection.png" width="240" alt="Album collection with a cover carousel and mini-player"></a> | <a href="docs/screenshots/now-playing.png"><img src="docs/screenshots/now-playing.png" width="240" alt="Now playing with album art, FLAC quality and playback controls"></a> | <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="240" alt="Track library with album art and HR and SR quality badges"></a> |
+| <a href="docs/screenshots/en/collection.png"><img src="docs/screenshots/en/collection.png" width="240" alt="Collection carousel and mini-player"></a> | <a href="docs/screenshots/en/now-playing.png"><img src="docs/screenshots/en/now-playing.png" width="240" alt="Now playing with FLAC quality and playback controls"></a> | <a href="docs/screenshots/en/library.png"><img src="docs/screenshots/en/library.png" width="240" alt="Music library with artwork and HR/SR badges"></a> |
 
-| Lock screen | Notification shade | Themed Android settings |
+| Lock screen | Apps | Playback queue |
 |:---:|:---:|:---:|
-| <a href="docs/screenshots/lock-screen.png"><img src="docs/screenshots/lock-screen.png" width="240" alt="Custom lock screen with a clock, player controls and notifications"></a> | <a href="docs/screenshots/notification-shade.png"><img src="docs/screenshots/notification-shade.png" width="240" alt="Partially expanded notification shade with five tiles, brightness and media controls"></a> | <a href="docs/screenshots/android-settings.png"><img src="docs/screenshots/android-settings.png" width="240" alt="Stock Android settings with the graphite Hi-Fi Control theme"></a> |
+| <a href="docs/screenshots/en/lock-screen.png"><img src="docs/screenshots/en/lock-screen.png" width="240" alt="Lock screen with player and notifications"></a> | <a href="docs/screenshots/en/apps.png"><img src="docs/screenshots/en/apps.png" width="240" alt="Installed applications"></a> | <a href="docs/screenshots/en/queue.png"><img src="docs/screenshots/en/queue.png" width="240" alt="Playback queue with current track"></a> |
+
+System styling below uses **theme 1.6.0**, unchanged in this release. These two earlier captures show the Russian Android interface.
+
+| Notification shade | Themed Android settings |
+|:---:|:---:|
+| <a href="docs/screenshots/notification-shade.png"><img src="docs/screenshots/notification-shade.png" width="240" alt="Graphite notification shade"></a> | <a href="docs/screenshots/android-settings.png"><img src="docs/screenshots/android-settings.png" width="240" alt="Themed stock Android settings"></a> |
 
 The shade and stock Settings styling require UI Bundle and the LSPosed theme APK. Installing the launcher APK alone does not apply this styling. See [installation](docs/en/INSTALL.md).
 
@@ -64,11 +70,11 @@ The app and the `:hifi` library are packaged into one APK. The SystemUI support 
 
 ## Release status
 
-**1.0.0-rc.1 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
+**1.0.0-rc.2 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
 
 First-time root provisioning and boot partition recovery still need separate verification. Use an original image from the exact installed firmware, not someone else's patched image. A standalone APK installation does not grant the system integration provided by UI Bundle.
 
-The device check recorded a native `SIGABRT` in a process named `init` during boot. Its cause and connection to this RC have not been established. See the [verification report and limitations](docs/en/DEVICE_CHECK_2026-12-18.md).
+The device check recorded a native `SIGABRT` in a process named `init` during boot. Its cause and connection to this RC have not been established. See the [verification report and limitations](docs/en/DEVICE_CHECK_RC2_2026-12-18.md).
 
 ## Attribution and license
 
