@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess, json
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'reviews/2026-12-18-component-refactor/host'
-SRC = ROOT / 'hifi/src/main/java/dev/hificontrol/n6launcher'
+SRC = ROOT / 'app/player-ui/src/main/java/dev/hificontrol/n6launcher'
 PKG = 'dev/hificontrol/n6launcher/'
 stubs = {
 'android/os/Looper.java': 'package android.os; public class Looper { public static Looper getMainLooper(){return new Looper();} }',

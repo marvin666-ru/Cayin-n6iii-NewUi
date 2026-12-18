@@ -120,3 +120,6 @@
 -dontwarn android.util.PathParser
 -dontwarn android.widget.RemoteViews$ColorResources
 -dontwarn android.widget.RemoteViews$InteractionHandler
+
+# VM-provided type referenced only by the compile-only Android 12 framework stubs.
+-dontwarn dalvik.system.CloseGuard

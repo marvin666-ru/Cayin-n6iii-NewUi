@@ -8,7 +8,7 @@
 
 - Android Studio с поддержкой AGP 8.13.2; Gradle Wrapper 8.13 уже в проекте.
 - JDK 17 для Gradle.
-- SDK Platforms 30, 31 и 36; Build Tools 35.0.0; Platform Tools.
+- SDK Platforms 31 и 36; Build Tools 35.0.0; Platform Tools.
 - Build Tools 36.0.0 для shell-упаковщиков и проверки подписей.
 - Для модулей: sh, zip, unzip, shasum; для локальных проверок публикации — Python 3.
 
@@ -24,7 +24,7 @@ Kotlin в проекте — 1.9.25, Compose compiler — 1.5.15. Приложе
 Для терминала задайте `JAVA_HOME` на JDK 17 и при необходимости `ANDROID_SDK_ROOT` на SDK. Локальный `local.properties` с `sdk.dir` создаётся Studio и не публикуется.
 
 ```sh
-./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
+./gradlew :assembleHifiWithQuickstepRelease :player-ui:lintRelease
 ```
 
 Первому запуску нужен интернет для зависимостей. `--offline` применим только при заполненном локальном кэше. Debug для выпуска не нужен.

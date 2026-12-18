@@ -11,8 +11,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reviews/2026-12-18-localization/host-test"
-SOURCE = ROOT / "hifi/src/main/java/dev/hificontrol/n6launcher"
-RES = ROOT / "hifi/src/main/res"
+SOURCE = ROOT / "app/player-ui/src/main/java/dev/hificontrol/n6launcher"
+RES = ROOT / "app/player-ui/src/main/res"
 
 
 def resources(locale):
@@ -36,13 +36,19 @@ for locale in ["values", "values-ru"]:
     for plural in plurals:
         assert any(x.attrib["quantity"] == "other" for x in plural), plural.attrib
 
-texts = "\n".join(p.read_text() for folder in [SOURCE, ROOT / "hifi-flavor/src"]
+texts = "\n".join(p.read_text() for folder in [SOURCE, ROOT / "app/src/main/java"]
                   for p in folder.rglob("*") if p.suffix in {".java", ".kt"})
 used = set(re.findall(r"R\.string\.(hifi_\w+)", texts))
-assert used == en.keys(), {"missing": sorted(used - en.keys()), "unused": sorted(en.keys() - used)}
+product_en = {x.attrib["name"] for x in ET.parse(ROOT / "app/src/product/res/values/strings.xml").getroot()
+              if x.attrib.get("name", "").startswith("hifi_")}
+product_ru = {x.attrib["name"] for x in ET.parse(ROOT / "app/src/product/res/values-ru/strings.xml").getroot()
+              if x.attrib.get("name", "").startswith("hifi_")}
+assert product_en == product_ru, "Missing overview translation"
+assert used == en.keys() | product_en, {"missing": sorted(used - en.keys() - product_en),
+                                      "unused": sorted((en.keys() | product_en) - used)}
 assert "getBooleanExtra(\"output_remote\", false)" in texts
 assert not re.search(r"hifi_this_player_\w+\)\.equals\(selectedOutputName\)", texts)
-assert "UiText.initialize(this)" in (ROOT / "lawnchair/src/app/lawnchair/LawnchairApp.kt").read_text()
+assert "UiText.initialize(this)" in (ROOT / "app/src/main/java/app/lawnchair/LawnchairApp.kt").read_text()
 
 OUT.mkdir(parents=True, exist_ok=True)
 def write(name, value):

@@ -40,12 +40,14 @@
 - [Откат и проверки на устройстве](docs/RECOVERY.md)
 - [Подготовка выпуска для GitHub](docs/RELEASING.md)
 
+[Структура единого проекта](docs/PROJECT_STRUCTURE.md)
+
 ## Состав
 
 | Компонент | Исходники | Назначение |
 |---|---|---|
-| Hi-Fi Control | `hifi/`, `hifi-flavor/` и корневой Gradle-проект | Оболочка, плеер, медиатека, настройки |
-| Launcher3 / Lawnchair / Quickstep | `src/`, `lawnchair/`, `quickstep/` | Домашний экран, недавние и системная навигация |
+| Hi-Fi Control | `app/player-ui/`, `app/src/product/` и корневой Gradle-проект | Оболочка, плеер, медиатека, настройки |
+| Launcher3 / Lawnchair / Quickstep | `app/src/main/java/` | Домашний экран, недавние и системная навигация |
 | UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: системная установка оболочки, права, RRO |
 | UI Performance | [modules/ui-performance](modules/ui-performance/README.md) | Необязательный Magisk-модуль CPU/GPU |
 | Hi-Fi System Theme | `systemui-shade/hook-probe/` | APK для LSPosed: шторка и штатные настройки |
@@ -54,10 +56,10 @@ Magisk и LSPosed — сторонние зависимости, не наши �
 
 ## Быстрый старт для разработчика
 
-Откройте корень проекта в Android Studio. Используйте JDK 17, SDK Platforms 30, 31 и 36, Build Tools 35.0.0. Для упаковщиков модулей дополнительно нужны Build Tools 36.0.0.
+Откройте корень проекта в Android Studio. Используйте JDK 17, SDK Platforms 31 и 36, Build Tools 35.0.0. Для упаковщиков модулей дополнительно нужны Build Tools 36.0.0.
 
 ```sh
-./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
+./gradlew :assembleHifiWithQuickstepRelease :player-ui:lintRelease
 ```
 
 Продукт — `hifiWithQuickstepRelease`, пакет — `dev.hificontrol.n6launcher`. Результат находится в `build/outputs/apk/hifiWithQuickstep/release/`. Без локальной настройки подписи release APK не подписан.

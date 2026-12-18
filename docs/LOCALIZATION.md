@@ -10,8 +10,8 @@
 
 Исходники:
 
-- `hifi/src/main/res/values/ui_strings.xml` — английский.
-- `hifi/src/main/res/values-ru/ui_strings.xml` — русский.
+- `app/player-ui/src/main/res/values/ui_strings.xml` — английский.
+- `app/player-ui/src/main/res/values-ru/ui_strings.xml` — русский.
 - В обоих наборах есть Android plurals для количества файлов и треков.
 - `UiText` читает текущие ресурсы Application, не удерживает Activity и не кэширует массивы переведённых надписей.
 - Старые единицы качества преобразуются при отображении; определение HR понимает старые и новые подписи.
@@ -21,7 +21,7 @@
 
 ```sh
 python3 tools/check-localization.py
-./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
+./gradlew :assembleHifiWithQuickstepRelease :player-ui:lintRelease
 ```
 
 Проверяются полнота ресурсов, параметры форматирования и совместимость старых подписей качества. Тестовая заглушка Application не заменяет проверку конфигурации и вёрстки Android на устройстве.

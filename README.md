@@ -44,12 +44,14 @@ The shade and stock Settings styling require UI Bundle and the LSPosed theme APK
 - [Rollback and device checks](docs/en/RECOVERY.md)
 - [Publishing a release](docs/en/RELEASING.md)
 
+[Unified project structure](docs/en/PROJECT_STRUCTURE.md)
+
 ## Source layout
 
 | Component | Sources | Purpose |
 |---|---|---|
-| Hi-Fi Control | `hifi/`, `hifi-flavor/` and the root Gradle project | Launcher UI, player, library and settings |
-| Launcher3 / Lawnchair / Quickstep | `src/`, `lawnchair/`, `quickstep/` | Home, recents and system navigation |
+| Hi-Fi Control | `app/player-ui/`, `app/src/product/` and the root Gradle project | Launcher UI, player, library and settings |
+| Launcher3 / Lawnchair / Quickstep | `app/src/main/java/` | Home, recents and system navigation |
 | UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: system launcher installation, permissions and RROs |
 | UI Performance | `modules/ui-performance/` | Optional CPU/GPU Magisk module |
 | Hi-Fi System Theme | `systemui-shade/hook-probe/` | LSPosed APK for the shade and stock Settings |
@@ -58,10 +60,10 @@ Magisk and LSPosed are third-party dependencies, not our modules. The theme APK 
 
 ## Developer quick start
 
-Open the project root in Android Studio. Use JDK 17, SDK Platforms 30, 31 and 36, and Build Tools 35.0.0. Module packaging also requires Build Tools 36.0.0.
+Open the project root in Android Studio. Use JDK 17, SDK Platforms 31 and 36, and Build Tools 35.0.0. Module packaging also requires Build Tools 36.0.0.
 
 ```sh
-./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
+./gradlew :assembleHifiWithQuickstepRelease :player-ui:lintRelease
 ```
 
 Build variant: `hifiWithQuickstepRelease`. Package: `dev.hificontrol.n6launcher`. Output: `build/outputs/apk/hifiWithQuickstep/release/`. Without a local signing configuration, the release APK is unsigned.

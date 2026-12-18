@@ -8,7 +8,7 @@ Supported device configuration: **Cayin N6iii / R202 / official firmware 1.7 / A
 
 - Android Studio supporting AGP 8.13.2; Gradle Wrapper 8.13 is included.
 - JDK 17 for Gradle.
-- SDK Platforms 30, 31 and 36; Build Tools 35.0.0; Platform Tools.
+- SDK Platforms 31 and 36; Build Tools 35.0.0; Platform Tools.
 - Build Tools 36.0.0 for shell packagers and signature verification.
 - Module tools: sh, zip, unzip and shasum. Publication checks also use Python 3.
 
@@ -24,7 +24,7 @@ The project uses Kotlin 1.9.25 and Compose compiler 1.5.15. The application comp
 For terminal builds, set `JAVA_HOME` to JDK 17 and, if needed, `ANDROID_SDK_ROOT` to the SDK. Studio creates the local `local.properties` with `sdk.dir`; do not commit it.
 
 ```sh
-./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
+./gradlew :assembleHifiWithQuickstepRelease :player-ui:lintRelease
 ```
 
 The first build needs internet access for dependencies. Use `--offline` only with a populated cache. Debug builds are not needed for a release.

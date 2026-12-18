@@ -10,8 +10,8 @@ The translation covers navigation, collection, library, queue, playback controls
 
 Sources:
 
-- `hifi/src/main/res/values/ui_strings.xml`: English.
-- `hifi/src/main/res/values-ru/ui_strings.xml`: Russian.
+- `app/player-ui/src/main/res/values/ui_strings.xml`: English.
+- `app/player-ui/src/main/res/values-ru/ui_strings.xml`: Russian.
 - Both locales have Android plurals for track/file counts.
 - `UiText` reads the current application resources; it holds no Activity and caches no translated label arrays.
 - Legacy cached quality units are converted for display; quality detection accepts the old and new labels.
@@ -21,7 +21,7 @@ Host check (Python 3 and JDK 17):
 
 ```sh
 python3 tools/check-localization.py
-./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
+./gradlew :assembleHifiWithQuickstepRelease :player-ui:lintRelease
 ```
 
 The host check verifies resource coverage, format placeholders and compatibility of cached quality labels. Its small Application test double does not replace Android configuration, layout or device testing.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Wrapper is intentionally pinned with AGP/Kotlin for the Android 12 hidden-API build.
+         This availability hint is not a compatibility failure; compiler upgrades are separate. -->
+    <issue id="AndroidGradlePluginVersion">
+        <ignore path="../../gradle/wrapper/gradle-wrapper.properties" />
+    </issue>
+</lint>
