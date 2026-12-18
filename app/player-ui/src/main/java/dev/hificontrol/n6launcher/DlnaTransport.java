@@ -41,6 +41,14 @@ final class DlnaTransport {
                 seconds / 60 % 60, seconds % 60);
         call("Seek", "<Unit>REL_TIME</Unit><Target>" + time + "</Target>");
     }
+    boolean seekPreservingPause(int positionMs) throws Exception {
+        // Read the renderer on the command worker, after any queued Pause or Play.
+        boolean wasPaused = "PAUSED_PLAYBACK".equals(state());
+        seek(positionMs);
+        if (wasPaused && "PLAYING".equals(state())) pause();
+        return wasPaused;
+    }
+
     String state() throws Exception { return value(call("GetTransportInfo", ""), "CurrentTransportState"); }
     int positionMs() throws Exception {
         String time = value(call("GetPositionInfo", ""), "RelTime");

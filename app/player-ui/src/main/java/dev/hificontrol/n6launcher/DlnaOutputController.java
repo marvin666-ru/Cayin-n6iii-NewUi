@@ -33,6 +33,7 @@ final class DlnaOutputController implements AutoCloseable {
     private int initialVolume = -1;
     private boolean initialVolumePending;
     private boolean playing, opening, closed, requestedStop;
+    private boolean pausedSeekPosition;
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (renderer == null || closed || opening) return;
@@ -50,7 +51,9 @@ final class DlnaOutputController implements AutoCloseable {
                     main.post(() -> {
                         if (ticket != generation || renderer == null) return;
                         int previousPosition = position;
-                        if (remotePosition >= 0) position = remotePosition;
+                        // WiiM may report the old RelTime until it starts playing again.
+                        if ("PLAYING".equals(state) || "STOPPED".equals(state)) pausedSeekPosition = false;
+                        if (remotePosition >= 0 && !pausedSeekPosition) position = remotePosition;
                         if ("PLAYING".equals(state)) playing = true;
                         else if ("PAUSED_PLAYBACK".equals(state)) playing = false;
                         else if ("STOPPED".equals(state)) {
@@ -109,7 +112,7 @@ final class DlnaOutputController implements AutoCloseable {
         if (server != null) { server.close(); server = null; }
         renderer = target; ownAddress = DlnaDiscovery.wifiAddress(context);
         transport = target == null || ownAddress == null ? null : new DlnaTransport(target, ownAddress);
-        playing = opening = requestedStop = false;
+        playing = opening = requestedStop = pausedSeekPosition = false;
         position = duration = 0; volume = -1;
         initialVolume = target == null ? -1 : context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
                 .getInt("dlna_default_volume", -1);
@@ -120,7 +123,7 @@ final class DlnaOutputController implements AutoCloseable {
     @android.annotation.SuppressLint("WakelockTimeout")
     void open(Uri uri, TrackMetadataStore.Track metadata, boolean autoPlay, int startMs) {
         if (transport == null) { listener.status(false, 0, UiText.get(R.string.hifi_not_connected_to_wi_fi_401223)); return; }
-        int ticket = ++generation; opening = true; playing = false; requestedStop = false;
+        int ticket = ++generation; opening = true; playing = false; requestedStop = pausedSeekPosition = false;
         if (!cpuLock.isHeld()) cpuLock.acquire();
         if (!wifiLock.isHeld()) wifiLock.acquire();
         position = startMs; duration = (int) Math.max(0, metadata.duration);
@@ -167,19 +170,29 @@ final class DlnaOutputController implements AutoCloseable {
     private void command(String action, int ms) {
         if (transport == null) return;
         int ticket = generation;
+        DlnaTransport active = transport;
         io.execute(() -> {
             try {
+                boolean seekWasPaused;
                 if ("play".equals(action)) {
                     applyInitialVolume(ticket);
-                    transport.play();
+                    active.play();
+                    seekWasPaused = false;
+                } else if ("pause".equals(action)) {
+                    active.pause();
+                    seekWasPaused = false;
+                } else {
+                    seekWasPaused = active.seekPreservingPause(ms);
                 }
-                else if ("pause".equals(action)) transport.pause();
-                else transport.seek(ms);
                 main.post(() -> {
                     if (ticket != generation) return;
                     if ("play".equals(action)) playing = true;
                     if ("pause".equals(action)) playing = false;
-                    if ("seek".equals(action)) position = ms;
+                    if ("seek".equals(action)) {
+                        position = ms;
+                        pausedSeekPosition = seekWasPaused;
+                        if (seekWasPaused) playing = false;
+                    }
                     listener.status(playing, position, "");
                     if (!main.hasCallbacks(poll)) main.postDelayed(poll, 1500);
                 });
@@ -194,7 +207,7 @@ final class DlnaOutputController implements AutoCloseable {
             try { old.stop(); }
             catch (Exception e) { android.util.Log.w("HiFiDlna", "Remote stop failed", e); }
         });
-        playing = false; opening = false;
+        playing = opening = pausedSeekPosition = false;
         if (server != null) { server.close(); server = null; }
         if (cpuLock.isHeld()) cpuLock.release();
         if (wifiLock.isHeld()) wifiLock.release();
@@ -203,7 +216,7 @@ final class DlnaOutputController implements AutoCloseable {
     private void fail(int ticket, Exception error) {
         main.post(() -> {
             if (ticket != generation) return;
-            playing = opening = false;
+            playing = opening = pausedSeekPosition = false;
             main.removeCallbacks(poll);
             if (server != null) { server.close(); server = null; }
             if (cpuLock.isHeld()) cpuLock.release();
