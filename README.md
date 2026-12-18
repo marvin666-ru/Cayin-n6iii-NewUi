@@ -8,13 +8,13 @@
 
 The project combines a home screen, collection carousel, music library, queue, playback, device settings and a custom lock screen. It supports DLNA output to network MediaRenderers, including WiiM Ultra. It uses the stock Cayin firmware and audio stack; it does not include a replacement kernel or audio drivers.
 
-Current release candidate: **1.0.0-rc.3** (versionCode 120010), with **UI Bundle 1.22** and **System Theme 1.6.3**. The required Cayin firmware version remains **1.7**.
+Current release candidate: **1.0.0-rc.4** (versionCode 120011), with **UI Bundle 1.23** and **System Theme 1.6.14**. The required Cayin firmware version remains **1.7**.
 
 **English and Russian UI:** included since RC2. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
 
-[Download RC 1.0.0-rc.3](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.3) · [Device verification and limits](docs/en/DEVICE_CHECK_RC3_2026-12-18.md)
+[Download RC 1.0.0-rc.4](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.4) · [Earlier RC3 device verification](docs/en/DEVICE_CHECK_RC3_2026-12-18.md)
 
-On `main`, the launcher separates queue editing, network settings and scan dialogs into dedicated controllers. The WiiM Ultra seek fix preserves pause and keeps the new position visible until playback resumes. Both seek modes were checked on Cayin N6iii / R202 with WiiM Ultra. The download link above points to the published RC3 assets. Build the current sources to get these changes.
+In RC4, the launcher separates queue editing, network settings and scan dialogs into dedicated controllers. The WiiM Ultra seek fix preserves pause and keeps the new position visible until playback resumes. Both seek modes were checked on Cayin N6iii / R202 with WiiM Ultra. Theme 1.6.14 fixes the lower edge of the brightness panel and keeps a swiped media card hidden in both shade layouts.
 
 ## Screenshots
 
@@ -74,7 +74,7 @@ The app and the `:player-ui` library are packaged into one APK. The SystemUI sup
 
 ## Release status
 
-**1.0.0-rc.3 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
+**1.0.0-rc.4 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
 
 First-time root provisioning and boot partition recovery still need separate verification. Use an original image from the exact installed firmware, not someone else's patched image. A standalone APK installation does not grant the system integration provided by UI Bundle.
 
