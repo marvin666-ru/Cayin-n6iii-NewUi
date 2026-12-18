@@ -45,11 +45,11 @@ final class SavedMusicScreenController {
         LinearLayout body = host.menuUi.menuSheetBody(title);
         host.menuUi.menuAction(body, UiText.get(R.string.hifi_play_next_9b682e), LibraryIconView.NEXT_QUEUE, () -> {
             dialog.dismiss();
-            host.playbackScreen.enqueueTrack(uri, true);
+            host.queueScreen.enqueueTrack(uri, true);
         });
         host.menuUi.menuAction(body, UiText.get(R.string.hifi_add_to_end_7af741), LibraryIconView.END_QUEUE, () -> {
             dialog.dismiss();
-            host.playbackScreen.enqueueTrack(uri, false);
+            host.queueScreen.enqueueTrack(uri, false);
         });
         host.menuUi.menuAction(body, UiText.get(R.string.hifi_add_to_playlist_e94c4c), LibraryIconView.PLAYLIST, () -> {
             dialog.dismiss();
@@ -66,21 +66,19 @@ final class SavedMusicScreenController {
         if (index >= 0) {
             if (index > 0) host.menuUi.menuAction(body, UiText.get(R.string.hifi_move_up_one_position_65872a), LibraryIconView.MOVE_UP, () -> {
                 dialog.dismiss();
-                host.playbackScreen.moveQueueTrack(index, index - 1, revision);
+                host.queueScreen.moveQueueTrack(index, index - 1, revision);
             });
             if (index + 1 < size) host.menuUi.menuAction(body, UiText.get(R.string.hifi_move_down_one_position_4f5077), LibraryIconView.CHEVRON_DOWN, () -> {
                 dialog.dismiss();
-                host.playbackScreen.moveQueueTrack(index, index + 1, revision);
+                host.queueScreen.moveQueueTrack(index, index + 1, revision);
             });
             if (size > 2) host.menuUi.menuAction(body, UiText.get(R.string.hifi_move_to_position_d82310), () -> {
                 dialog.dismiss();
-                host.playbackScreen.chooseQueuePosition(index, size, revision);
+                host.queueScreen.chooseQueuePosition(index, size, revision);
             });
             host.menuUi.menuAction(body, UiText.get(R.string.hifi_remove_from_queue_1063db), LibraryIconView.TRASH, () -> {
                 dialog.dismiss();
-                if (host.playbackScreen.queueRevisionMatches(revision)) {
-                    host.playbackScreen.playerBinder.remove(index, revision).thenAccept(saved -> host.playbackScreen.showQueueEditResult(saved, null));
-                }
+                host.queueScreen.removeQueueTrack(index, revision);
             });
         }
         LibraryStore.Song indexedTrack = host.libraryScreen.libraryIndex.trackByUri.get(uri);

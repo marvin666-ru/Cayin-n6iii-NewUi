@@ -20,6 +20,14 @@ import java.util.function.Consumer;
 // Built programmatically with required screen state/actions; never inflated from XML.
 @android.annotation.SuppressLint("ViewConstructor")
 final class FolderBrowserContent extends LinearLayout {
+    private TextView scanStatus;
+
+    void updateScanProgress(int count) {
+        if (scanStatus == null) return;
+        String text = UiText.get(R.string.hifi_scanning_0b7b69) + UiText.files(count);
+        if (!TextUtils.equals(scanStatus.getText(), text)) scanStatus.setText(text);
+    }
+
     FolderBrowserContent(Context context, Palette palette, boolean atRoot,
                          List<FileEntry> entries, int requestedVisible, String revealedUri,
                          boolean scanning, int scanProgress, String scanError,
@@ -48,8 +56,10 @@ final class FolderBrowserContent extends LinearLayout {
             options.setContentDescription(UiText.get(R.string.hifi_music_folder_actions_2f792b));
             options.setFocusable(true);
             options.setOnClickListener(v -> showActions.run());
-            if (scanning) ui.addText(this, UiText.get(R.string.hifi_scanning_0b7b69) + UiText.files(scanProgress),
-                    12, palette.muted, false, 0, 8);
+            if (scanning) {
+                scanStatus = ui.addText(this, "", 12, palette.muted, false, 0, 8);
+                updateScanProgress(scanProgress);
+            }
             if (!scanError.isEmpty()) ui.addText(this, scanError, 12, 0xffe38f85, false, 0, 8);
         } else ui.addText(this, UiText.format(R.string.hifi_folder_contents_573729, entries.size()),
                 12, palette.muted, false, 8, 12);

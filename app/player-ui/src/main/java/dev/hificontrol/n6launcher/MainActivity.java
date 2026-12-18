@@ -115,9 +115,11 @@ public final class MainActivity extends Activity {
 
     // Per-Activity controllers: shared window/lifecycle remain here; no static Activity owners.
     final SettingsScreenController settingsScreen = new SettingsScreenController(this);
+    final NetworkSettingsController networkScreen = new NetworkSettingsController(this, settingsScreen::refreshQuickControls, settingsScreen::phoneStatus);
     final LibraryScreenController libraryScreen = new LibraryScreenController(this);
     final SavedMusicScreenController savedScreen = new SavedMusicScreenController(this);
     final PlaybackScreenController playbackScreen = new PlaybackScreenController(this);
+    final QueueScreenController queueScreen = new QueueScreenController(this, playbackScreen);
     final ShellScreenController shellScreen = new ShellScreenController(this);
     final MenuSheetUi menuUi = new MenuSheetUi(this);
 
@@ -158,10 +160,10 @@ public final class MainActivity extends Activity {
         bluetoothEvents.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         bluetoothEvents.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
         bluetoothEvents.addAction(BluetoothAdapter.ACTION_STATE_CHANGED);
-        registerReceiver(settingsScreen.bluetoothReceiver, bluetoothEvents);
+        registerReceiver(networkScreen.bluetoothReceiver, bluetoothEvents);
         IntentFilter wifiEvents = new IntentFilter(WifiManager.WIFI_STATE_CHANGED_ACTION);
         wifiEvents.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
-        registerReceiver(settingsScreen.quickWifiReceiver, wifiEvents);
+        registerReceiver(networkScreen.quickWifiReceiver, wifiEvents);
         Intent currentBattery = registerReceiver(settingsScreen.deviceBatteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         settingsScreen.batteryStatus = new DeviceStatus.Battery(currentBattery);
         IntentFilter storageEvents = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
@@ -227,7 +229,7 @@ public final class MainActivity extends Activity {
         if (navigation.page() == EXTERNAL_PLAYERS) shellScreen.showExternalPlayersAfterResume();
         if (navigation.page() == QUICK) {
             settingsScreen.refreshStorageSummary();
-            settingsScreen.refreshNetworkSummary();
+            networkScreen.refreshNetworkSummary();
             settingsScreen.refreshUsbStorageStatus();
         } else if (navigation.page() == USB_STORAGE) {
             settingsScreen.refreshUsbStorageStatus();
@@ -235,8 +237,8 @@ public final class MainActivity extends Activity {
         }
         else if (navigation.page() == STORAGE) renderPreservingScroll();
         else if (navigation.page() == BLUETOOTH) {
-            settingsScreen.refreshBluetoothDevices();
-            settingsScreen.loadBluetoothMode();
+            networkScreen.refreshBluetoothDevices();
+            networkScreen.loadBluetoothMode();
         }
         playbackScreen.externalMedia.refresh();
     }
@@ -297,16 +299,13 @@ public final class MainActivity extends Activity {
     }
 
     @Override public void onDestroy() {
-        Dialog firstScan = libraryScreen.firstLibraryScanDialog;
-        libraryScreen.firstLibraryScanDialog = null;
-        if (firstScan != null) firstScan.dismiss();
-        if (libraryScreen.scanDialog != null) libraryScreen.scanDialog.dismiss();
+        libraryScreen.closeScanDialogs();
         libraryScreen.cancelMediaCacheFill();
         uiHandler.removeCallbacks(playbackScreen.finishLocalStart);
         uiHandler.removeCallbacks(playbackScreen.externalProgress);
         unregisterReceiver(remoteSavedReceiver);
-        unregisterReceiver(settingsScreen.bluetoothReceiver);
-        unregisterReceiver(settingsScreen.quickWifiReceiver);
+        unregisterReceiver(networkScreen.bluetoothReceiver);
+        unregisterReceiver(networkScreen.quickWifiReceiver);
         unregisterReceiver(settingsScreen.deviceBatteryReceiver);
         unregisterReceiver(deviceStorageReceiver);
         uiHandler.removeCallbacks(libraryScreen.automaticLibraryRefresh);
@@ -315,6 +314,7 @@ public final class MainActivity extends Activity {
         getContentResolver().unregisterContentObserver(settingsScreen.quickPeqObserver);
         artworkLoader.close();
         libraryCoordinator.close();
+        networkScreen.close();
         deviceSettings.close();
         uiHandler.removeCallbacksAndMessages(null);
         savedMusic.close();
@@ -331,8 +331,8 @@ public final class MainActivity extends Activity {
             renderPreservingScroll();
             return;
         }
-        if (navigation.page() == QUEUE && playbackScreen.editingQueue) {
-            playbackScreen.toggleQueueEditing();
+        if (navigation.page() == QUEUE && queueScreen.editingQueue) {
+            queueScreen.toggleQueueEditing();
             return;
         }
         if (navigation.page() == APPS && shellScreen.editingApps) {
@@ -432,7 +432,7 @@ public final class MainActivity extends Activity {
                 ? QUICK : pageForIntent(startPage);
         navigation.resetTransient();
         libraryScreen.leaveLibraryEdit();
-        playbackScreen.editingQueue = shellScreen.editingApps = false;
+        queueScreen.editingQueue = shellScreen.editingApps = false;
         shellScreen.closeMainMenu();
         libraryScreen.closeLibrarySearch();
         libraryScreen.librarySearchReturn = null;
@@ -448,9 +448,9 @@ public final class MainActivity extends Activity {
     }
 
     void render() {
-        if (navigation.page() == QUEUE && playbackScreen.queueList != null) {
-            playbackScreen.queueScrollPosition = playbackScreen.queueList.getFirstVisiblePosition();
-            playbackScreen.queueScrollOffset = playbackScreen.queueList.scrollOffset();
+        if (navigation.page() == QUEUE && queueScreen.queueList != null) {
+            queueScreen.queueScrollPosition = queueScreen.queueList.getFirstVisiblePosition();
+            queueScreen.queueScrollOffset = queueScreen.queueList.scrollOffset();
         }
         collectionArtworkReady = null;
         if (artworkLoader != null) artworkLoader.prepare(java.util.Collections.emptyList(), java.util.Collections.emptyList());
@@ -458,12 +458,13 @@ public final class MainActivity extends Activity {
         shellScreen.menuOverlay = null;
         settingsUi = null;
         libraryScreen.selectedTrackCount = null;
+        libraryScreen.folderContent = null;
         playbackScreen.miniPlayerArea = null;
         playbackScreen.miniDock = null;
         shellScreen.collectionStage = null;
         shellScreen.collectionCarousel = null;
         playbackScreen.playerQueueButton = null;
-        playbackScreen.queueEditButton = null;
+        queueScreen.queueEditButton = null;
         playbackScreen.playerSourceTitle = null;
         shellScreen.collectionSelector = null;
         settingsScreen.quickWifi = settingsScreen.quickBluetooth = settingsScreen.quickPeq = settingsScreen.drawerPeq = settingsScreen.drawerDac = settingsScreen.quickAudio = null;
@@ -471,8 +472,8 @@ public final class MainActivity extends Activity {
         settingsScreen.batteryContent = null;
         settingsScreen.wheelSummary = settingsScreen.wheelModeView = null;
         shellScreen.collectionSliderDragging = false;
-        playbackScreen.queueList = null;
-        playbackScreen.queueHeader = null;
+        queueScreen.queueList = null;
+        queueScreen.queueHeader = null;
         cancelArtworkPass();
         uiHandler.removeCallbacks(settingsScreen.volumeRefresh);
         uiHandler.removeCallbacks(playbackScreen.externalProgress);
@@ -549,7 +550,7 @@ public final class MainActivity extends Activity {
         settingsScreen.volumeValueView = null;
         if (navigation.page() == QUEUE) {
             scrollView = null;
-            playbackScreen.showQueue();
+            queueScreen.showQueue();
             playbackScreen.updatePlaybackViews();
             return;
         }
@@ -574,8 +575,8 @@ public final class MainActivity extends Activity {
         else if (navigation.page() == QUICK) settingsScreen.showQuick();
         else if (navigation.page() == AUDIO) settingsScreen.showAudioSettings();
         else if (navigation.page() == PEQ) settingsScreen.showPeqSettings();
-        else if (navigation.page() == WIFI) settingsScreen.showWifi();
-        else if (navigation.page() == BLUETOOTH) settingsScreen.showBluetooth();
+        else if (navigation.page() == WIFI) networkScreen.showWifi();
+        else if (navigation.page() == BLUETOOTH) networkScreen.showBluetooth();
         else if (navigation.page() == PHONE_CONTROL) settingsScreen.showPhoneControl();
         else if (navigation.page() == DISPLAY) settingsScreen.showDisplaySettings();
         else if (navigation.page() == STORAGE) settingsScreen.showStorageSettings();
@@ -875,16 +876,16 @@ public final class MainActivity extends Activity {
             }
             render();
         } else if (requestCode == BLUETOOTH_PERMISSION) {
-            if (settingsScreen.hasBluetoothPermission()) settingsScreen.refreshBluetoothDevices();
+            if (networkScreen.hasBluetoothPermission()) networkScreen.refreshBluetoothDevices();
             if (playbackScreen.playerBinder != null) playbackScreen.playerBinder.refreshBluetoothRemote();
             if (navigation.page() == BLUETOOTH) render();
         } else if (requestCode == DISCOVERABLE_PERMISSION) {
             if (checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED
                     && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
-                settingsScreen.requestBluetoothDiscoverable(20);
+                networkScreen.requestBluetoothDiscoverable(20);
             } else message(UiText.get(R.string.hifi_bluetooth_visibility_requires_nearby_devices_permission_f91cac));
         } else if (requestCode == WIFI_SCAN_PERMISSION && navigation.page() == WIFI) {
-            settingsScreen.loadWifiNetworks(true);
+            networkScreen.loadWifiNetworks(true);
         }
     }
 

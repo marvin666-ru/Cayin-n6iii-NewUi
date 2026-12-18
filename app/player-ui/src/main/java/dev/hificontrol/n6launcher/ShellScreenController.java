@@ -138,7 +138,7 @@ final class ShellScreenController {
         host.playbackScreen.audioOpenedFromPlayer = false;
         host.openPage(target);
         if (target == QUICK) {
-            host.settingsScreen.refreshNetworkSummary();
+            host.networkScreen.refreshNetworkSummary();
             host.settingsScreen.refreshUsbStorageStatus();
         }
     }
@@ -150,10 +150,10 @@ final class ShellScreenController {
             host.settingsScreen.refreshUsbStorageStatus();
             host.settingsScreen.refreshUsbControlStatus();
         }
-        if (target == WIFI && host.settingsScreen.isWifiEnabled()) host.settingsScreen.loadWifiNetworks(true);
+        if (target == WIFI && host.networkScreen.isWifiEnabled()) host.networkScreen.loadWifiNetworks(true);
         if (target == BLUETOOTH) {
-            host.settingsScreen.refreshBluetoothDevices();
-            host.settingsScreen.loadBluetoothMode();
+            host.networkScreen.refreshBluetoothDevices();
+            host.networkScreen.loadBluetoothMode();
         }
     }
 

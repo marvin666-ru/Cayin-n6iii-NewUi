@@ -15,11 +15,9 @@ import android.graphics.Bitmap;
 import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.IBinder;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -33,7 +31,7 @@ import java.util.List;
 import java.util.Locale;
 
 /** Per-Activity playback view binding, transport and queue UI; PlayerService remains the authority. */
-final class PlaybackScreenController {
+final class PlaybackScreenController implements QueueScreenController.PlaybackAccess {
     private final MainActivity host;
     PlaybackScreenController(MainActivity host) {
         this.host = host;
@@ -127,7 +125,7 @@ final class PlaybackScreenController {
                 updateLocalArtwork();
                 host.shellScreen.followTrackAlbum();
                 selectPlaybackSource();
-                if (host.navigation.page() == QUEUE) updateQueue();
+                if (host.navigation.page() == QUEUE) host.queueScreen.updateQueue();
             }
         };
     }
@@ -138,11 +136,9 @@ final class PlaybackScreenController {
 
     View playerQueueButton;
 
-    View queueEditButton;
 
     TextView playerSourceTitle;
 
-    boolean editingQueue;
 
     private int trackBitrate;
 
@@ -219,11 +215,8 @@ final class PlaybackScreenController {
 
     boolean scrubbing;
 
-    QueueListContent queueList;
 
-    QueueHeaderContent queueHeader;
 
-    int queueScrollPosition = -1, queueScrollOffset;
 
     private long queueRevision;
 
@@ -271,7 +264,7 @@ final class PlaybackScreenController {
         playerBinder.replaceQueue(queue, index).thenAccept(saved -> {
             if (host.isFinishing() || host.isDestroyed()) return;
             if (!saved) {
-                showQueueEditResult(false, null);
+                host.queueScreen.showQueueEditResult(false, null);
                 return;
             }
             host.shellScreen.followedTrackUri = "";
@@ -353,7 +346,7 @@ final class PlaybackScreenController {
     private void showPlayerHeader(boolean external) {
         PlayerHeaderContent header = new PlayerHeaderContent(host, host.palette,
                 external && externalSession != null ? externalSession.appLabel : selectedOutputName,
-                this::closePlayer, external ? this::showExternalQueue : this::openQueue);
+                this::closePlayer, external ? this::showExternalQueue : host.queueScreen::openQueue);
         host.content.addView(header, new LinearLayout.LayoutParams(-1, host.dp(MainActivity.HEADER_ROW_HEIGHT_DP)));
         playerSourceTitle = header.sourceTitle;
         if (!external) playerSourceTitle.setOnClickListener(v -> showOutputPicker());
@@ -694,200 +687,6 @@ final class PlaybackScreenController {
         host.uiHandler.removeCallbacks(heldSeek);
     }
 
-    void toggleQueueEditing() {
-        if (queueList == null || queueHeader == null) return;
-        editingQueue = !editingQueue;
-        if (queueEditButton != null) {
-            queueEditButton.setSelected(editingQueue);
-            queueEditButton.setContentDescription(editingQueue ? UiText.get(R.string.hifi_finish_editing_fcd769) : UiText.get(R.string.hifi_edit_queue_9e0b19));
-            queueEditButton.setBackground(editingQueue ? PlaybackDeck.selectedKey(host.palette, host.dp(10))
-                    : PlaybackDeck.flatKey(host.palette, host.dp(10)));
-        }
-        queueList.setEditing(editingQueue);
-    }
-
-    private void openQueue() {
-        editingQueue = false;
-        queueScrollPosition = -1;
-        queueScrollOffset = 0;
-        host.navigation.show(QUEUE);
-        host.render();
-    }
-
-    void showQueue() {
-        host.content = new LinearLayout(host);
-        host.content.setOrientation(LinearLayout.VERTICAL);
-        host.content.setPadding(host.dp(20), 0, host.dp(20), host.dp(12));
-        host.root.addView(host.content);
-        host.backHeader(UiText.get(R.string.hifi_queue_cb297d));
-        LinearLayout queueToolbar = (LinearLayout) host.root.getChildAt(0);
-        queueToolbar.removeViewAt(queueToolbar.getChildCount() - 1);
-        queueEditButton = host.addHeaderIcon(queueToolbar, LibraryIconView.EDIT,
-                editingQueue ? UiText.get(R.string.hifi_finish_editing_fcd769) : UiText.get(R.string.hifi_edit_queue_9e0b19), this::toggleQueueEditing);
-        queueEditButton.setSelected(editingQueue);
-        if (editingQueue) queueEditButton.setBackground(PlaybackDeck.selectedKey(host.palette, host.dp(10)));
-        if (playerBinder == null) {
-            host.addText(host.content, UiText.get(R.string.hifi_loading_list_f77d38), 13, host.palette.muted, false, 4, 0);
-            return;
-        }
-        ArrayList<String> items = playerBinder.queueSnapshot();
-        long revision = playerBinder.queueRevision();
-        if (items.isEmpty()) {
-            host.addText(host.content, UiText.get(R.string.hifi_the_list_is_empty_choose_music_from_the_library_56a3e7), 13, host.palette.muted, false, 4, 12);
-            host.action(host.content, UiText.get(R.string.hifi_open_library_7b792d), () -> { host.navigation.show(LIBRARY); host.libraryScreen.libraryMode = -1; host.render(); }, false, -1, 0);
-            return;
-        }
-        queueHeader = new QueueHeaderContent(host, host.palette, () -> {
-            if (queueList != null) queueList.scrollToCurrent();
-        });
-        host.content.addView(queueHeader, new LinearLayout.LayoutParams(-1, -2));
-        QueueListContent list = new QueueListContent(host, host.palette, items, host.libraryScreen.libraryIndex,
-                revision, queueIndex, editingQueue, queueScrollPosition, queueScrollOffset,
-                new QueueListContent.Actions() {
-                    @Override public TextView newQualityBadge() { return host.libraryScreen.trackQualityBadge(null); }
-                    @Override public void bindQuality(TextView badge, LibraryStore.Song song) {
-                        host.libraryScreen.bindTrackQualityBadge(badge, song);
-                    }
-                    @Override public void bindCover(ImageView image, LibraryStore.Song song) {
-                        bindQueueCover(image, song);
-                    }
-                    @Override public void openMenu(String uri, String title, int index,
-                                                   int size, long revision) {
-                        host.savedScreen.showTrackMenu(uri, title, index, size, revision);
-                    }
-                    @Override public void move(int from, int to, long revision) {
-                        if (queueRevisionMatches(revision)) moveQueueTrack(from, to, revision);
-                        else host.render();
-                    }
-                    @Override public void play(int index, long revision) {
-                        playQueueIndex(index, revision);
-                    }
-                    @Override public void artworkChanged() { host.scheduleVisibleArtwork(); }
-                });
-        queueList = list;
-        host.artworkViewport = list;
-        host.root.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
-        list.restorePosition();
-        updateQueueHeader();
-    }
-
-    private void updateQueue() {
-        if (playerBinder == null || playerBinder.queueRevision() != queueRevision) return;
-        if (queueList == null || queueSize == 0) {
-            if (queueList != null || queueSize > 0) host.render();
-            return;
-        }
-        if (queueList.revision() != queueRevision) {
-            queueList.replaceItems(playerBinder.queueSnapshot(), queueRevision, queueIndex);
-        } else {
-            queueList.setCurrentIndex(queueIndex);
-        }
-        updateQueueHeader();
-    }
-
-    private void updateQueueHeader() {
-        queueHeader.update(artBitmap, localTrackTitle(), localTrackArtist(), queueList.getCount(), queueIndex);
-    }
-
-    private void bindQueueCover(ImageView cover, LibraryStore.Song song) {
-        if (song == null) {
-            if (cover.getTag(R.id.hifi_artwork_key) != null) {
-                host.deferredArtwork.removeIf(request -> request.image == cover);
-                cover.setTag(R.id.hifi_artwork_key, null);
-                AlbumArtwork.show(cover, null);
-            }
-            return;
-        }
-        String albumKey = LibraryIndex.albumKey(song);
-        ArrayList<LibraryStore.Song> albumSongs = host.libraryScreen.libraryIndex.albums.get(albumKey);
-        LibraryStore.Song artSong = albumSongs == null || albumSongs.isEmpty() ? song : albumSongs.get(0);
-        String key = host.artworkKey(albumKey, artSong);
-        if (!key.equals(cover.getTag(R.id.hifi_artwork_key))) {
-            // Recycled rows must not display an old cover while the new request is pending.
-            host.deferredArtwork.removeIf(request -> request.image == cover);
-            AlbumArtwork.show(cover, null);
-            host.requestAlbumArtwork(key, artSong, host.libraryScreen.libraryIndex.albumArtUris.get(albumKey),
-                    cover, LibraryScreenController.CoverLoad.FULL);
-            return;
-        }
-        Bitmap cached = host.artworkLoader.full(key);
-        if (cached != null) {
-            host.displayCover(cover, cached);
-            return;
-        }
-        if (host.artworkLoader.missing(key) || queueCoverRequestPending(key, cover)) return;
-        host.requestAlbumArtwork(key, artSong, host.libraryScreen.libraryIndex.albumArtUris.get(albumKey),
-                cover, LibraryScreenController.CoverLoad.FULL);
-    }
-
-    private boolean queueCoverRequestPending(String key, ImageView cover) {
-        for (MainActivity.ArtworkRequest request : host.deferredArtwork) {
-            if (request.image == cover && key.equals(request.key)) return true;
-        }
-        return host.artworkLoader.pending(key, cover);
-    }
-
-    void enqueueTrack(String uri, boolean next) {
-        if (playerBinder == null) {
-            host.message(UiText.get(R.string.hifi_please_wait_the_player_is_starting_c66e4e));
-            return;
-        }
-        host.startService(new Intent(host, PlayerService.class));
-        playerBinder.enqueue(uri, next).thenAccept(saved ->
-                showQueueEditResult(saved, next ? UiText.get(R.string.hifi_added_to_play_next_4f5d66) : UiText.get(R.string.hifi_added_to_end_of_queue_faead3)));
-    }
-
-    void showQueueEditResult(boolean saved, String confirmation) {
-        if (host.isFinishing() || host.isDestroyed()) return;
-        if (!saved) host.message(UiText.get(R.string.hifi_could_not_save_queue_01b0f4));
-        else if (confirmation != null) host.message(confirmation);
-    }
-
-    boolean queueRevisionMatches(long revision) {
-        if (playerBinder != null && playerBinder.queueRevision() == revision) return true;
-        host.message(UiText.get(R.string.hifi_queue_changed_open_the_track_menu_again_49b647));
-        return false;
-    }
-
-    void moveQueueTrack(int from, int to, long revision) {
-        if (queueRevisionMatches(revision)) {
-            playerBinder.move(from, to, revision).thenAccept(saved -> showQueueEditResult(saved, null));
-        }
-    }
-
-    void chooseQueuePosition(int index, int size, long revision) {
-        EditText position = new EditText(host);
-        position.setInputType(InputType.TYPE_CLASS_NUMBER);
-        position.setSingleLine(true);
-        position.setHint(UiText.format(R.string.hifi_from_1_to_32cf10, size));
-        position.setText(UiText.number(index + 1));
-        position.selectAll();
-        Dialog dialog = new Dialog(host);
-        LinearLayout body = host.menuUi.menuSheetBody(UiText.get(R.string.hifi_queue_position_672c7b));
-        host.menuUi.addMenuInput(body, position);
-        host.menuUi.menuAction(body, UiText.get(R.string.hifi_move_af45ec), () -> {
-            try {
-                int target = Integer.parseInt(position.getText().toString());
-                if (target < 1 || target > size) throw new NumberFormatException();
-                moveQueueTrack(index, target - 1, revision);
-                dialog.dismiss();
-            } catch (NumberFormatException e) {
-                position.setError(UiText.get(R.string.hifi_enter_a_number_from_1_to_ac86ee) + size);
-            }
-        });
-        host.menuUi.showMenuSheet(dialog, body);
-    }
-
-    private void playQueueIndex(int index, long revision) {
-        if (playerBinder == null || !playerBinder.playQueueIndex(index, revision)) {
-            host.message(UiText.get(R.string.hifi_queue_changed_open_the_track_list_again_76d14a));
-            return;
-        }
-        host.startService(new Intent(host, PlayerService.class));
-        host.navigation.show(HOME);
-        host.render();
-    }
-
     int miniPlayerSpace() {
         if (host.libraryScreen.libraryIndex.songs.isEmpty()) return host.navigation.page() == COLLECTION ? 64 : 0;
         return host.navigation.page() == COLLECTION ? 112 : 67;
@@ -986,6 +785,13 @@ final class PlaybackScreenController {
         button.setFocusable(true);
         button.setOnClickListener(v -> onClick.run());
         return button;
+    }
+
+    @Override public PlayerService.LocalBinder binder() { return playerBinder; }
+
+    @Override public QueueScreenController.State queueState() {
+        return new QueueScreenController.State(queueSize, queueIndex, queueRevision,
+                artBitmap, localTrackTitle(), localTrackArtist());
     }
 
     void selectPlaybackSource() {

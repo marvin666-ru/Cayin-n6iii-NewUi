@@ -29,3 +29,15 @@ Original license headers, LICENSE.txt and NOTICE are retained.
 Release builds are checked after each integration stage. Build/manifest/resource
 checks do not replace Cayin tests for Home/Back/recents, local 4.4 mm playback,
 lock-screen controls or WiiM/DLNA. No device installation is part of this change.
+
+## Screen controllers
+
+In `app/player-ui`, `NetworkSettingsController` owns network screens and bounded
+transition waits; closing its owner cancels those waits. `QueueScreenController`
+owns queue UI/editing and reads a small snapshot through `PlaybackAccess`.
+`PlayerService` remains the authoritative playback queue owner.
+`LibraryScanDialogs` owns dialog windows and cleanup; `LibraryScreenController`
+still decides when scanning starts and when the database is ready.
+
+Scanning, artwork, queue persistence and network commands retain separate workers.
+`HiFiHomeLayer` is retained because the system `LawnchairLauncher` instantiates it.

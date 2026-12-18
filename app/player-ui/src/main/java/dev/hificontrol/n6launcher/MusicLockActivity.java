@@ -96,7 +96,7 @@ public final class MusicLockActivity extends Activity {
 
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
-            if (!started) return;
+            if (!started || !playing(shownState)) return;
             updateProgress();
             handler.postDelayed(this, 500);
         }
@@ -111,6 +111,7 @@ public final class MusicLockActivity extends Activity {
                 if (selectedExternal == null) {
                     shownState = state;
                     updateProgress();
+                    scheduleProgress();
                 }
             } else {
                 renderTrack();
@@ -172,7 +173,6 @@ public final class MusicLockActivity extends Activity {
         renderTrack();
         ExternalMediaListener.observe(notificationsChanged);
         refreshNotifications.run();
-        handler.post(ticker);
     }
 
     @Override protected void onResume() {
@@ -206,6 +206,7 @@ public final class MusicLockActivity extends Activity {
         if (external != null) unregisterReceiver(unlockReceiver);
         if (bound) unbindService(connection);
         disconnectLocal();
+        handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
 
@@ -375,6 +376,12 @@ public final class MusicLockActivity extends Activity {
         setTransport(play, supports(shownState, (reportsPlayback(shownState) ? PlaybackState.ACTION_PAUSE
                 : PlaybackState.ACTION_PLAY) | PlaybackState.ACTION_PLAY_PAUSE));
         updateProgress();
+        scheduleProgress();
+    }
+
+    private void scheduleProgress() {
+        handler.removeCallbacks(ticker);
+        if (started && playing(shownState)) handler.postDelayed(ticker, 500);
     }
 
     private void updateProgress() {

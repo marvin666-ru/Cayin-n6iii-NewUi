@@ -8,7 +8,6 @@ import android.Manifest;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -36,8 +35,10 @@ import java.util.Objects;
 /** Per-Activity library browsing, scan UI, selection and return positions. */
 final class LibraryScreenController {
     private final MainActivity host;
+    private final LibraryScanDialogs scanDialogs;
     LibraryScreenController(MainActivity host) {
         this.host = host;
+        scanDialogs = new LibraryScanDialogs(host);
         automaticLibraryRefresh = () -> {
             if (host.isFinishing() || host.isDestroyed() || usingLocalLibrary() || !hasLibraryPermission()) return;
             if (this.libraryLoading) automaticLibraryReloadPending = true;
@@ -80,8 +81,6 @@ final class LibraryScreenController {
 
     private static String[] categoryNames() { return new String[] {UiText.get(R.string.hifi_tracks_042185), UiText.get(R.string.hifi_albums_90c141), UiText.get(R.string.hifi_artists_edcf9d), UiText.get(R.string.hifi_folders_3005c1), UiText.get(R.string.hifi_favorites_e4c1d0), UiText.get(R.string.hifi_playlists_2efea0), "Hi-Res", UiText.get(R.string.hifi_my_music_2a3b5f)}; }
 
-    private static final String CATEGORY_ORDER = "library_category_order";
-
     private static final String LIBRARY_SORT = "library_sort";
 
     private final LinkedHashMap<String, SavedMusicStore.Track> chosenTracks = new LinkedHashMap<>();
@@ -89,6 +88,7 @@ final class LibraryScreenController {
     boolean selectingTracks;
 
     TextView selectedTrackCount;
+    FolderBrowserContent folderContent;
 
     private boolean automaticLibraryReloadPending;
 
@@ -154,19 +154,14 @@ final class LibraryScreenController {
 
     private int scanProgress;
 
-    Dialog firstLibraryScanDialog;
 
-    Dialog scanDialog;
 
-    private TextView scanDialogStatus;
 
-    private android.widget.ProgressBar scanDialogProgress;
 
-    private View scanDialogDone;
 
     private boolean scanDialogAwaitingLibrary;
 
-    private boolean scanDialogForMediaStore, scanDialogFinished, mediaScanRequested, mediaScanRunning;
+    private boolean scanDialogForMediaStore, mediaScanRequested, mediaScanRunning;
 
     boolean openScanAfterAccess;
 
@@ -626,7 +621,7 @@ final class LibraryScreenController {
             ArrayList<String> uris = new ArrayList<>(chosenTracks.keySet());
             if (host.playbackScreen.playerBinder == null) host.message(UiText.get(R.string.hifi_could_not_save_queue_01b0f4));
             else host.playbackScreen.playerBinder.enqueueAll(uris).thenAccept(saved ->
-                    host.playbackScreen.showQueueEditResult(saved, UiText.get(R.string.hifi_added_to_queue_76fa97) + uris.size()));
+                    host.queueScreen.showQueueEditResult(saved, UiText.get(R.string.hifi_added_to_queue_76fa97) + uris.size()));
         } else {
             ArrayList<SavedMusicStore.Playlist> playlists = host.savedMusic.playlists();
             if (playlists.isEmpty()) { host.message(UiText.get(R.string.hifi_create_a_playlist_first_1f83f8)); return; }
@@ -995,7 +990,8 @@ final class LibraryScreenController {
                 libraryIndex = prepared;
                 host.shellScreen.followTrackAlbum();
                 libraryLoaded = true;
-                if (host.navigation.page() == COLLECTION || host.navigation.page() == HOME || host.navigation.page() == LIBRARY || host.navigation.page() == QUEUE) host.renderPreservingScroll();
+                if (host.navigation.page() == QUEUE) host.queueScreen.refreshQueueLibrary();
+                else if (host.navigation.page() == COLLECTION || host.navigation.page() == HOME || host.navigation.page() == LIBRARY) host.renderPreservingScroll();
                 if (scanDialogAwaitingLibrary) {
                     if (!finalizingScan) {
                         loadLibrary(false);
@@ -1044,7 +1040,7 @@ final class LibraryScreenController {
                 if (!mediaScanRunning) return;
                 mediaScanDone = Math.max(mediaScanDone, processed);
                 mediaScanRunning = !finished;
-                if (finished && scanDialog != null && scanDialogForMediaStore) awaitScannedLibrary();
+                if (finished && scanDialogs.isShowing() && scanDialogForMediaStore) awaitScannedLibrary();
                 else updateScanDialog(true, mediaScanDone, mediaScanTotal, finished, "");
             }
             @Override public void metadataChanged() {
@@ -1059,35 +1055,16 @@ final class LibraryScreenController {
         });
     }
 
-    void offerFirstLibraryScan() {
-        if (firstLibraryScanDialog != null || host.isFinishing()
-                || host.prefs.getInt(LIBRARY_SCAN_SETUP, SCAN_ENABLED) != SCAN_OFFER_PENDING) return;
-        Dialog dialog = new Dialog(host);
-        firstLibraryScanDialog = dialog;
-        LinearLayout body = host.menuUi.menuSheetBody(UiText.get(R.string.hifi_scan_the_library_885180));
-        host.addText(body, UiText.get(R.string.hifi_hi_fi_control_will_prepare_tags_quality_information_and_artwork_f_a44ff3),
-                15, host.palette.muted, false, 8, 12);
-        host.menuUi.menuAction(body, UiText.get(R.string.hifi_scan_75168b), () -> {
-            host.prefs.edit().putInt(LIBRARY_SCAN_SETUP, SCAN_ENABLED).apply();
-            dialog.dismiss();
-            openLibraryScanDialog();
-        });
-        host.menuUi.menuAction(body, UiText.get(R.string.hifi_later_7996f7), dialog::dismiss);
-        dialog.setOnDismissListener(ignored -> {
-            if (firstLibraryScanDialog != dialog) return;
-            firstLibraryScanDialog = null;
-            if (host.prefs.getInt(LIBRARY_SCAN_SETUP, SCAN_ENABLED) == SCAN_OFFER_PENDING)
-                host.prefs.edit().putInt(LIBRARY_SCAN_SETUP, SCAN_DEFERRED).apply();
-        });
-        host.menuUi.showMenuSheet(dialog, body);
-    }
+    void offerFirstLibraryScan() { scanDialogs.offer(this::openLibraryScanDialog); }
+
+    void closeScanDialogs() { scanDialogs.close(); }
 
     void openLibraryScanDialog() {
         openLibraryScanDialog(!scanRunning && !usingLocalLibrary());
     }
 
     void openLibraryScanDialog(boolean automatic) {
-        if (scanDialog != null) return;
+        if (scanDialogs.isShowing()) return;
         host.shellScreen.closeMainMenu();
         if (automatic ? !hasLibraryPermission() : !hasFolderAccess()) {
             openScanAfterAccess = true;
@@ -1095,28 +1072,8 @@ final class LibraryScreenController {
             else pickFolder();
             return;
         }
-        Dialog dialog = new Dialog(host);
-        scanDialog = dialog;
         scanDialogForMediaStore = automatic;
-        scanDialogFinished = false;
-        LinearLayout body = host.menuUi.menuSheetBody(UiText.get(R.string.hifi_library_scan_ad8b51));
-        scanDialogStatus = host.addText(body, "", 15, host.palette.text, false, 8, 12);
-        scanDialogStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        scanDialogProgress = new android.widget.ProgressBar(host, null, android.R.attr.progressBarStyleHorizontal);
-        scanDialogProgress.setProgressTintList(ColorStateList.valueOf(host.palette.accent));
-        scanDialogProgress.setIndeterminateTintList(ColorStateList.valueOf(host.palette.accent));
-        body.addView(scanDialogProgress, new LinearLayout.LayoutParams(-1, host.dp(12)));
-        scanDialogDone = host.menuUi.menuOption(body, UiText.get(R.string.hifi_done_ef05d5), -1, false, dialog::dismiss);
-        scanDialogDone.setVisibility(View.GONE);
-        dialog.setOnDismissListener(ignored -> {
-            if (scanDialog != dialog) return;
-            scanDialog = null;
-            scanDialogStatus = null;
-            scanDialogProgress = null;
-            scanDialogDone = null;
-            scanDialogAwaitingLibrary = false;
-        });
-        host.menuUi.showMenuSheet(dialog, body, false);
+        scanDialogs.show(() -> scanDialogAwaitingLibrary = false);
         if (automatic && mediaScanRunning) {
             updateScanDialog(true, mediaScanDone, mediaScanTotal, false, "");
         } else if (!automatic && scanRunning) {
@@ -1135,29 +1092,12 @@ final class LibraryScreenController {
 
     private void awaitScannedLibrary() {
         scanDialogAwaitingLibrary = true;
-        host.setTextIfChanged(scanDialogStatus, UiText.get(R.string.hifi_updating_library_b6d2c8));
-        scanDialogProgress.setIndeterminate(true);
+        scanDialogs.awaitingLibrary();
         loadLibrary(false);
     }
 
     private void updateScanDialog(boolean automatic, int count, int total, boolean finished, String error) {
-        if (scanDialog == null || scanDialogForMediaStore != automatic || scanDialogFinished) return;
-        scanDialogFinished = finished;
-        if (finished) {
-            scanDialog.setCancelable(true);
-            scanDialog.setCanceledOnTouchOutside(true);
-            scanDialogDone.setVisibility(View.VISIBLE);
-            scanDialogDone.requestFocus();
-        }
-        String heading = error.isEmpty() ? finished ? UiText.get(R.string.hifi_scan_complete_4c1810) : UiText.get(R.string.hifi_scanning_3839a1) : error;
-        String countLabel = total > 0 ? count + UiText.get(R.string.hifi_of_e029cc) + total : Integer.toString(count);
-        host.setTextIfChanged(scanDialogStatus, heading + UiText.get(R.string.hifi_tracks_scanned_575667) + countLabel);
-        scanDialogProgress.setVisibility(finished ? View.GONE : View.VISIBLE);
-        scanDialogProgress.setIndeterminate(total <= 0);
-        if (total > 0) {
-            scanDialogProgress.setMax(total);
-            scanDialogProgress.setProgress(count);
-        }
+        if (scanDialogForMediaStore == automatic) scanDialogs.update(count, total, finished, error);
     }
 
     private void startLibraryScan() {
@@ -1174,8 +1114,8 @@ final class LibraryScreenController {
                             if (!selectedTree.equals(treeUri) || host.isFinishing()) return;
                             scanProgress = progress;
                             updateScanDialog(false, progress, 0, false, "");
-                            if (host.navigation.page() == LIBRARY && (libraryMode == -1
-                                    || (libraryMode == LIBRARY_FOLDERS && folderStack.isEmpty())) && progress % 200 == 0) host.render();
+                            if (folderContent != null && progress % 200 == 0)
+                                folderContent.updateScanProgress(progress);
         }, count -> {
                     if (host.isFinishing()) return;
                     scanRunning = false;
@@ -1341,6 +1281,7 @@ final class LibraryScreenController {
                     ScrollView restored = host.scrollView;
                     restored.post(() -> restored.scrollTo(0, y));
                 });
+        folderContent = folders;
         host.content.addView(folders, new LinearLayout.LayoutParams(-1, -2));
     }
 

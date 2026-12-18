@@ -36,7 +36,7 @@ final class QueueListContent extends ListView {
 
     private final Palette palette;
     private List<String> items;
-    private final LibraryIndex library;
+    private LibraryIndex library;
     private long revision;
     private int currentIndex;
     private boolean editing;
@@ -98,6 +98,11 @@ final class QueueListContent extends ListView {
             setSelectionFromTop(Math.min(scrollPosition, items.size() - 1), scrollOffset);
         else setSelection(Math.max(0, currentIndex - 4));
         post(actions::artworkChanged);
+    }
+
+    void replaceLibrary(LibraryIndex library) {
+        this.library = library;
+        refreshRows();
     }
 
     void replaceItems(List<String> newItems, long newRevision, int newIndex) {

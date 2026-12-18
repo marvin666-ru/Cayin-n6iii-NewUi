@@ -126,14 +126,14 @@ final class CollectionCarouselContent {
         covers.setClipChildren(false);
         carousel.setContentDescription(mode == 0 ? UiText.get(R.string.hifi_play_track_2922b4)
                 : mode == 2 ? UiText.get(R.string.hifi_open_artist_dec019) : UiText.get(R.string.hifi_open_album_a041aa));
-        carousel.setOnClickListener(v -> actions.open(browse.getProgress()));
-        addSwipe(carousel, direction -> select(browse.getProgress() + direction), x -> {
+        installGestures(carousel, x -> {
             float relative = x - carousel.getWidth() / 2f;
             float left = -size / 2f - (showRecord ? dp(17) : 0);
             float right = size * (showRecord ? .715f : .5f);
             if (relative < left) select(browse.getProgress() - 1);
             else if (relative > right) select(browse.getProgress() + 1);
-            else carousel.performClick();
+            // performClick dispatches here already; calling it again recursively crashes.
+            else actions.open(browse.getProgress());
         });
     }
 
@@ -359,8 +359,7 @@ final class CollectionCarouselContent {
         return library.albums.get(library.albumKeys.get(index)).get(0);
     }
 
-    private void addSwipe(View view, java.util.function.IntConsumer onSwipe,
-                          java.util.function.IntConsumer onTap) {
+    private void installGestures(View view, java.util.function.IntConsumer onTap) {
         int[] tapX = {-1};
         view.setOnClickListener(target -> onTap.accept(tapX[0] >= 0 ? tapX[0] : target.getWidth() / 2));
         float[] start = new float[2];
