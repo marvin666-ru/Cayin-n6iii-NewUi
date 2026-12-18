@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <dimen name="full_tile_height">54.000000dp</dimen>
+  <dimen name="quick_tile_height">48.000000dp</dimen>
+  <dimen name="tile_icon_size">18.000000dp</dimen>
+  <dimen name="tile_label_margin">3.000000dp</dimen>
+  <dimen name="tile_padding">5.000000dp</dimen>
+  <dimen name="tile_radius">10.000000dp</dimen>
+  <dimen name="tile_row_gap">6.000000dp</dimen>
+  <dimen name="tile_start_padding">7.000000dp</dimen>
+  <dimen name="tile_text_size">11.000000sp</dimen>
+  <integer name="tile_columns">4</integer>
+  <string name="tile_audio">Audio</string>
+  <string name="tile_flip">Flip 180°</string>
+  <string name="tile_gain">Gain</string>
+  <string name="tile_rotate">Rotate</string>
+  <style name="HiFiQuickSettings" parent="@*android:style/Theme.DeviceDefault">
+    <item name="*android:colorBackground">#ff09090b</item>
+    <item name="*android:textColorPrimary">#fff5f5f5</item>
+    <item name="*android:textColorSecondary">#ffbdbdc2</item>
+    <item name="*android:textColorPrimaryInverse">#ff100f14</item>
+    <item name="*android:textColorSecondaryInverse">#ff303037</item>
+    <item name="*android:windowIsFloating">true</item>
+    <item name="*android:itemTextAppearance">@*com.android.systemui:style/Control.MenuItem</item>
+    <item name="*android:homeAsUpIndicator">@*com.android.systemui:drawable/ic_arrow_back</item>
+    <item name="*android:colorAccent">#fff5f5f5</item>
+    <item name="*android:colorError">@*android:color/error_color_material_dark</item>
+    <item name="*android:clickColor">#fff5f5f5</item>
+    <item name="*com.android.systemui:darkIconTheme">@*com.android.systemui:style/QSIconTheme</item>
+    <item name="*com.android.systemui:lightIconTheme">@*com.android.systemui:style/QSIconTheme</item>
+    <item name="*com.android.systemui:offStateColor">#ff221e27</item>
+    <item name="*com.android.systemui:underSurfaceColor">#ff09090b</item>
+  </style>
+</resources>

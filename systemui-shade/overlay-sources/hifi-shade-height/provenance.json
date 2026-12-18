@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-shade-height.apk",
+  "sha256": "b22a810585245cd7300cae88e321028d5c5c75c45d7897c5be839dd5c734eaa6",
+  "package": "dev.hificontrol.n6iii.shade.height",
+  "resource_count": 7,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "resource_table_matches": true,
+  "compile_verified": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

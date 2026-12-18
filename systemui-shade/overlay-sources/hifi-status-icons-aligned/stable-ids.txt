@@ -1,0 +1,17 @@
+dev.hificontrol.n6iii.statusicons:drawable/ballo = 0x7f010000
+dev.hificontrol.n6iii.statusicons:drawable/balpo = 0x7f010001
+dev.hificontrol.n6iii.statusicons:drawable/dac_auto = 0x7f010002
+dev.hificontrol.n6iii.statusicons:drawable/dac_dsd = 0x7f010003
+dev.hificontrol.n6iii.statusicons:drawable/dac_pcm = 0x7f010004
+dev.hificontrol.n6iii.statusicons:drawable/gain_high = 0x7f010005
+dev.hificontrol.n6iii.statusicons:drawable/gain_low = 0x7f010006
+dev.hificontrol.n6iii.statusicons:drawable/gain_middle = 0x7f010007
+dev.hificontrol.n6iii.statusicons:drawable/i2s = 0x7f010008
+dev.hificontrol.n6iii.statusicons:drawable/lo = 0x7f010009
+dev.hificontrol.n6iii.statusicons:drawable/mute = 0x7f01000a
+dev.hificontrol.n6iii.statusicons:drawable/po = 0x7f01000b
+dev.hificontrol.n6iii.statusicons:drawable/pre = 0x7f01000c
+dev.hificontrol.n6iii.statusicons:drawable/spdif = 0x7f01000d
+dev.hificontrol.n6iii.statusicons:drawable/usb = 0x7f01000e
+dev.hificontrol.n6iii.statusicons:drawable/volume = 0x7f01000f
+dev.hificontrol.n6iii.statusicons:xml/overlays = 0x7f020000

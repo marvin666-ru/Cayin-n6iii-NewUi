@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay>
+
+    <item
+        target="drawable/stat_sys_volume_icon"
+        value="@drawable/volume" />
+
+    <item
+        target="drawable/stat_volume_icon_new"
+        value="@drawable/volume" />
+
+    <item
+        target="drawable/ic_volume_cayin_mute"
+        value="@drawable/mute" />
+
+    <item
+        target="drawable/statusbar_gain_low"
+        value="@drawable/gain_low" />
+
+    <item
+        target="drawable/statusbar_gain_middle"
+        value="@drawable/gain_middle" />
+
+    <item
+        target="drawable/statusbar_gain_high"
+        value="@drawable/gain_high" />
+
+    <item
+        target="drawable/dac_mode_auto"
+        value="@drawable/dac_auto" />
+
+    <item
+        target="drawable/dac_mode_pcm"
+        value="@drawable/dac_pcm" />
+
+    <item
+        target="drawable/dac_mode_dsd"
+        value="@drawable/dac_dsd" />
+
+    <item
+        target="drawable/output_po"
+        value="@drawable/po" />
+
+    <item
+        target="drawable/output_balpo"
+        value="@drawable/balpo" />
+
+    <item
+        target="drawable/output_lo"
+        value="@drawable/lo" />
+
+    <item
+        target="drawable/output_ballo"
+        value="@drawable/ballo" />
+
+    <item
+        target="drawable/output_spdif"
+        value="@drawable/spdif" />
+
+    <item
+        target="drawable/output_i2s"
+        value="@drawable/i2s" />
+
+    <item
+        target="drawable/output_usb"
+        value="@drawable/usb" />
+
+    <item
+        target="drawable/pre_out"
+        value="@drawable/pre" />
+</overlay>

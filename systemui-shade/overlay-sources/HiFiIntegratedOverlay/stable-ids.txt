@@ -1,0 +1,1 @@
+dev.hificontrol.quickstepoverlay.integrated:string/config_recentsComponentName = 0x7f010000

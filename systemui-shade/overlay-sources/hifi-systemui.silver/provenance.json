@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-systemui.silver.apk",
+  "sha256": "8ef2e6edb2adcdd3093f14015749f9ccfad80d207ff877958caa866d8ceee8fb",
+  "package": "dev.hificontrol.n6iii.systemui.silver",
+  "resource_count": 5,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "compile_verified": true,
+  "resource_table_matches": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

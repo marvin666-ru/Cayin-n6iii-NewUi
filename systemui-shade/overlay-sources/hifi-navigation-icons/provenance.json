@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-navigation-icons.apk",
+  "sha256": "48e44a51c05a40b694eb059358d808ca36736b2e24ddf75318946328e003dc17",
+  "package": "dev.hificontrol.n6iii.navigation",
+  "resource_count": 4,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "compile_verified": true,
+  "resource_table_matches": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

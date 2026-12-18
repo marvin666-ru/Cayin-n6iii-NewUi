@@ -1,0 +1,52 @@
+db_files
+*.iml
+.project
+.classpath
+.project.properties
+gen/
+tests/stress/gen/
+WallpaperPicker/gen/
+WallpaperPicker/.project.properties
+bin/
+.idea/
+.gradle/
+.gradle-home/
+local.properties
+build/
+.DS_Store
+keystore.properties
+*.jks
+
+# Local evidence, previews, credentials and private signing material
+/previews/
+/reviews/
+/qa/
+/old/
+*.p12
+*.pfx
+*.keystore
+*.key
+*.pem
+*.log
+__pycache__/
+*.pyc
+
+# Release staging and internal project reports
+/distribution/
+/HIFI_*_PLAN.md
+/HIFI_*_RESULTS.md
+/docs/DESIGN_*.md
+/docs/THEME_*.md
+/docs/VISUAL_CORRECTIONS_*.md
+
+# Local publication tools (not project sources)
+/tools/.local/
+
+# Retired standalone theme experiments; current module is ui-bundle/
+/systemui-shade/old/
+/systemui-shade/backup/
+/systemui-shade/preview*.png
+/systemui-shade/build.sh
+/systemui-shade/build-module.sh
+/systemui-shade/module.prop
+/systemui-shade/systemui/

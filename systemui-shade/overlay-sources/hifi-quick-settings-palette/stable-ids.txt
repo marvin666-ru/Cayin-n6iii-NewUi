@@ -1,0 +1,1 @@
+dev.hificontrol.n6iii.shade.accent:xml/overlays = 0x7f010000

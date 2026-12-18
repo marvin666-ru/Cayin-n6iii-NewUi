@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        target="dimen/qs_corner_radius"
+        value="@dimen/hifi_tile_radius" />
+
+    <item
+        target="color/notification_panel_solid_background"
+        value="#FF000000" />
+
+    <item
+        target="color/qs_tile_disabled_color"
+        value="#FF98A0A5" />
+
+    <item
+        target="color/light_mode_icon_color_single_tone"
+        value="#FFD7AD79" />
+
+    <item
+        target="color/dark_mode_icon_color_single_tone"
+        value="#FF573921" />
+
+    <item
+        target="drawable/ic_sysbar_back"
+        value="@drawable/hifi_back" />
+
+    <item
+        target="drawable/ic_sysbar_back_quick_step"
+        value="@drawable/hifi_back" />
+
+    <item
+        target="drawable/ic_sysbar_home"
+        value="@drawable/hifi_home" />
+
+    <item
+        target="drawable/ic_sysbar_home_quick_step"
+        value="@drawable/hifi_home" />
+
+    <item
+        target="drawable/ic_sysbar_recent"
+        value="@drawable/hifi_recents" />
+</overlay>

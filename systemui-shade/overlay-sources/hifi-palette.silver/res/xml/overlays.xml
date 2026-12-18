@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        target="color/system_neutral1_800"
+        value="#FF34434E" />
+
+    <item
+        target="color/system_neutral1_1000"
+        value="#FF17252F" />
+
+    <item
+        target="color/system_accent1_50"
+        value="#FFF0F4F6" />
+
+    <item
+        target="color/system_accent1_100"
+        value="#FFC1D0DA" />
+
+    <item
+        target="color/system_accent1_200"
+        value="#FFABC0CE" />
+
+    <item
+        target="color/system_accent2_50"
+        value="#FFF3F6F8" />
+
+    <item
+        target="color/system_accent2_100"
+        value="#FFDCE3E8" />
+
+    <item
+        target="color/system_accent2_200"
+        value="#FFC1CFD8" />
+</overlay>

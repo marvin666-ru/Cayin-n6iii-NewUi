@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="HiFiRecentsTheme" parent="@style/LauncherTheme">
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/hifi_recents_start_icon</item>
+        <item name="android:windowSplashScreenBackground">#100F14</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+</resources>

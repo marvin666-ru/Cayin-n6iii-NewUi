@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-status-icons-aligned.apk",
+  "sha256": "3c2eaf8d45c0fdefe16983b03b8a1f2fab5b618dd00ebd29dd48f1b05c4adf0f",
+  "package": "dev.hificontrol.n6iii.statusicons",
+  "resource_count": 17,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "compile_verified": true,
+  "resource_table_matches": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        target="dimen/qs_tile_height"
+        value="@dimen/hifi_qs_tile_height" />
+
+    <item
+        target="dimen/qs_tile_margin_vertical"
+        value="@dimen/hifi_tile_row_gap" />
+
+    <item
+        target="dimen/qs_quick_tile_size"
+        value="@dimen/hifi_quick_tile_height" />
+
+    <item
+        target="integer/quick_qs_panel_max_columns"
+        value="@integer/hifi_quick_columns" />
+
+    <item
+        target="integer/quick_settings_num_columns"
+        value="@integer/hifi_expanded_columns" />
+
+    <item
+        target="integer/quick_settings_max_rows"
+        value="@integer/hifi_expanded_rows" />
+</overlay>

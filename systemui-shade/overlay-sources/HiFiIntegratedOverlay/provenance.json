@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/HiFiIntegratedOverlay.apk",
+  "sha256": "974aab024ea3507a7a7542cb84e50a08ae935bf21eb91dfc1892807656f63427",
+  "package": "dev.hificontrol.quickstepoverlay.integrated",
+  "resource_count": 1,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "resource_table_matches": true,
+  "compile_verified": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

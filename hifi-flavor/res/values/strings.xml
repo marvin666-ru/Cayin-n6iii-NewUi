@@ -1,0 +1,3 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="derived_app_name" tools:override="true" translatable="false">Hi-Fi Control</string>
+</resources>

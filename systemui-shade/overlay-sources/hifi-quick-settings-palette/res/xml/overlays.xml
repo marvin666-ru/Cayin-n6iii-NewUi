@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay>
+
+    <item
+        target="color/system_accent1_100"
+        value="#FFF5F5F5" />
+
+    <item
+        target="color/system_accent2_50"
+        value="#FFF5F5F5" />
+</overlay>

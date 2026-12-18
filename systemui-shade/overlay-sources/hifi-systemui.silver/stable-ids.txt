@@ -1,0 +1,5 @@
+dev.hificontrol.n6iii.systemui.silver:dimen/hifi_tile_radius = 0x7f010000
+dev.hificontrol.n6iii.systemui.silver:drawable/hifi_back = 0x7f020000
+dev.hificontrol.n6iii.systemui.silver:drawable/hifi_home = 0x7f020001
+dev.hificontrol.n6iii.systemui.silver:drawable/hifi_recents = 0x7f020002
+dev.hificontrol.n6iii.systemui.silver:xml/overlays = 0x7f030000

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="tile_audio">Аудио</string>
+  <string name="tile_flip">На 180°</string>
+  <string name="tile_gain">Усиление</string>
+  <string name="tile_rotate">Поворот</string>
+</resources>

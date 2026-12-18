@@ -1,0 +1,7 @@
+dev.hificontrol.n6iii.shade.height:dimen/hifi_qs_tile_height = 0x7f010000
+dev.hificontrol.n6iii.shade.height:dimen/hifi_quick_tile_height = 0x7f010001
+dev.hificontrol.n6iii.shade.height:dimen/hifi_tile_row_gap = 0x7f010002
+dev.hificontrol.n6iii.shade.height:integer/hifi_expanded_columns = 0x7f020000
+dev.hificontrol.n6iii.shade.height:integer/hifi_expanded_rows = 0x7f020001
+dev.hificontrol.n6iii.shade.height:integer/hifi_quick_columns = 0x7f020002
+dev.hificontrol.n6iii.shade.height:xml/overlays = 0x7f030000

@@ -1,0 +1,22 @@
+Cayin n6iii NewUi / Hi-Fi Control
+
+Based on Android Open Source Project Launcher3 / Quickstep and Lawnchair 12 Alpha 5.
+Copyright notices in the original source files and LICENSE.txt are retained.
+
+Upstream Lawnchair source:
+https://github.com/LawnchairLauncher/lawnchair
+Reference tag: v12.0.0-alpha.5
+Reference commit: 56a18d71a3f4409d2ab6054814fa15cf9e8b3d17
+
+Android Launcher3:
+https://android.googlesource.com/platform/packages/apps/Launcher3/
+
+The Hi-Fi Control application layer, playback/library integration, N6iii configuration,
+Magisk packaging, and SystemUI/Settings theme adapt the upstream launcher for Cayin N6iii.
+
+Compile-time JAR provenance and checksums: prebuilts/libs/README.md.
+Runtime third-party dependencies are declared in the Gradle files.
+Magisk and LSPosed are separate upstream projects and are not distributed as our code.
+
+Cayin and other product names belong to their respective owners.
+This project is independent of the device manufacturer.

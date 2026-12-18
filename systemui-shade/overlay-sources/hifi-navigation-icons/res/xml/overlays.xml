@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay>
+
+    <item
+        target="drawable/ic_sysbar_back"
+        value="@drawable/hifi_nav_back" />
+
+    <item
+        target="drawable/ic_sysbar_home"
+        value="@drawable/hifi_nav_home" />
+
+    <item
+        target="drawable/ic_sysbar_recent"
+        value="@drawable/hifi_nav_recents" />
+</overlay>

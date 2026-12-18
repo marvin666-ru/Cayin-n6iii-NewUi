@@ -1,0 +1,97 @@
+package dev.hificontrol.n6launcher;
+
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.res.ColorStateList;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** Source selector for the shell mini-player. Session discovery stays in MainActivity. */
+final class PlaybackSourcesContent extends LinearLayout {
+    private final Palette palette;
+    private final SettingsUi ui;
+    private final String localPackage;
+    private final Consumer<String> chooseSource;
+    private String selected;
+
+    PlaybackSourcesContent(Context context, Palette palette, String selected,
+                           String localPackage, Consumer<String> chooseSource) {
+        super(context);
+        this.palette = palette;
+        this.selected = selected;
+        this.localPackage = localPackage;
+        this.chooseSource = chooseSource;
+        setOrientation(VERTICAL);
+        ui = new SettingsUi(context, palette, this);
+        addBaseChoices();
+    }
+
+    void showApps(List<ResolveInfo> apps, Map<String, String> rows, PackageManager pm,
+                  Consumer<ResolveInfo> launchApp) {
+        removeAllViews();
+        addBaseChoices();
+        if (rows.isEmpty()) {
+            ui.addText(this,
+                    "Музыкальные приложения не найдены. Запустите воспроизведение в своём плеере и вернитесь сюда.",
+                    14, palette.muted, false, 0, 14);
+            return;
+        }
+        for (ResolveInfo app : apps) {
+            String status = rows.get(app.activityInfo.packageName);
+            if (status == null) continue;
+            String label = app.loadLabel(pm).toString();
+            ui.deviceRow(this, label, status, app.loadIcon(pm),
+                    sourceChoice(app.activityInfo.packageName, label),
+                    () -> launchApp.accept(app), true);
+        }
+    }
+
+    private void addBaseChoices() {
+        ui.addText(this, "Источник мини‑плеера", 14, palette.text, true, 20, 10);
+        ui.deviceRow(this, "Автоматически", "Следовать за воспроизведением", null,
+                sourceChoice("", "Автоматически"), () -> choose(""), true);
+        ui.deviceRow(this, "Встроенный плеер", "Медиатека Hi‑Fi Control", null,
+                sourceChoice(localPackage, "Встроенный плеер"), () -> choose(localPackage), true);
+    }
+
+    private RadioButton sourceChoice(String packageName, String label) {
+        RadioButton choice = new RadioButton(getContext());
+        choice.setContentDescription("Источник мини‑плеера: " + label);
+        choice.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{palette.accent, palette.muted}));
+        int size = dp(48);
+        choice.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        choice.setTag(packageName);
+        choice.setChecked(packageName.equals(selected));
+        choice.setOnClickListener(v -> choose(packageName));
+        return choice;
+    }
+
+    private void choose(String packageName) {
+        if (packageName.equals(selected)) return;
+        selected = packageName;
+        chooseSource.accept(packageName);
+        for (int i = 0; i < getChildCount(); i++) {
+            View row = getChildAt(i);
+            if (!(row instanceof LinearLayout)) continue;
+            LinearLayout line = (LinearLayout) row;
+            for (int j = 0; j < line.getChildCount(); j++) {
+                View child = line.getChildAt(j);
+                if (child instanceof RadioButton) {
+                    RadioButton radio = (RadioButton) child;
+                    radio.setChecked(packageName.equals(radio.getTag()));
+                }
+            }
+        }
+    }
+
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + .5f);
+    }
+}

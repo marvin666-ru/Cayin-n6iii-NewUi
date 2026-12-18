@@ -1,0 +1,1 @@
+dev.hificontrol.n6iii.palette.silver:xml/overlays = 0x7f010000

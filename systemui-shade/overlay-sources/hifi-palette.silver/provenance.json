@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-palette.silver.apk",
+  "sha256": "db67adda97a65c7afcd6b07e88e71ae3be2afbaf6a34ae134dbf77fa22d0f29c",
+  "package": "dev.hificontrol.n6iii.palette.silver",
+  "resource_count": 1,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "resource_table_matches": true,
+  "compile_verified": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

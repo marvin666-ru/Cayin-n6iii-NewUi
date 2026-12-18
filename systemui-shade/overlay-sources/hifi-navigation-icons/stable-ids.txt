@@ -1,0 +1,4 @@
+dev.hificontrol.n6iii.navigation:drawable/hifi_nav_back = 0x7f010000
+dev.hificontrol.n6iii.navigation:drawable/hifi_nav_home = 0x7f010001
+dev.hificontrol.n6iii.navigation:drawable/hifi_nav_recents = 0x7f010002
+dev.hificontrol.n6iii.navigation:xml/overlays = 0x7f020000

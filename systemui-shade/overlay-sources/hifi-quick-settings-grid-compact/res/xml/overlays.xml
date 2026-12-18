@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<overlay>
+
+    <item
+        target="integer/quick_settings_num_columns"
+        value="@integer/tile_columns" />
+
+    <item
+        target="layout/qs_tile_label"
+        value="@layout/hifi_tile_label" />
+
+    <item
+        target="layout/qs_tile_side_icon"
+        value="@layout/hifi_tile_side_icon" />
+
+    <item
+        target="dimen/qs_tile_height"
+        value="@dimen/full_tile_height" />
+
+    <item
+        target="dimen/qs_quick_tile_size"
+        value="@dimen/quick_tile_height" />
+
+    <item
+        target="dimen/qs_corner_radius"
+        value="@dimen/tile_radius" />
+
+    <item
+        target="dimen/qs_icon_size"
+        value="@dimen/tile_icon_size" />
+
+    <item
+        target="dimen/qs_tile_start_padding"
+        value="@dimen/tile_start_padding" />
+
+    <item
+        target="dimen/qs_label_container_margin"
+        value="@dimen/tile_label_margin" />
+
+    <item
+        target="dimen/qs_tile_text_size"
+        value="@dimen/tile_text_size" />
+
+    <item
+        target="dimen/qs_tile_padding"
+        value="@dimen/tile_padding" />
+
+    <item
+        target="dimen/qs_tile_margin_vertical"
+        value="@dimen/tile_row_gap" />
+
+    <item
+        target="color/notification_panel_solid_background"
+        value="#FF09090B" />
+
+    <item
+        target="style/Theme.SystemUI.QuickSettings"
+        value="@style/HiFiQuickSettings" />
+
+    <item
+        target="string/gain_setting_cayin_title"
+        value="@string/tile_gain" />
+
+    <item
+        target="string/quick_settings_audio_setting_label"
+        value="@string/tile_audio" />
+
+    <item
+        target="string/quick_settings_vertical_rotation_label"
+        value="@string/tile_flip" />
+
+    <item
+        target="string/quick_settings_rotation_unlocked_label"
+        value="@string/tile_rotate" />
+</overlay>

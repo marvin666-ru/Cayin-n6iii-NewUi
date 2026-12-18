@@ -1,0 +1,335 @@
+buildscript {
+    ext {
+        kotlin_version = '1.9.25'
+        compose_version = '1.2.0-alpha04'
+        accompanist_version = '0.24.2-alpha'
+        libsu_version = '3.1.2'
+        protocVersion = '3.18.0'
+        room_version = '2.6.1'
+    }
+    repositories {
+        mavenCentral()
+        google()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.2'
+        classpath PROTOBUF_CLASS_PATH
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath 'com.google.android.gms:oss-licenses-plugin:0.10.4'
+    }
+}
+
+final String FRAMEWORK_PREBUILTS_DIR = "prebuilts"
+final def keystorePropertiesFile = rootProject.file("keystore.properties")
+
+wrapper {
+    gradleVersion = '8.13'
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+
+    // Keep transitive AndroidX libraries compatible with this Android 12 / Kotlin 1.6 build.
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'androidx.lifecycle' &&
+                    !details.requested.name.endsWith('-jvm')) {
+                details.useVersion '2.4.1'
+            } else if (details.requested.group == 'androidx.core' &&
+                    details.requested.name in ['core', 'core-ktx']) {
+                details.useVersion '1.7.0'
+            } else if (details.requested.group == 'androidx.collection') {
+                details.useVersion '1.2.0'
+            } else if (details.requested.group == 'androidx.palette') {
+                details.useVersion '1.0.0'
+            } else if (details.requested.group == 'org.jetbrains.kotlin' &&
+                    details.requested.name.startsWith('kotlin-stdlib')) {
+                details.useVersion kotlin_version
+            }
+        }
+    }
+
+    ext.addFrameworkJar = { String path ->
+        def frameworkJar = new File(rootProject.projectDir, 'prebuilts/libs/' + path)
+        if (!frameworkJar.exists()) {
+            throw new IllegalArgumentException("Framework jar path doesn't exist")
+        }
+        gradle.projectsEvaluated {
+            tasks.withType(JavaCompile) {
+                options.bootstrapClasspath = files([frameworkJar] + (options.bootstrapClasspath.files as Iterable<File>))
+            }
+            tasks.withType(org.jetbrains.kotlin.gradle.internal.KaptWithoutKotlincTask) {
+                it.classpath.from(files([frameworkJar] + (it.classpath.files as Iterable<File>)))
+            }
+        }
+    }
+
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {
+        kotlinOptions {
+            freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
+        }
+    }
+}
+
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+apply plugin: 'com.google.protobuf'
+apply plugin: 'com.google.android.gms.oss-licenses-plugin'
+apply plugin: 'kotlin-parcelize'
+apply plugin: 'kotlin-kapt'
+
+final def commitHash = { ->
+    if (!rootProject.file(".git").exists()) return "local"
+    final def stdout = new ByteArrayOutputStream()
+    exec {
+        commandLine 'git', 'rev-parse', '--short=7', 'HEAD'
+        standardOutput = stdout
+    }
+    stdout.toString().trim()
+}
+
+// Keep public versions stable across local and CI builds.
+def releaseProperties = new Properties()
+rootProject.file("release.properties").withInputStream { releaseProperties.load(it) }
+def versionDisplayName = releaseProperties.getProperty("versionName")
+def releaseVersionCode = releaseProperties.getProperty("versionCode").toInteger()
+assert versionDisplayName ==~ /[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?/
+assert releaseVersionCode > 120005
+def buildCommit = commitHash()
+def majorVersion = versionDisplayName.split("\\.")[0]
+
+android {
+    namespace 'com.android.launcher3'
+    compileSdkVersion 36
+    buildToolsVersion BUILD_TOOLS_VERSION
+
+    lintOptions {
+        checkReleaseBuilds false
+    }
+
+    defaultConfig {
+        minSdkVersion 26
+        targetSdkVersion 31
+        versionCode releaseVersionCode
+        versionName "${versionDisplayName}"
+        buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
+        buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
+        buildConfigField "String", "COMMIT_HASH", "\"${buildCommit}\""
+        buildConfigField "boolean", "ENABLE_AUTO_INSTALLS_LAYOUT", "false"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        vectorDrawables.useSupportLibrary = true
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "Hi-Fi-Control-${variant.versionName}.apk"
+        }
+        resValue("string", "launcher_component", "${applicationId}/app.lawnchair.LawnchairLauncher")
+    }
+
+    buildFeatures {
+        compose true
+        aidl true
+        buildConfig true
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = '1.5.15'
+    }
+
+    if (keystorePropertiesFile.exists()) {
+        final def keystoreProperties = new Properties()
+        keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+
+        signingConfigs {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+
+        }
+
+        release {
+            if (keystorePropertiesFile.exists()) signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles "proguard-android-optimize.txt", "proguard.flags"
+        }
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // One device product with Quickstep; debug and release remain build types.
+    flavorDimensions "app", "recents"
+
+    productFlavors {
+        hifi {
+            dimension "app"
+            applicationId 'dev.hificontrol.n6launcher'
+            testApplicationId 'dev.hificontrol.n6launcher.tests'
+        }
+
+        withQuickstep {
+            dimension "recents"
+            minSdkVersion 31
+        }
+
+    }
+
+    sourceSets {
+        main {
+            res.srcDirs = ['res']
+            java.srcDirs = ['src', 'src_plugins']
+            manifest.srcFile 'AndroidManifest-common.xml'
+            proto {
+                srcDirs = ['protos/', 'quickstep/protos_overrides/']
+            }
+        }
+
+        androidTest {
+            res.srcDirs = ['tests/res']
+            java.srcDirs = ['tests/src', 'tests/tapl']
+            manifest.srcFile "tests/AndroidManifest-common.xml"
+        }
+
+        androidTestDebug {
+            manifest.srcFile "tests/AndroidManifest.xml"
+        }
+
+        hifi {
+            java.srcDirs = ['src_flags', 'src_shortcuts_overrides', 'lawnchair/src']
+            aidl.srcDirs = ['lawnchair/aidl']
+            res.srcDirs = ['lawnchair/res']
+            manifest.srcFile "lawnchair/AndroidManifest.xml"
+            assets {
+                srcDirs 'lawnchair/assets'
+            }
+        }
+
+        hifiWithQuickstep {
+            java.srcDirs = ['hifi-flavor/src']
+            res.srcDirs = ['hifi-flavor/res']
+            manifest.srcFile "hifi-flavor/AndroidManifest-launcher.xml"
+        }
+
+        withQuickstep {
+            res.srcDirs = ['quickstep/res', 'quickstep/recents_ui_overrides/res']
+            java.srcDirs = ['quickstep/src', 'quickstep/recents_ui_overrides/src']
+            manifest.srcFile "quickstep/AndroidManifest.xml"
+        }
+    }
+
+    addFrameworkJar('framework-12.jar')
+}
+
+allprojects {
+    repositories {
+        maven { url "../../../prebuilts/sdk/current/androidx/m2repository" }
+        maven { url "../../../prebuilts/fullsdk-darwin/extras/android/m2repository" }
+        maven { url "../../../prebuilts/fullsdk-linux/extras/android/m2repository" }
+        mavenCentral()
+        google()
+    }
+}
+
+dependencies {
+    implementation "androidx.dynamicanimation:dynamicanimation:1.0.0"
+    implementation "androidx.recyclerview:recyclerview:1.2.1"
+    implementation "androidx.preference:preference-ktx:1.1.1"
+    implementation project(':iconloaderlib')
+    implementation project(':searchuilib')
+    implementation project(':hifi')
+    implementation 'org.lsposed.hiddenapibypass:hiddenapibypass:6.1'
+    implementation fileTree(dir: "${FRAMEWORK_PREBUILTS_DIR}/libs", include: 'sysui_statslog.jar')
+
+    // Recents lib dependency
+    withQuickstepImplementation project(':SystemUIShared')
+    implementation fileTree(dir: "${FRAMEWORK_PREBUILTS_DIR}/libs", include: 'wm_shell-aidls.jar')
+
+    // Required for AOSP to compile. This is already included in the sysui_shared.jar
+
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'org.mockito:mockito-core:4.0.0'
+    androidTestImplementation 'com.google.dexmaker:dexmaker:1.2'
+    androidTestImplementation 'com.google.dexmaker:dexmaker-mockito:1.2'
+    androidTestImplementation 'com.android.support.test:runner:1.0.2'
+    androidTestImplementation 'com.android.support.test:rules:1.0.2'
+    androidTestImplementation 'com.android.support.test.uiautomator:uiautomator-v18:2.1.3'
+    androidTestImplementation "androidx.annotation:annotation:1.3.0"
+    implementation 'com.github.ChickenHook:RestrictionBypass:2.2'
+
+    implementation "androidx.compose.ui:ui:$compose_version"
+    debugImplementation "androidx.compose.ui:ui-tooling:$compose_version"
+    implementation "androidx.compose.foundation:foundation:$compose_version"
+    implementation "androidx.compose.material:material:$compose_version"
+    implementation "androidx.compose.material3:material3:1.0.0-alpha06"
+    implementation "androidx.constraintlayout:constraintlayout:2.1.3"
+    implementation 'androidx.activity:activity-compose:1.4.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.4.1'
+    implementation "androidx.compose.runtime:runtime-livedata:$compose_version"
+    implementation "androidx.navigation:navigation-compose:2.4.1"
+    implementation "androidx.palette:palette-ktx:1.0.0"
+    implementation "androidx.slice:slice-core:1.1.0-alpha02"
+    implementation "com.google.accompanist:accompanist-drawablepainter:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-insets:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-insets-ui:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-navigation-animation:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-permissions:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-pager:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-placeholder-material:$accompanist_version"
+    implementation "com.google.accompanist:accompanist-systemuicontroller:$accompanist_version"
+    implementation "com.github.devsideal:VectorChildFinder:1.0.0"
+    implementation "com.github.fornewid:material-motion-compose:0.8.0-beta01"
+    implementation 'dev.kdrag0n:colorkt:1.0.3'
+    implementation "io.coil-kt:coil-compose:1.4.0"
+    implementation 'me.xdrop:fuzzywuzzy:1.3.1'
+    implementation "com.patrykmichalik:preference-manager:1.0.4"
+    implementation "androidx.datastore:datastore-preferences:1.0.0"
+
+    implementation "androidx.room:room-runtime:$room_version"
+    implementation "androidx.room:room-ktx:$room_version"
+    kapt "androidx.room:room-compiler:$room_version"
+
+    implementation "com.github.topjohnwu.libsu:core:$libsu_version"
+    implementation "com.github.topjohnwu.libsu:service:$libsu_version"
+
+    implementation 'com.google.protobuf:protobuf-javalite:3.8.0'
+    implementation 'com.github.LawnchairLauncher:oss-notices:1.0.2'
+}
+
+protobuf {
+    // Configure the protoc executable
+    protoc {
+        artifact = "com.google.protobuf:protoc:${protocVersion}"
+    }
+    generateProtoTasks {
+        all().each { task ->
+            task.builtins {
+                remove java
+                java {
+                    option "lite"
+                }
+            }
+        }
+    }
+}

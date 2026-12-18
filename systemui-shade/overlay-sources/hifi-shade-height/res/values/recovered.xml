@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <dimen name="hifi_qs_tile_height">94.000000dp</dimen>
+  <dimen name="hifi_quick_tile_height">72.000000dp</dimen>
+  <dimen name="hifi_tile_row_gap">8.000000dp</dimen>
+  <integer name="hifi_expanded_columns">5</integer>
+  <integer name="hifi_expanded_rows">1</integer>
+  <integer name="hifi_quick_columns">5</integer>
+</resources>

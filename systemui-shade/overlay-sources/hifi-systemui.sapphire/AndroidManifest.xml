@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.hificontrol.n6iii.systemui.sapphire">
+  <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31" />
+  <application android:label="Hi-Fi SystemUI" android:hasCode="false" />
+  <overlay android:targetPackage="com.android.systemui" android:category="dev.hificontrol.n6iii.systemui.theme" android:isStatic="false" android:resourcesMap="@xml/overlays" />
+</manifest>

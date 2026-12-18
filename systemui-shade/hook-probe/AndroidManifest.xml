@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.hificontrol.n6iii.shadeprobe"
+    android:versionCode="14"
+    android:versionName="1.6.0">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="31" />
+    <application android:label="Hi-Fi System Theme" android:hasCode="true">
+        <meta-data android:name="xposedmodule" android:value="true" />
+        <meta-data android:name="xposeddescription" android:value="Оформление шторки и штатных настроек Cayin N6iii" />
+        <meta-data android:name="xposedminversion" android:value="82" />
+        <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
+    </application>
+</manifest>

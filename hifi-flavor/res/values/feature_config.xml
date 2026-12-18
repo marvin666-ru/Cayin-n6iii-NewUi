@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="config_default_dock_search_bar">false</bool>
+    <bool name="config_default_enable_feed">false</bool>
+    <bool name="config_default_enable_smartspace">false</bool>
+    <bool name="config_default_enable_font_selection">false</bool>
+    <bool name="config_default_enable_icon_selection">false</bool>
+    <bool name="config_default_dts2">false</bool>
+</resources>

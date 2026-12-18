@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-quick-settings-palette.apk",
+  "sha256": "9a147807c4ad3e3c2f60997489c7cad7e69703defd1113b8246755b4f437fdea",
+  "package": "dev.hificontrol.n6iii.shade.accent",
+  "resource_count": 1,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "7f",
+  "link_verified": true,
+  "link_error": "",
+  "resource_table_matches": true,
+  "compile_verified": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}

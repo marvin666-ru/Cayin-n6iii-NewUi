@@ -1,0 +1,15 @@
+{
+  "origin_apk": "systemui-shade/ui-bundle/prebuilt/system/product/overlay/hifi-quick-settings-grid-compact.apk",
+  "sha256": "94cfa4c8b42464965d6a0fce801a90978fa80fd7f90a1429e35f225b1038f9d7",
+  "package": "dev.hificontrol.n6iii.shade",
+  "resource_count": 18,
+  "recovered_from_binary": true,
+  "unresolved": [],
+  "package_id": "80",
+  "link_verified": true,
+  "link_error": "",
+  "compile_verified": true,
+  "resource_table_matches": true,
+  "xml_trees_match": true,
+  "xml_differences": []
+}
