@@ -1,5 +1,7 @@
 # Откат и проверка
 
+[English](en/RECOVERY.md) · [Русский](RECOVERY.md)
+
 Только N6iii / R202 / прошивка 1.7. Сохраните предыдущие рабочие файлы до любых изменений. Резервная копия APK не содержит медиатеку, плейлисты и настройки.
 
 ## Откат при доступном Android
@@ -23,7 +25,7 @@ adb -d shell getprop ro.product.model
 Только для подтверждённого N6iii, точные ID наших модулей:
 
 ```sh
-adb -d shell su -c 'touch /data/adb/modules/hifi_n6iii_ui_bundle/disable'
+adb -d shell "su -c 'touch /data/adb/modules/hifi_n6iii_ui_bundle/disable'"
 adb -d reboot
 ```
 

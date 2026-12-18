@@ -1,71 +1,75 @@
 # Cayin n6iii NewUi
 
-**Hi-Fi Control** — оболочка и музыкальный плеер для **Cayin N6iii с аудиоплатой R202 на официальной прошивке 1.7 (Android 12 / API 31)**.
+**[English](README.md) · [Русский](README.ru.md)**
 
-**Другие аудиоплаты, прошивки и устройства пока не поддерживаются.** R202 — сменная аудиоплата плеера, а не версия приложения. Проверять её нужно на самом устройстве; установщики не определяют надёжно все неподдерживаемые сочетания.
+**Hi-Fi Control** is a launcher and music player for the **Cayin N6iii with the R202 audio motherboard and official firmware 1.7 (Android 12 / API 31)**.
 
-Проект объединяет домашний экран, коллекцию, медиатеку, очередь, воспроизведение, настройки и собственный экран блокировки. Есть DLNA-выход на сетевые MediaRenderer, в том числе WiiM Ultra. Аудиотракт Cayin используется на штатной прошивке; проект не содержит нового ядра или драйверов.
+**Other audio motherboards, firmware versions and devices are not supported yet.** R202 is the player's replaceable audio board, not an application version. Check it on the device; the installers do not reliably reject every unsupported configuration.
 
-Версия кандидата: **1.0.0-rc.1** (versionCode 120006). Версия прошивки плеера остаётся **1.7**.
+The project combines a home screen, collection carousel, music library, queue, playback, device settings and a custom lock screen. It supports DLNA output to network MediaRenderers, including WiiM Ultra. It uses the stock Cayin firmware and audio stack; it does not include a replacement kernel or audio drivers.
 
-[Скачать RC 1.0.0-rc.1](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.1) · [Проверка на устройстве](docs/DEVICE_CHECK_2026-12-18.md)
+Current release candidate: **1.0.0-rc.1** (versionCode 120006). The required Cayin firmware version remains **1.7**.
 
-## Как выглядит оболочка
+[Download RC 1.0.0-rc.1](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.1) · [Device verification](docs/en/DEVICE_CHECK_2026-12-18.md)
 
-Реальные скриншоты с Cayin N6iii: Hi-Fi Control **1.0.0-rc.1**, тема **1.6.0**, плата R202 и официальная прошивка 1.7. Нажмите на изображение, чтобы открыть его в полном размере.
+## Screenshots
 
-| Коллекция | Сейчас играет | Медиатека |
+Real screenshots captured on a Cayin N6iii running Hi-Fi Control **1.0.0-rc.1**, theme **1.6.0**, R202 and official firmware 1.7. These captures show the Russian interface. Click an image to view the original.
+
+| Collection | Now playing | Music library |
 |:---:|:---:|:---:|
-| <a href="docs/screenshots/collection.png"><img src="docs/screenshots/collection.png" width="240" alt="Коллекция альбомов Hi-Fi Control с каруселью обложек и мини-плеером"></a> | <a href="docs/screenshots/now-playing.png"><img src="docs/screenshots/now-playing.png" width="240" alt="Экран воспроизведения с обложкой, качеством FLAC и управлением"></a> | <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="240" alt="Медиатека со списком треков, обложками и отметками HR и SR"></a> |
+| <a href="docs/screenshots/collection.png"><img src="docs/screenshots/collection.png" width="240" alt="Album collection with a cover carousel and mini-player"></a> | <a href="docs/screenshots/now-playing.png"><img src="docs/screenshots/now-playing.png" width="240" alt="Now playing with album art, FLAC quality and playback controls"></a> | <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="240" alt="Track library with album art and HR and SR quality badges"></a> |
 
-| Экран блокировки | Шторка уведомлений | Штатные настройки с нашей темой |
+| Lock screen | Notification shade | Themed Android settings |
 |:---:|:---:|:---:|
-| <a href="docs/screenshots/lock-screen.png"><img src="docs/screenshots/lock-screen.png" width="240" alt="Экран блокировки Hi-Fi Control с часами, плеером и уведомлениями"></a> | <a href="docs/screenshots/notification-shade.png"><img src="docs/screenshots/notification-shade.png" width="240" alt="Частично раскрытая шторка с пятью плитками, яркостью, медиакарточкой и уведомлениями"></a> | <a href="docs/screenshots/android-settings.png"><img src="docs/screenshots/android-settings.png" width="240" alt="Штатные настройки Android в графитовой теме Hi-Fi Control"></a> |
+| <a href="docs/screenshots/lock-screen.png"><img src="docs/screenshots/lock-screen.png" width="240" alt="Custom lock screen with a clock, player controls and notifications"></a> | <a href="docs/screenshots/notification-shade.png"><img src="docs/screenshots/notification-shade.png" width="240" alt="Partially expanded notification shade with five tiles, brightness and media controls"></a> | <a href="docs/screenshots/android-settings.png"><img src="docs/screenshots/android-settings.png" width="240" alt="Stock Android settings with the graphite Hi-Fi Control theme"></a> |
 
-Оформление шторки и штатных настроек использует UI Bundle и модуль темы LSPosed; установка одного APK лаунчера его не применяет. Подробнее — в [инструкции установки](docs/INSTALL.md).
+The shade and stock Settings styling require UI Bundle and the LSPosed theme APK. Installing the launcher APK alone does not apply this styling. See [installation](docs/en/INSTALL.md).
 
-## Документация
+## Documentation
 
-- [Сборка и подпись release](docs/BUILD.md)
-- [Установка и обновление](docs/INSTALL.md)
-- [Подписи и переход темы на release-ключ](docs/SIGNING.md)
-- [Root / Magisk](docs/ROOT.md)
-- [Наши модули и их сборка](docs/MODULES.md)
-- [Откат и проверки на устройстве](docs/RECOVERY.md)
-- [Подготовка выпуска для GitHub](docs/RELEASING.md)
+- [Build and sign a release](docs/en/BUILD.md)
+- [Install and update](docs/en/INSTALL.md)
+- [Signing keys and theme migration](docs/en/SIGNING.md)
+- [Root / Magisk](docs/en/ROOT.md)
+- [Our modules and their builds](docs/en/MODULES.md)
+- [Rollback and device checks](docs/en/RECOVERY.md)
+- [Publishing a release](docs/en/RELEASING.md)
 
-## Состав
+## Source layout
 
-| Компонент | Исходники | Назначение |
+| Component | Sources | Purpose |
 |---|---|---|
-| Hi-Fi Control | `hifi/`, `hifi-flavor/` и корневой Gradle-проект | Оболочка, плеер, медиатека, настройки |
-| Launcher3 / Lawnchair / Quickstep | `src/`, `lawnchair/`, `quickstep/` | Домашний экран, недавние и системная навигация |
-| UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: системная установка оболочки, права, RRO |
-| UI Performance | [modules/ui-performance](modules/ui-performance/README.md) | Необязательный Magisk-модуль CPU/GPU |
-| Hi-Fi System Theme | `systemui-shade/hook-probe/` | APK для LSPosed: шторка и штатные настройки |
+| Hi-Fi Control | `hifi/`, `hifi-flavor/` and the root Gradle project | Launcher UI, player, library and settings |
+| Launcher3 / Lawnchair / Quickstep | `src/`, `lawnchair/`, `quickstep/` | Home, recents and system navigation |
+| UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: system launcher installation, permissions and RROs |
+| UI Performance | `modules/ui-performance/` | Optional CPU/GPU Magisk module |
+| Hi-Fi System Theme | `systemui-shade/hook-probe/` | LSPosed APK for the shade and stock Settings |
 
-Magisk и LSPosed — сторонние зависимости, не наши модули. APK темы устанавливается отдельно и не является ZIP для Magisk.
+Magisk and LSPosed are third-party dependencies, not our modules. The theme APK is installed separately; it is not a Magisk ZIP.
 
-## Быстрый старт для разработчика
+## Developer quick start
 
-Откройте корень проекта в Android Studio. Используйте JDK 17, SDK Platforms 30, 31 и 36, Build Tools 35.0.0. Для упаковщиков модулей дополнительно нужны Build Tools 36.0.0.
+Open the project root in Android Studio. Use JDK 17, SDK Platforms 30, 31 and 36, and Build Tools 35.0.0. Module packaging also requires Build Tools 36.0.0.
 
 ```sh
 ./gradlew :assembleHifiWithQuickstepRelease :hifi:lintRelease
 ```
 
-Продукт — `hifiWithQuickstepRelease`, пакет — `dev.hificontrol.n6launcher`. Результат находится в `build/outputs/apk/hifiWithQuickstep/release/`. Без локальной настройки подписи release APK не подписан.
+Build variant: `hifiWithQuickstepRelease`. Package: `dev.hificontrol.n6launcher`. Output: `build/outputs/apk/hifiWithQuickstep/release/`. Without a local signing configuration, the release APK is unsigned.
 
-Приложение и библиотека `:hifi` входят в один APK. Каталоги библиотек SystemUI уже включены в проект; инициализация Git-подмодулей не требуется.
+The app and the `:hifi` library are packaged into one APK. The SystemUI support libraries are already included in the source tree; Git submodule initialization is not required.
 
-## Статус распространения
+## Release status
 
-Публикуется предварительный выпуск **1.0.0-rc.1**. Готовые APK, Magisk ZIP, manifest.json и SHA256SUMS находятся в GitHub Releases. Локальные копии хранятся в distribution/releases/ и исключены из истории Git.
+**1.0.0-rc.1 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
 
-Первичное получение root и восстановление загрузочного раздела требуют отдельной проверки. Не используйте чужие патченные образы или образы другой прошивки. Обычная установка APK не предоставляет системных прав UI Bundle.
+First-time root provisioning and boot partition recovery still need separate verification. Use an original image from the exact installed firmware, not someone else's patched image. A standalone APK installation does not grant the system integration provided by UI Bundle.
 
-## Происхождение и лицензия
+The device check recorded a native `SIGABRT` in a process named `init` during boot. Its cause and connection to this RC have not been established. See the [verification report and limitations](docs/en/DEVICE_CHECK_2026-12-18.md).
 
-Основа — AOSP Launcher3 и Lawnchair 12 Alpha 5. Лицензия и уведомления авторов сохранены в [LICENSE.txt](LICENSE.txt), происхождение описано [отдельно](docs/UPSTREAM_LAWNCHAIR_README.md). Названия Cayin и Astell&Kern принадлежат их владельцам; проект не является официальной прошивкой производителя.
+## Attribution and license
 
-Локальные `previews/`, `reviews/`, `qa/`, ключи, пароли и результаты сборки исключены из Git. Не загружайте целиком рабочую папку через браузер: исключения Git в этом случае не применяются.
+Based on AOSP Launcher3 and Lawnchair 12 Alpha 5. The license and original copyright notices are preserved in [LICENSE.txt](LICENSE.txt) and [NOTICE](NOTICE). See [upstream attribution](docs/en/UPSTREAM_LAWNCHAIR_README.md). Product names belong to their respective owners; this is not an official manufacturer firmware.
+
+Local `previews/`, `reviews/`, `qa/`, keys, passwords and build outputs are excluded from Git. Do not upload the entire working directory through a browser: Git ignore rules do not apply to that operation.

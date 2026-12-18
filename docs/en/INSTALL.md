@@ -1,0 +1,65 @@
+# Install and update
+
+[English](INSTALL.md) · [Русский](../INSTALL.md) · [Project](../../README.md)
+
+Supported: **Cayin N6iii, R202, official firmware 1.7, Android 12 only**. An installer accepting a file does not prove compatibility with another board or firmware.
+
+## Before installation
+
+Check the board and firmware on the player. Back up music, playlists, settings and the original images for the installed firmware. Download matching files from one release, verify SHA256SUMS and retain the previous working set for rollback.
+
+For USB checks, connect only the player, enable debugging and accept its authorization prompt:
+
+```sh
+adb devices -l
+adb -d shell getprop ro.product.model
+adb -d shell getprop ro.build.version.release
+adb -d shell getprop ro.build.display.id
+```
+
+Expect N6iii and Android 12, with firmware 1.7 installed. Compare display.id with the device's version page; it may not display the user-facing firmware number directly. These commands do not reliably identify R202.
+
+## Standalone APK
+
+Open the signed APK on the player, or install over USB:
+
+```sh
+adb -d install -r "/absolute/path/to/Hi-Fi-Control.apk"
+```
+
+Do not bypass downgrade or signature checks. If signatures differ, stop and check the installed package's origin.
+
+Select Hi-Fi Control as Home when prompted. The standalone APK does not provide the full system permissions or replace Quickstep system integration. The complete configuration uses UI Bundle.
+
+## Full system installation
+
+1. Prepare working Magisk as described in [ROOT.md](ROOT.md). Do not root again if root already works.
+2. In Magisk → Modules → Install from storage, select the matching **Hi-Fi Control UI Bundle** ZIP.
+3. Reboot and select Hi-Fi Control as Home.
+4. Check that Home opens the launcher and the screen responds to touches.
+5. Any separate launcher APK installed over the system copy must use the same certificate as the APK inside the ZIP. Follow the release's update order. This RC contains identical launcher APKs inside and outside the bundle.
+
+UI Bundle mounts a system app, permission XML and RRO resources through Magisk without directly rewriting stock partitions. This does not turn an ordinary APK into a platform-signed application. Special Android access, such as notification access, may still require user approval.
+
+Check internal Music and microSD access. On first launch, accept library scanning and wait for completion: the scan dialog currently remains open until the library is ready. Do not clear app data just to rescan.
+
+## Shade and stock Settings theme
+
+The complete theme requires UI Bundle, enabled Zygisk and a compatible LSPosed installation. Development used LSPosed 1.9.2 (7024); compatibility with every newer release is not implied. Obtain third-party installers from their authors.
+
+Install **Hi-Fi System Theme**, enable it in LSPosed and select **only**:
+
+- SystemUI: `com.android.systemui`;
+- Settings: `com.android.settings`.
+
+Reboot. Do not enable it for all apps or the system framework. Install the theme APK as an Android app, not through Magisk's module installer.
+
+Theme 1.6.0 uses the permanent release key. It cannot directly update the old 1.5.6 Android Debug build. Reinstall **only the theme APK**, then enable it again in LSPosed: [SIGNING.md](SIGNING.md). This migration was tested on Cayin on 18 December 2026; see [results](DEVICE_CHECK_2026-12-18.md).
+
+## Optional performance module
+
+Install UI Performance as a separate Magisk ZIP and reboot. It is not required for the launcher, does not overclock the kernel and is not an audio mod. Raising the GPU minimum with the screen on may increase heat and battery usage.
+
+Do not combine the old separate Quickstep/palette/icon modules with the consolidated UI Bundle. If they are already installed, retain rollback files and plan the migration first. Do not disable stock system components indiscriminately.
+
+Finish with the [device checks and rollback guide](RECOVERY.md).

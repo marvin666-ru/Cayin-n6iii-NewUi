@@ -1,5 +1,7 @@
 # Происхождение базового лаунчера
 
+[English](en/UPSTREAM_LAWNCHAIR_README.md) · [Русский](UPSTREAM_LAWNCHAIR_README.md)
+
 Hi-Fi Control основан на Lawnchair 12 Alpha 5 и AOSP Launcher3 / Quickstep для Android 12.
 
 - [Lawnchair](https://github.com/LawnchairLauncher/lawnchair)
