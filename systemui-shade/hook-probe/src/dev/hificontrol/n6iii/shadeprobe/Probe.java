@@ -88,6 +88,7 @@ public final class Probe implements IXposedHookLoadPackage {
         hookCompactOvershoot(params.classLoader);
         hookNotificationBoundaries(params.classLoader);
         hookNotificationBackdrop(params.classLoader);
+        hookMediaSwipeDismissal(params.classLoader);
         hookNotificationGuts(params.classLoader);
         hookEditButtonTouch(params.classLoader);
         hookCustomizerColors(params.classLoader);
@@ -698,8 +699,23 @@ public final class Probe implements IXposedHookLoadPackage {
     private static int qsClippingBoundary(View reference) {
         int boundary = notificationBoundary(reference);
         View slider = brightnessSlider.get();
-        if (boundary < 0 || slider == null) return boundary;
+        if (slider == null || !shadePanelVisible) return boundary;
         View root = reference.getRootView();
+        if (boundary < 0) {
+            View panel = expandedPanel.get();
+            if (panel == null || panel.getRootView() != root || !panel.isShown()
+                    || slider.getHeight() == 0 || !(panel.getBackground() instanceof QsPanelBackground)) {
+                return boundary;
+            }
+            // With no media card, the native notification cutout can still intersect
+            // the themed QS panel. Keep it below the same edge the drawable uses.
+            int[] location = shadeReferences(root).location;
+            panel.getLocationInWindow(location);
+            int panelTop = location[1];
+            reference.getLocationInWindow(location);
+            QsPanelBackground background = (QsPanelBackground) panel.getBackground();
+            return panelTop - location[1] + (int) Math.ceil(background.bottomEdge(smooth(shadeExpansion)));
+        }
         ShadeReferences references = shadeReferences(root);
         View media = references.media(root);
         int[] location = references.location;
@@ -896,6 +912,50 @@ public final class Probe implements IXposedHookLoadPackage {
             state.pass = pass;
             if (row.getAlpha() != 0f) row.setAlpha(0f);
             return (int) Math.ceil(bottom);
+        }
+    }
+
+    private static void hookMediaSwipeDismissal(ClassLoader loader) {
+        try {
+            Class<?> filter = Class.forName("com.android.systemui.media.MediaDataFilter", false, loader);
+            Class<?> data = Class.forName("com.android.systemui.media.MediaData", false, loader);
+            java.lang.reflect.Field entries = filter.getDeclaredField("userEntries");
+            entries.setAccessible(true);
+            WeakHashMap<Object, java.util.Set<String>> hidden = new WeakHashMap<>();
+            XposedHelpers.findAndHookMethod(filter.getName(), loader, "onMediaDataLoaded", String.class, String.class,
+                    data, boolean.class, boolean.class, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            java.util.Set<String> keys = hidden.get(hook.thisObject);
+                            if (keys == null) return;
+                            String key = (String) hook.args[0];
+                            String oldKey = (String) hook.args[1];
+                            if (oldKey != null && !oldKey.equals(key) && keys.remove(oldKey)) keys.add(key);
+                            if (!keys.contains(key)) return;
+                            if (Boolean.TRUE.equals(XposedHelpers.callMethod(hook.args[2], "getActive"))) {
+                                keys.remove(key);
+                            } else hook.setResult(null);
+                        }
+                    });
+            XposedHelpers.findAndHookMethod(filter.getName(), loader, "onMediaDataRemoved", String.class, new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                    java.util.Set<String> keys = hidden.get(hook.thisObject);
+                    if (keys != null) keys.remove(hook.args[0]);
+                }
+            });
+            XposedHelpers.findAndHookMethod(filter.getName(), loader, "onSwipeToDismiss", new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam hook) throws IllegalAccessException {
+                    java.util.Map<?, ?> visible = (java.util.Map<?, ?>) entries.get(hook.thisObject);
+                    for (Object key : new ArrayList<>(visible.keySet())) {
+                        if (!(key instanceof String)) continue;
+                        // Remove the presentation, leaving MediaDataManager and playback intact.
+                        XposedHelpers.callMethod(hook.thisObject, "onMediaDataRemoved", key);
+                        hidden.computeIfAbsent(hook.thisObject, ignored -> new java.util.HashSet<>())
+                                .add((String) key);
+                    }
+                }
+            });
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade media swipe hook unavailable: " + error);
         }
     }
 
@@ -1707,8 +1767,7 @@ public final class Probe implements IXposedHookLoadPackage {
             // Both edges use actual translated child positions in this panel's
             // coordinates. Do not interpolate a second, independent window offset.
             float nextTop = pager.getY() - dp(panel.getContext(), 10) * progress;
-            float nextBottom = Math.max(nextTop, lastChild.getY() + lastChild.getHeight()
-                    + dp(panel.getContext(), 4) + dp(panel.getContext(), 10) * progress);
+            float nextBottom = Math.max(nextTop, bottomEdge(progress));
             if (initialized && top == nextTop && bottom == nextBottom) return;
             top = nextTop;
             bottom = nextBottom;
@@ -1716,6 +1775,11 @@ public final class Probe implements IXposedHookLoadPackage {
             // Child RenderNode translations do not invalidate the parent's cached
             // background display list. Refresh it only when its own edges change.
             if (invalidate) invalidateSelf();
+        }
+
+        float bottomEdge(float progress) {
+            return lastChild.getY() + lastChild.getHeight()
+                    + dp(panel.getContext(), 4) + dp(panel.getContext(), 10) * progress;
         }
 
         @Override
