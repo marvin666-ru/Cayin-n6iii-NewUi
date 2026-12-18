@@ -48,6 +48,7 @@ public final class Probe implements IXposedHookLoadPackage {
     private static final int SHADE_CARD_COLOR = ThemePalette.SURFACE;
     private static final int SHADE_CORNER_RADIUS_DP = ThemePalette.CORNER_RADIUS_DP;
     private static boolean quickSettingsExpanded;
+    private static final Float NO_OVER_EXPANSION = 0f;
     private static WeakReference<Object> notificationScrimController = new WeakReference<>(null);
     private static java.lang.reflect.Field notificationScrimState;
     private static java.lang.reflect.Field notificationScrimExpansion;
@@ -55,6 +56,7 @@ public final class Probe implements IXposedHookLoadPackage {
     private static java.lang.ref.WeakReference<View> brightnessSlider = new java.lang.ref.WeakReference<>(null);
     private static float shadeExpansion;
     private static boolean shadePanelVisible;
+    private static float shadePanelFraction;
     private static boolean shadeMotionPending;
     private static float appliedShadeExpansion = Float.NaN;
     private static int appliedPanelWidth, appliedPagerHeight, appliedSlotTop, appliedSliderTop;
@@ -82,6 +84,7 @@ public final class Probe implements IXposedHookLoadPackage {
         hookNotificationCards(params.classLoader);
         hookNotificationFooter(params.classLoader);
         hookPanelVisibility(params.classLoader);
+        hookCompactOvershoot(params.classLoader);
         hookMediaNotificationSpacing(params.classLoader);
         hookNotificationBoundaries(params.classLoader);
         hookNotificationBackdrop(params.classLoader);
@@ -610,11 +613,40 @@ public final class Probe implements IXposedHookLoadPackage {
                             }
                         }
                         @Override protected void afterHookedMethod(MethodHookParam hook) {
-                            if (shadePanelVisible) requestShadeMotion();
+                            if (shadePanelVisible) {
+                                shadePanelFraction = ((Number) XposedHelpers.callMethod(
+                                        hook.thisObject, "getExpandedFraction")).floatValue();
+                                requestShadeMotion();
+                            } else {
+                                shadePanelFraction = 0f;
+                                // A collapsed root may not receive another pre-draw.
+                                // Do not leave the old button surface waiting for it.
+                                hideShadeSurfaces();
+                            }
                         }
                     });
         } catch (Throwable error) {
             XposedBridge.log("HiFiShade panel visibility hook unavailable: " + error);
+        }
+    }
+
+    private static void hookCompactOvershoot(ClassLoader loader) {
+        try {
+            XposedHelpers.findAndHookMethod(
+                    "com.android.systemui.statusbar.phone.NotificationPanelViewController",
+                    loader, "setOverExpansion", float.class, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            if ((Float) hook.args[0] == 0f || shadeExpansion > 0f) return;
+                            if (XposedHelpers.getIntField(hook.thisObject, "mBarState") != 0) return;
+                            // Native overshoot translates QS by half the amount applied
+                            // to the notification stack. Our compact cards should settle
+                            // together, without a second spring-back after finger release.
+                            hook.args[0] = NO_OVER_EXPANSION;
+                        }
+                    });
+            XposedBridge.log("HiFiShade compact overshoot hook installed");
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade compact overshoot hook unavailable: " + error);
         }
     }
 
@@ -633,27 +665,28 @@ public final class Probe implements IXposedHookLoadPackage {
                             ShadeReferences references = shadeReferences(root);
                             View media = references.media(root);
                             if (media == null || !media.isShown() || media.getHeight() == 0) return;
-                            root.getLocationInWindow(position);
-                            int rootTop = position[1];
                             float original = ((Number) hook.getResult()).floatValue();
-                            View slider = brightnessSlider.get();
-                            if (shadeExpansion == 0f && slider != null) {
-                                int desired = references.notificationWindowBoundary(root, media)
-                                        - rootTop - references.notificationInset;
-                                if (hook.getResult() instanceof Integer) hook.setResult(desired);
-                                else hook.setResult((float) desired);
-                            } else if (hook.getResult() instanceof Float) {
+                            int compact = ShadeGeometry.compactPadding(root, media,
+                                    dp(qs.getContext(), 4), references.notificationInset);
+                            if (compact == Integer.MIN_VALUE) return;
+                            float desired = compact;
+                            if (shadeExpansion > 0f) {
+                                root.getLocationInWindow(position);
+                                int rootTop = position[1];
                                 media.getLocationInWindow(position);
-                                int lowerLimit = position[1] + media.getHeight() - rootTop + dp(qs.getContext(), 4);
-                                if (original > lowerLimit) {
-                                    hook.setResult(Math.max(lowerLimit, original - dp(qs.getContext(), 16)));
-                                }
+                                int lowerLimit = position[1] + media.getHeight() - rootTop
+                                        + dp(qs.getContext(), 4);
+                                float expanded = original > lowerLimit
+                                        ? Math.max(lowerLimit, original - dp(qs.getContext(), 16)) : original;
+                                desired = ShadeGeometry.blendPadding(compact, expanded, shadeExpansion);
                             }
+                            hook.setResult(desired);
                         }
                     };
             String controller = "com.android.systemui.statusbar.phone.NotificationPanelViewController";
             XposedHelpers.findAndHookMethod(controller, loader, "calculateNotificationsTopPadding", spacing);
-            XposedHelpers.findAndHookMethod(controller, loader, "getUnlockedStackScrollerPadding", spacing);
+            // Intrinsic padding drives Android's appear/close curve. Never derive it
+            // from a media view that is itself moving during that same animation.
         } catch (Throwable error) {
             XposedBridge.log("HiFiShade media spacing hook unavailable: " + error);
         }
@@ -1463,18 +1496,22 @@ public final class Probe implements IXposedHookLoadPackage {
         }
     }
 
+    private static void hideShadeSurfaces() {
+        View panel = expandedPanel.get();
+        if (panel != null && panel.getVisibility() != View.INVISIBLE) panel.setVisibility(View.INVISIBLE);
+        View quick = preparedQuickPanel.get();
+        if (quick != null && quick.getVisibility() != View.INVISIBLE) quick.setVisibility(View.INVISIBLE);
+        appliedShadeExpansion = Float.NaN;
+        shadeMotionPending = false;
+    }
+
     private static void applyShadeMotion() {
         LinearLayout panel = expandedPanel.get();
         View slider = brightnessSlider.get();
         View pager = expandedPager.get();
         if (panel == null || slider == null || pager == null) return;
         if (!shadePanelVisible) {
-            // Hide our child surfaces for a pinned heads-up, without waiting for
-            // QS listening to stop. Restore them on the first opening frame.
-            if (panel.getVisibility() != View.INVISIBLE) panel.setVisibility(View.INVISIBLE);
-            View quick = preparedQuickPanel.get();
-            if (quick != null && quick.getVisibility() != View.INVISIBLE) quick.setVisibility(View.INVISIBLE);
-            appliedShadeExpansion = Float.NaN;
+            hideShadeSurfaces();
             return;
         }
         View slot = compactBrightnessSlot.get();
@@ -1491,6 +1528,7 @@ public final class Probe implements IXposedHookLoadPackage {
         View scrollParent = panel.getParent() instanceof View ? (View) panel.getParent() : null;
         View row = ((ViewGroup) quick).getChildAt(0);
         float p = smooth(shadeExpansion);
+        float revealAlpha = ShadeGeometry.revealAlpha(shadePanelFraction);
         float rowAlpha = 1f - smooth(shadeExpansion / 0.55f);
         float expandedAlpha = smooth((shadeExpansion - 0.12f) / 0.65f);
         // setQsExpansion is also called while idle. Do not invalidate a settled
@@ -1500,12 +1538,12 @@ public final class Probe implements IXposedHookLoadPackage {
                 && appliedPagerHeight == pager.getHeight()
                 && appliedSlotTop == slot.getTop() && appliedSliderTop == slider.getTop()
                 && !panel.isLayoutRequested() && !quick.isLayoutRequested()
-                && panel.getVisibility() == View.VISIBLE && panel.getAlpha() == 1f
+                && panel.getVisibility() == View.VISIBLE && panel.getAlpha() == revealAlpha
                 && panel.getTranslationY() == -dp(panel.getContext(), 48)
                 && (scrollParent == null || scrollParent.getTranslationY() == 0f
                     && scrollParent.getVisibility() == View.VISIBLE && scrollParent.getAlpha() == 1f)
                 && slider.getVisibility() == View.VISIBLE && slider.getAlpha() == 1f && slider.getScaleY() == 1f
-                && quick.getVisibility() == View.VISIBLE && quick.getAlpha() == 1f
+                && quick.getVisibility() == View.VISIBLE && quick.getAlpha() == revealAlpha
                 && row.getVisibility() == (shadeExpansion >= 0.55f ? View.INVISIBLE : View.VISIBLE)
                 && row.getAlpha() == rowAlpha && pager.getAlpha() == expandedAlpha
                 && quick.getBackground() == null && row.getBackground() == null) return;
@@ -1522,12 +1560,12 @@ public final class Probe implements IXposedHookLoadPackage {
             }
         }
         if (panel.getVisibility() != View.VISIBLE) panel.setVisibility(View.VISIBLE);
-        if (panel.getAlpha() != 1f) panel.setAlpha(1f);
+        if (panel.getAlpha() != revealAlpha) panel.setAlpha(revealAlpha);
         if (panel.getTranslationY() != -dp(panel.getContext(), 48)) panel.setTranslationY(-dp(panel.getContext(), 48));
         panel.setClipChildren(false);
         panel.setClipToPadding(false);
         if (quick.getVisibility() != View.VISIBLE) quick.setVisibility(View.VISIBLE);
-        if (quick.getAlpha() != 1f) quick.setAlpha(1f);
+        if (quick.getAlpha() != revealAlpha) quick.setAlpha(revealAlpha);
         if (quick.getBackground() != null) quick.setBackground(null);
         if (row.getBackground() != null) row.setBackground(null);
         if (row.getVisibility() != (shadeExpansion >= 0.55f ? View.INVISIBLE : View.VISIBLE)) row.setVisibility(shadeExpansion >= 0.55f ? View.INVISIBLE : View.VISIBLE);

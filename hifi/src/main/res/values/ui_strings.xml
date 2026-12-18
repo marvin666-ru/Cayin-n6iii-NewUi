@@ -19,7 +19,6 @@
     <string name="hifi_built_in_player_5a1467" formatted="false">"Built-in player"</string>
     <string name="hifi_hi_fi_control_library_845a8c" formatted="false">"Hi-Fi Control library"</string>
     <string name="hifi_mini_player_source_08f2c1" formatted="false">"Mini-player source: "</string>
-    <string name="hifi_artists_80071e" formatted="false">"Artists · "</string>
     <string name="hifi_audio_1718e9" formatted="false">"Audio"</string>
     <string name="hifi_bit_6c111c" formatted="false">" bit"</string>
     <string name="hifi_khz_9f79aa" formatted="false">" kHz"</string>
@@ -155,12 +154,7 @@
     <string name="hifi_selected_2f3af3" formatted="false">", selected"</string>
     <string name="hifi_not_selected_8ebc4c" formatted="false">", not selected"</string>
     <string name="hifi_scanning_0b7b69" formatted="false">"Scanning · "</string>
-    <string name="hifi_scan_music_folder_fa6698" formatted="false">"Scan music folder"</string>
-    <string name="hifi_allow_music_folder_access_8888c5" formatted="false">"Allow music folder access"</string>
     <string name="hifi_refresh_library_215294" formatted="false">"Refresh library"</string>
-    <string name="hifi_local_database_677b7e" formatted="false">"Local database · "</string>
-    <string name="hifi_music_found_by_android_deb28c" formatted="false">"Music found by Android · "</string>
-    <string name="hifi_quality_48d0ef" formatted="false">" · quality "</string>
     <string name="hifi_standard_quality_b27243" formatted="false">"Standard quality"</string>
     <string name="hifi_quality_not_determined_yet_0d8105" formatted="false">"Quality not determined yet"</string>
     <string name="hifi_please_wait_the_player_is_starting_c66e4e" formatted="false">"Please wait, the player is starting"</string>
