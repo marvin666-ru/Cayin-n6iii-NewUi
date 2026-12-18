@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Locale;
 
 /** Queue rows and recycling. Playback and artwork requests stay in MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class QueueListContent extends ListView {
     interface Actions {
         TextView newQualityBadge();

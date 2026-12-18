@@ -166,6 +166,8 @@ class FontCache private constructor(private val context: Context) {
 
             @Keep
             @JvmStatic
+            // Font.fromJsonString reflects this exact two-argument factory signature.
+            @Suppress("UNUSED_PARAMETER")
             fun fromJson(context: Context, obj: JSONObject): Font {
                 return DummyFont()
             }
@@ -253,6 +255,8 @@ class FontCache private constructor(private val context: Context) {
 
             @Keep
             @JvmStatic
+            // Keep the Context parameter required by the reflected font factory contract.
+            @Suppress("UNUSED_PARAMETER")
             fun fromJson(context: Context, obj: JSONObject): Font {
                 val family = obj.getString(KEY_FAMILY_NAME)
                 val style = obj.getInt(KEY_STYLE)
@@ -393,6 +397,8 @@ class FontCache private constructor(private val context: Context) {
 
             @Keep
             @JvmStatic
+            // Keep the Context parameter required by the reflected font factory contract.
+            @Suppress("UNUSED_PARAMETER")
             fun fromJson(context: Context, obj: JSONObject): Font {
                 val family = obj.getString(KEY_FAMILY_NAME)
                 val variant = obj.getString(KEY_VARIANT)
@@ -435,6 +441,7 @@ class FontCache private constructor(private val context: Context) {
 }
 
 @Composable
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 fun FontCache.Font.toFontFamily(): Result<FontFamily?>? {
     val context = LocalContext.current
     val font = this

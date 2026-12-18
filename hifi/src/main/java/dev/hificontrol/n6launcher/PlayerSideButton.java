@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.PorterDuff;
 import android.widget.ImageView;
 
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PlayerSideButton extends ImageView {
     private int symbol = -1;
 

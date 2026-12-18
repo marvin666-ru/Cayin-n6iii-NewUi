@@ -137,9 +137,7 @@ final class SettingsScreenController {
 
     PopupWindow compactVolumePopup;
 
-    TextView compactVolumeLabel;
-
-    SeekBar compactVolumeSlider;
+    CompactVolumePanel compactVolumePanel;
 
     final Runnable hideCompactVolume = () -> {
         if (compactVolumePopup != null) compactVolumePopup.dismiss();
@@ -176,11 +174,11 @@ final class SettingsScreenController {
         slider.setMax(100);
         slider.setProgress(saved < 0 ? 30 : saved);
         host.tintSlider(slider);
-        TextView value = host.addText(body, slider.getProgress() + " / 100", 16, host.palette.text, true, 6, 2);
+        TextView value = host.addText(body, UiText.format(R.string.hifi_volume_fraction, slider.getProgress(), 100), 16, host.palette.text, true, 6, 2);
         value.setPadding(host.dp(10), 0, host.dp(10), 0);
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int level, boolean fromUser) {
-                value.setText(level + " / 100");
+                value.setText(UiText.format(R.string.hifi_volume_fraction, level, 100));
             }
             @Override public void onStartTrackingTouch(SeekBar bar) { }
             @Override public void onStopTrackingTouch(SeekBar bar) { }
@@ -683,60 +681,82 @@ final class SettingsScreenController {
         host.setTextIfChanged(volumeValueView, current + " / " + maximum);
     }
 
-    void showCompactVolume() {
+    private boolean remoteVolumeSelected() {
+        return host.playbackScreen.selectedOutputRemote && host.playbackScreen.playerBinder != null;
+    }
+
+    void updateCompactVolume() {
+        if (compactVolumePanel == null) return;
         AudioManager audio = (AudioManager) host.getSystemService(AUDIO_SERVICE);
-        boolean remote = host.playbackScreen.selectedOutputRemote && host.playbackScreen.playerBinder != null;
+        boolean remote = remoteVolumeSelected();
         int maximum = remote ? 100 : audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int current = remote ? Math.max(0, host.playbackScreen.remoteOutputVolume)
                 : audio.getStreamVolume(AudioManager.STREAM_MUSIC);
-        if (remote) host.playbackScreen.playerBinder.refreshOutputVolume();
-        if (compactVolumePopup == null) {
-            LinearLayout panel = new LinearLayout(host);
-            panel.setOrientation(LinearLayout.VERTICAL);
-            panel.setPadding(host.dp(18), host.dp(12), host.dp(18), host.dp(8));
-            panel.setBackground(host.rounded(host.palette.panel, 14));
-            compactVolumeLabel = host.addText(panel, "", 13, host.palette.text, true, 0, 0);
-            compactVolumeSlider = new SeekBar(host);
-            host.tintSlider(compactVolumeSlider);
-            panel.addView(compactVolumeSlider, new LinearLayout.LayoutParams(-1, host.dp(36)));
-            compactVolumeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
-                    if (fromUser) {
-                        if (!remote) {
-                            audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
-                            updateVolumeControls();
-                        }
-                        compactVolumeLabel.setText((remote ? UiText.get(R.string.hifi_output_volume_e3cb3d) : UiText.get(R.string.hifi_volume_77e13b))
-                                + " · " + value + " / " + maximum);
-                    }
-                }
-                @Override public void onStartTrackingTouch(SeekBar bar) { host.uiHandler.removeCallbacks(hideCompactVolume); }
-                @Override public void onStopTrackingTouch(SeekBar bar) {
-                    if (remote && host.playbackScreen.playerBinder != null) {
-                        host.playbackScreen.remoteOutputVolume = bar.getProgress();
-                        host.playbackScreen.playerBinder.setOutputVolume(host.playbackScreen.remoteOutputVolume);
-                    }
-                    host.uiHandler.postDelayed(hideCompactVolume, 1800);
-                }
-            });
-            compactVolumePopup = new PopupWindow(panel, host.getResources().getDisplayMetrics().widthPixels - host.dp(32),
-                    host.dp(86), false);
-            compactVolumePopup.setBackgroundDrawable(new ColorDrawable(0x00000000));
-            compactVolumePopup.setElevation(host.dp(12));
-            compactVolumePopup.setOnDismissListener(() -> {
-                compactVolumePopup = null;
-                compactVolumeLabel = null;
-                compactVolumeSlider = null;
-            });
+        compactVolumePanel.update(UiText.get(remote ? R.string.hifi_output_volume_e3cb3d
+                : R.string.hifi_volume_77e13b), current, maximum);
+    }
+
+    private void adjustCompactVolume(int direction) {
+        if (remoteVolumeSelected()) {
+            int value = Math.max(0, Math.min(100, host.playbackScreen.remoteOutputVolume + direction * 2));
+            host.playbackScreen.remoteOutputVolume = value;
+            host.playbackScreen.playerBinder.setOutputVolume(value);
+        } else {
+            AudioManager audio = (AudioManager) host.getSystemService(AUDIO_SERVICE);
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                    direction > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+            updateVolumeControls();
         }
-        compactVolumeSlider.setMax(maximum);
-        compactVolumeSlider.setProgress(current);
-        compactVolumeLabel.setText((remote ? UiText.get(R.string.hifi_output_volume_e3cb3d) : UiText.get(R.string.hifi_volume_77e13b))
-                + " · " + current + " / " + maximum);
-        if (!compactVolumePopup.isShowing())
-            compactVolumePopup.showAtLocation(host.root, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, host.dp(48));
+        updateCompactVolume();
+        scheduleCompactVolumeHide();
+    }
+
+    private void scheduleCompactVolumeHide() {
         host.uiHandler.removeCallbacks(hideCompactVolume);
         host.uiHandler.postDelayed(hideCompactVolume, 1800);
+    }
+
+    void showCompactVolume() {
+        if (remoteVolumeSelected()) host.playbackScreen.playerBinder.refreshOutputVolume();
+        if (compactVolumePopup == null) {
+            compactVolumePanel = new CompactVolumePanel(host, host.palette,
+                    () -> adjustCompactVolume(-1), () -> adjustCompactVolume(1));
+            compactVolumePanel.slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+                    if (!fromUser) return;
+                    if (!remoteVolumeSelected()) {
+                        AudioManager audio = (AudioManager) host.getSystemService(AUDIO_SERVICE);
+                        audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
+                        updateVolumeControls();
+                    }
+                    compactVolumePanel.preview(value);
+                }
+                @Override public void onStartTrackingTouch(SeekBar bar) {
+                    host.uiHandler.removeCallbacks(hideCompactVolume);
+                }
+                @Override public void onStopTrackingTouch(SeekBar bar) {
+                    if (remoteVolumeSelected()) {
+                        host.playbackScreen.remoteOutputVolume = bar.getProgress();
+                        host.playbackScreen.playerBinder.setOutputVolume(bar.getProgress());
+                    }
+                    scheduleCompactVolumeHide();
+                }
+            });
+            compactVolumePopup = new PopupWindow(compactVolumePanel,
+                    host.getResources().getDisplayMetrics().widthPixels - host.dp(32), -2, false);
+            compactVolumePopup.setBackgroundDrawable(new ColorDrawable(0x00000000));
+            compactVolumePopup.setElevation(host.dp(12));
+            compactVolumePopup.setOutsideTouchable(true);
+            compactVolumePopup.setOnDismissListener(() -> {
+                host.uiHandler.removeCallbacks(hideCompactVolume);
+                compactVolumePopup = null;
+                compactVolumePanel = null;
+            });
+        }
+        updateCompactVolume();
+        if (!compactVolumePopup.isShowing())
+            compactVolumePopup.showAtLocation(host.root, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, host.dp(48));
+        scheduleCompactVolumeHide();
     }
 
     void showWifi() {
@@ -1109,14 +1129,14 @@ final class SettingsScreenController {
         EditText gain = peqInput(form, UiText.get(R.string.hifi_gain_db_9_9_d156b4), String.valueOf(band.optDouble("gain", 0)));
         String[] filters = {"Low Shelf", "Peaking", "High Shelf"};
         int[] filter = {Math.max(0, Math.min(2, band.optInt("filter", 1)))};
-        TextView filterLabel = host.text(UiText.get(R.string.hifi_filter_type_abf410) + filters[filter[0]], 15, host.palette.text, false);
+        TextView filterLabel = host.text(UiText.format(R.string.hifi_filter_type_abf410, filters[filter[0]]), 15, host.palette.text, false);
         filterLabel.setPadding(host.dp(10), 0, host.dp(10), 0);
         filterLabel.setGravity(Gravity.CENTER_VERTICAL);
         filterLabel.setBackground(PlaybackDeck.flatKey(host.palette, host.dp(10)));
         form.addView(filterLabel, new LinearLayout.LayoutParams(-1, host.dp(48)));
         filterLabel.setOnClickListener(view -> host.menuUi.showMenuChoices(UiText.get(R.string.hifi_filter_type_5f6151), filters, filter[0], choice -> {
             filter[0] = choice;
-            filterLabel.setText(UiText.get(R.string.hifi_filter_type_abf410) + filters[choice]);
+            filterLabel.setText(UiText.format(R.string.hifi_filter_type_abf410, filters[choice]));
         }));
         CheckBox active = new CheckBox(host);
         active.setText(UiText.get(R.string.hifi_band_enabled_f6a993));

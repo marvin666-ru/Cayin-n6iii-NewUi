@@ -13,6 +13,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /** Track rows on an album, artist, or all-tracks library page. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class LibraryDetailContent extends LinearLayout {
     interface Actions {
         View create(LinearLayout parent, LibraryStore.Song song);
@@ -42,7 +44,7 @@ final class LibraryDetailContent extends LinearLayout {
         }
         if (visible < tracks.size()) {
             TextView more = new TextView(context);
-            more.setText(UiText.get(R.string.hifi_show_more_2b95a0) + (tracks.size() - visible));
+            more.setText(UiText.format(R.string.hifi_show_more_2b95a0, tracks.size() - visible));
             more.setTextSize(13);
             more.setTextColor(palette.text);
             more.setTypeface(null, android.graphics.Typeface.BOLD);

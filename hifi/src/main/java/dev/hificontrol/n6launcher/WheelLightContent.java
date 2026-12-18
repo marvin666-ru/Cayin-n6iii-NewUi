@@ -5,6 +5,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Current wheel-light mode and color controls; hardware operations stay in MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class WheelLightContent extends LinearLayout {
     final TextView modeView;
 

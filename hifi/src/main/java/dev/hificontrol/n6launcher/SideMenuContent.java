@@ -11,6 +11,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /** Fixed drawer header and grouped quick actions. Navigation stays with MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class SideMenuContent extends LinearLayout {
     private final Palette palette;
     private final LinearLayout body;

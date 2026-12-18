@@ -17,6 +17,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /** App visibility choices for the launcher app grid. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class AppVisibilityContent extends LinearLayout {
     AppVisibilityContent(Context context, Palette palette, List<ResolveInfo> apps,
                          PackageManager manager, Predicate<ResolveInfo> isVisible,

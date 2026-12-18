@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace 'app.lawnchair.compatlib.eleven'
+    namespace = 'app.lawnchair.compatlib.eleven'
     compileSdk 30
 
     defaultConfig {

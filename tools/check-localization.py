@@ -70,12 +70,13 @@ import java.util.Map;
 public class Application {
     public Map<Integer,String> strings;
     public String getString(int id) { return strings.get(id); }
+    public String getString(int id, Object... args) { return String.format(java.util.Locale.getDefault(), strings.get(id), args); }
     public android.content.res.Resources getResources() {
         return new android.content.res.Resources();
     }
 }
 """)
-fixture_keys = sorted(set(re.findall(r"R\.string\.(hifi_\w+)", (SOURCE / "UiText.java").read_text())) | {"hifi_menu_122f71"})
+fixture_keys = sorted(set(re.findall(r"R\.string\.(hifi_\w+)", (SOURCE / "UiText.java").read_text())) | {"hifi_menu_122f71", "hifi_volume_fraction", "hifi_folder_contents_573729"})
 
 def map_literal(values):
     return "java.util.Map.ofEntries(" + ",".join(
@@ -95,6 +96,8 @@ public class LocalizationContract {
         app.strings = @EN@;
         UiText.initialize(app);
         eq("Menu", UiText.get(R.string.hifi_menu_122f71));
+        eq("3 / 100", UiText.format(R.string.hifi_volume_fraction, 3, 100));
+        eq("Folder contents · 17", UiText.format(R.string.hifi_folder_contents_573729, 17));
         eq("FLAC · 24 bit / 96 kHz · 2400 kbps",
            UiText.qualityLabel("FLAC · 24 бит / 96 кГц · 2400 кбит/с"));
         eq("File format unknown", UiText.qualityLabel("Формат файла не определён"));
@@ -105,6 +108,8 @@ public class LocalizationContract {
         eq(null, UiText.qualityLabel(null));
         app.strings = @RU@;
         eq("Меню", UiText.get(R.string.hifi_menu_122f71));
+        eq("3 / 100", UiText.format(R.string.hifi_volume_fraction, 3, 100));
+        eq("Содержимое папки · 17", UiText.format(R.string.hifi_folder_contents_573729, 17));
         eq("FLAC · 24 бит / 96 кГц · 2400 кбит/с",
            UiText.qualityLabel("FLAC · 24 bit / 96 kHz · 2400 kbps"));
         eq("Формат файла не определён", UiText.qualityLabel("File format unknown"));

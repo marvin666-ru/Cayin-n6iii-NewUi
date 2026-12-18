@@ -115,6 +115,9 @@ final class DlnaOutputController implements AutoCloseable {
                 .getInt("dlna_default_volume", -1);
         initialVolumePending = initialVolume >= 0;
     }
+    // The foreground playback session may exceed any fixed timeout. stop(), fail() and close()
+    // release both locks; imposing a track timer would interrupt long remote playback.
+    @android.annotation.SuppressLint("WakelockTimeout")
     void open(Uri uri, TrackMetadataStore.Track metadata, boolean autoPlay, int startMs) {
         if (transport == null) { listener.status(false, 0, UiText.get(R.string.hifi_not_connected_to_wi_fi_401223)); return; }
         int ticket = ++generation; opening = true; playing = false; requestedStop = false;

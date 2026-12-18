@@ -7,6 +7,8 @@ import android.graphics.Path;
 import android.view.View;
 
 /** Consistent vector transport symbols, independent of the device font. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 public final class TransportButton extends View {
     public static final int PLAY = 0, PAUSE = 1, PREVIOUS = 2, NEXT = 3;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);

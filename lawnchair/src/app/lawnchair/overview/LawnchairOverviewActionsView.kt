@@ -38,6 +38,29 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         
         lensAction.setOnClickListener { mCallbacks?.onLens() }
 
+        if (context.packageName == "dev.hificontrol.n6launcher") {
+            clearAllAction.apply {
+                setText(R.string.hifi_recents_close_all)
+                setTextColor(0xfff5f5f5.toInt())
+                textSize = 14f
+                isAllCaps = false
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+                val density = resources.displayMetrics.density
+                val surface = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(0xff202024.toInt())
+                    cornerRadius = 24f * density
+                    setStroke((density + 0.5f).toInt(), 0xff303034.toInt())
+                }
+                background = android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x22ffc79f), surface, null)
+                setPadding((24 * density).toInt(), 0, (24 * density).toInt(), 0)
+                minHeight = (48 * density).toInt()
+                backgroundTintList = null
+            }
+            updateVisibilities()
+            return
+        }
+
         prefs.recentsActionClearAll.subscribeChanges(this, ::updateVisibilities)
         prefs.recentsActionLens.subscribeChanges(this, ::updateVisibilities)
         prefs.recentsActionScreenshot.subscribeChanges(this, ::updateVisibilities)
@@ -46,23 +69,37 @@ class LawnchairOverviewActionsView @JvmOverloads constructor(
         updateVisibilities()
     }
 
+    override fun updateDisabledFlags(disabledFlags: Int, enable: Boolean) {
+        // Clearing tasks does not depend on the screenshot of the focused card.
+        // Keep the scrolling guard, but do not disable our only action while a
+        // thumbnail is loading or unavailable (for example, a protected window).
+        val flags = if (context.packageName == "dev.hificontrol.n6launcher") {
+            disabledFlags and OverviewActionsView.DISABLED_NO_THUMBNAIL.inv()
+        } else disabledFlags
+        super.updateDisabledFlags(flags, enable)
+    }
+
     private fun updateVisibilities() {
         val buttons = mutableListOf<View>()
-        if (prefs.recentsActionScreenshot.get() && !isOnePlusStock) {
-            buttons.add(screenshotAction)
-        }
-        if (prefs.recentsActionShare.get()) {
-            buttons.add(shareAction)
-        }
-        if (prefs.recentsActionLens.get()) {
-            val lensIntent = context.packageManager.getLaunchIntentForPackage("com.google.ar.lens")
-            val lensAvailable = lensIntent != null
-            if (lensAvailable) {
-                buttons.add(lensAction)
-            }
-        }
-        if (prefs.recentsActionClearAll.get()) {
+        if (context.packageName == "dev.hificontrol.n6launcher") {
             buttons.add(clearAllAction)
+        } else {
+            if (prefs.recentsActionScreenshot.get() && !isOnePlusStock) {
+                buttons.add(screenshotAction)
+            }
+            if (prefs.recentsActionShare.get()) {
+                buttons.add(shareAction)
+            }
+            if (prefs.recentsActionLens.get()) {
+                val lensIntent = context.packageManager.getLaunchIntentForPackage("com.google.ar.lens")
+                val lensAvailable = lensIntent != null
+                if (lensAvailable) {
+                    buttons.add(lensAction)
+                }
+            }
+            if (prefs.recentsActionClearAll.get()) {
+                buttons.add(clearAllAction)
+            }
         }
         container.removeAllViews()
         container.addView(createSpace())

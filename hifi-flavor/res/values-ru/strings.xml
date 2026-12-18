@@ -1,0 +1,3 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="hifi_recents_close_all">Закрыть все</string>
+</resources>

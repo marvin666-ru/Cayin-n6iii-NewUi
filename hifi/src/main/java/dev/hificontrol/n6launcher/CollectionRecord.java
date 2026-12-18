@@ -6,6 +6,8 @@ import android.graphics.Paint;
 import android.graphics.SweepGradient;
 import android.view.View;
 
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class CollectionRecord extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private SweepGradient shading;

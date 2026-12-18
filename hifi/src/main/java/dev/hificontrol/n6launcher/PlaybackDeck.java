@@ -11,6 +11,8 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 
 /** Playback controls for the local player and external media sessions. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PlaybackDeck extends LinearLayout {
     private final Palette palette;
     private final boolean hasModeButtons;

@@ -56,6 +56,7 @@
         -->
         <activity
             android:name="app.lawnchair.LawnchairLauncher"
+            android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:clearTaskOnLaunch="true"
             android:stateNotNeeded="true"

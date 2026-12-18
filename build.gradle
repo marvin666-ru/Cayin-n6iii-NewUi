@@ -30,10 +30,10 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        maven { url 'https://jitpack.io' }
+        maven { url = 'https://jitpack.io' }
     }
 
-    // Keep transitive AndroidX libraries compatible with this Android 12 / Kotlin 1.6 build.
+    // Keep transitive AndroidX libraries compatible with this Android 12 / Launcher3 build.
     configurations.configureEach {
         resolutionStrategy.eachDependency { details ->
             if (details.requested.group == 'androidx.lifecycle' &&
@@ -59,11 +59,12 @@ allprojects {
             throw new IllegalArgumentException("Framework jar path doesn't exist")
         }
         gradle.projectsEvaluated {
-            tasks.withType(JavaCompile) {
-                options.bootstrapClasspath = files([frameworkJar] + (options.bootstrapClasspath.files as Iterable<File>))
+            tasks.withType(JavaCompile).configureEach {
+                options.bootstrapClasspath = files(frameworkJar, options.bootstrapClasspath)
             }
-            tasks.withType(org.jetbrains.kotlin.gradle.internal.KaptWithoutKotlincTask) {
-                it.classpath.from(files([frameworkJar] + (it.classpath.files as Iterable<File>)))
+            tasks.withType(org.jetbrains.kotlin.gradle.internal.KaptWithoutKotlincTask).configureEach {
+                // Keep existing order, append the framework jar lazily; do not resolve task dependencies here.
+                it.classpath.from(frameworkJar)
             }
         }
     }
@@ -84,12 +85,9 @@ apply plugin: 'kotlin-kapt'
 
 final def commitHash = { ->
     if (!rootProject.file(".git").exists()) return "local"
-    final def stdout = new ByteArrayOutputStream()
-    exec {
+    providers.exec {
         commandLine 'git', 'rev-parse', '--short=7', 'HEAD'
-        standardOutput = stdout
-    }
-    stdout.toString().trim()
+    }.standardOutput.asText.get().trim()
 }
 
 // Keep public versions stable across local and CI builds.
@@ -103,12 +101,12 @@ def buildCommit = commitHash()
 def majorVersion = versionDisplayName.split("\\.")[0]
 
 android {
-    namespace 'com.android.launcher3'
+    namespace = 'com.android.launcher3'
     compileSdkVersion 36
     buildToolsVersion BUILD_TOOLS_VERSION
 
     lintOptions {
-        checkReleaseBuilds false
+        checkReleaseBuilds = false
     }
 
     defaultConfig {
@@ -133,9 +131,9 @@ android {
     }
 
     buildFeatures {
-        compose true
-        aidl true
-        buildConfig true
+        compose = true
+        aidl = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -164,7 +162,7 @@ android {
         release {
             if (keystorePropertiesFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true
-            shrinkResources true
+            shrinkResources = true
             proguardFiles "proguard-android-optimize.txt", "proguard.flags"
         }
     }
@@ -243,9 +241,9 @@ android {
 
 allprojects {
     repositories {
-        maven { url "../../../prebuilts/sdk/current/androidx/m2repository" }
-        maven { url "../../../prebuilts/fullsdk-darwin/extras/android/m2repository" }
-        maven { url "../../../prebuilts/fullsdk-linux/extras/android/m2repository" }
+        maven { url = "../../../prebuilts/sdk/current/androidx/m2repository" }
+        maven { url = "../../../prebuilts/fullsdk-darwin/extras/android/m2repository" }
+        maven { url = "../../../prebuilts/fullsdk-linux/extras/android/m2repository" }
         mavenCentral()
         google()
     }

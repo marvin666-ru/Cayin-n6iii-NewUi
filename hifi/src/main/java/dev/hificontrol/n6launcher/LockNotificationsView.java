@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Notification previews which delegate opening to the lock screen. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class LockNotificationsView extends ScrollView {
     record OpenTarget(String key, long postTime, String packageName, PendingIntent intent, boolean autoCancel) { }
     private record Row(OpenTarget target, boolean clearable, String app, String title, String detail) { }
@@ -215,6 +217,13 @@ final class LockNotificationsView extends ScrollView {
             touchSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
         }
 
+        // Native tap dispatch invokes the OnClickListener installed by notificationCard().
+        @Override public boolean performClick() {
+            return super.performClick();
+        }
+
+        // Only consumes swipes; normal taps pass to super.onTouchEvent(), which calls performClick().
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
         @Override public boolean onTouchEvent(MotionEvent event) {
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) ignoreGesture = settling;

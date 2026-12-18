@@ -21,6 +21,16 @@ public final class UiText {
         return current.getString(resourceId);
     }
 
+    static String format(int resourceId, Object... arguments) {
+        Application current = application;
+        if (current == null) throw new IllegalStateException("UiText not initialized");
+        return current.getString(resourceId, arguments);
+    }
+
+    static String number(int value) {
+        return String.format(java.util.Locale.getDefault(), "%d", value);
+    }
+
     static String tracks(int count) {
         return application.getResources().getQuantityString(R.plurals.hifi_track_count, count, count);
     }

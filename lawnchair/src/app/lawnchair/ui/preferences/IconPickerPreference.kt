@@ -84,6 +84,8 @@ fun IconPickerPreference(packageName: String) {
             .getActivityList(iconPack.packPackageName, Process.myUserHandle()).firstOrNull()?.componentName
     }
     val pickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        // Third-party icon packs still return the legacy ShortcutIconResource result contract.
+        @Suppress("DEPRECATION")
         val icon = it.data?.getParcelableExtra<Intent.ShortcutIconResource>(
             Intent.EXTRA_SHORTCUT_ICON_RESOURCE) ?: return@rememberLauncherForActivityResult
         val entry = (iconPack as CustomIconPack).createFromExternalPicker(icon) ?: return@rememberLauncherForActivityResult

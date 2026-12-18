@@ -19,6 +19,7 @@ import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import static com.android.quickstep.util.ActiveGestureLog.INTENT_EXTRA_LOG_TRACE_ID;
 
 import android.annotation.TargetApi;
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.graphics.PointF;
 import android.os.Build;
@@ -29,6 +30,7 @@ import androidx.annotation.BinderThread;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
 
+import com.android.launcher3.R;
 import com.android.launcher3.statemanager.StatefulActivity;
 import com.android.launcher3.util.RunnableList;
 import com.android.quickstep.RecentsAnimationCallbacks.RecentsAnimationListener;
@@ -173,8 +175,17 @@ public class OverviewCommandHelper {
 
         if (mService.usesHiFiButtonNavigation()
                 && (cmd.type == TYPE_SHOW || cmd.type == TYPE_TOGGLE)) {
-            // The navigation button opens the overview directly, without a swipe transition.
-            mService.startActivity(mOverviewComponentObserver.getOverviewIntent());
+            // Android 12 ignores ordinary app animations across tasks. The
+            // privileged recents host can explicitly animate this task transition.
+            ActivityOptions options = mService.checkSelfPermission(
+                    "android.permission.START_TASKS_FROM_RECENTS")
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ? ActivityOptions.makeCustomTaskAnimation(mService,
+                            R.anim.hifi_recents_enter_from_bottom, R.anim.hifi_recents_hold,
+                            null, null, null)
+                    : ActivityOptions.makeCustomAnimation(mService,
+                            R.anim.hifi_recents_enter_from_bottom, R.anim.hifi_recents_hold);
+            mService.startActivity(mOverviewComponentObserver.getOverviewIntent(), options.toBundle());
             return true;
         }
 

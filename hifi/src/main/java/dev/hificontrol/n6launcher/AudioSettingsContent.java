@@ -10,6 +10,8 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 
 /** Audio-tract controls. Root and system-setting writes are supplied by MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class AudioSettingsContent extends LinearLayout {
     static final class State {
         String dac, gain, dsd, dlnaVolume, knob, wheel, mqa, peq;
@@ -58,14 +60,14 @@ final class AudioSettingsContent extends LinearLayout {
 
         TextView balanceTitle = ui.row(volumePanel, UiText.get(R.string.hifi_channel_balance_da73b8), Integer.toString(state.balance), -1, null);
         SeekBar balance = slider(context, palette, UiText.get(R.string.hifi_channel_balance_da73b8), 40, state.balance + 20,
-                value -> balanceTitle.setText(Integer.toString(value - 20)),
+                value -> balanceTitle.setText(UiText.number(value - 20)),
                 value -> actions.setBalance(value - 20));
         volumePanel.addView(balance, new LayoutParams(-1, dp(36)));
 
         TextView maximumTitle = ui.row(volumePanel, UiText.get(R.string.hifi_maximum_volume_12f517),
                 Integer.toString(state.maximum), -1, null);
         SeekBar maximum = slider(context, palette, UiText.get(R.string.hifi_maximum_volume_12f517), 100, state.maximum,
-                value -> maximumTitle.setText(Integer.toString(value)), actions::setMaximum);
+                value -> maximumTitle.setText(UiText.number(value)), actions::setMaximum);
         volumePanel.addView(maximum, new LayoutParams(-1, dp(36)));
         ui.row(volumePanel, UiText.get(R.string.hifi_wheel_direction_ea05e9), state.knob, -1, actions::selectKnob);
         wheelValue = state.showWheel ? ui.row(volumePanel, UiText.get(R.string.hifi_volume_wheel_light_29cb04), state.wheel,

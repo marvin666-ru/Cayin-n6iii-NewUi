@@ -13,6 +13,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /** Source selector for the shell mini-player. Session discovery stays in MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PlaybackSourcesContent extends LinearLayout {
     private final Palette palette;
     private final SettingsUi ui;

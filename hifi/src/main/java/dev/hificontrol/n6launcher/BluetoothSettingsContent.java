@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Bluetooth mode and device list; scanning and pairing stay in MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class BluetoothSettingsContent extends LinearLayout {
     BluetoothSettingsContent(Context context, Palette palette, boolean enabled, boolean sinkMode,
                              String phoneStatus, boolean scanning,

@@ -2,8 +2,8 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    namespace 'com.android.systemui.shared'
-    buildFeatures { aidl true }
+    namespace = 'com.android.systemui.shared'
+    buildFeatures { aidl = true }
     compileSdkVersion COMPILE_SDK
     buildToolsVersion BUILD_TOOLS_VERSION
 
@@ -24,7 +24,7 @@ android {
     }
 
     lintOptions {
-        abortOnError false
+        abortOnError = false
     }
 
     tasks.withType(JavaCompile) {

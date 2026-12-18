@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Playlist index and reusable playlist rows for scoped search. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PlaylistListContent extends LinearLayout {
     PlaylistListContent(Context context, Palette palette,
                         List<SavedMusicStore.Playlist> playlists,

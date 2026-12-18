@@ -9,6 +9,8 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 
 /** Display brightness and lock-screen controls used by the settings screen. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class DisplaySettingsContent extends LinearLayout {
     DisplaySettingsContent(Context context, Palette palette, int brightnessValue,
                            boolean showMusicLock, boolean musicLockEnabled,

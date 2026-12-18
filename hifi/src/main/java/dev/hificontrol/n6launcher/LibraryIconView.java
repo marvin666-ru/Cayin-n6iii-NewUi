@@ -6,6 +6,8 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.view.View;
 
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class LibraryIconView extends View {
     static final int TRACK = 0, ALBUM = 1, ARTIST = 2, FOLDER = 3, SEARCH = 4, MENU = 5, LIBRARY = 6;
     static final int CHEVRON_LEFT = 7, CHEVRON_RIGHT = 8, CHEVRON_DOWN = 9, SETTINGS = 10;
@@ -23,6 +25,7 @@ final class LibraryIconView extends View {
 
     private final int kind;
     private final boolean outlined;
+    private final Path iconPath = new Path();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     LibraryIconView(Context context, int kind, int color) {
@@ -82,7 +85,8 @@ final class LibraryIconView extends View {
             canvas.drawLine(5.5f, 9, 12, 15, paint);
             canvas.drawLine(12, 15, 18.5f, 9, paint);
         } else if (kind == CHECK) {
-            Path check = new Path();
+            Path check = iconPath;
+            check.rewind();
             check.moveTo(5, 12);
             check.lineTo(10, 17);
             check.lineTo(19, 7);
@@ -91,7 +95,8 @@ final class LibraryIconView extends View {
             canvas.drawPath(SETTINGS_OUTLINE, paint);
             canvas.drawCircle(12, 12, 2.75f, paint);
         } else if (kind == HEART) {
-            Path heart = new Path();
+            Path heart = iconPath;
+            heart.rewind();
             heart.moveTo(12, 21);
             heart.cubicTo(10, 19, 3, 14, 3, 9);
             heart.cubicTo(3, 4, 9, 2, 12, 7);
@@ -155,7 +160,8 @@ final class LibraryIconView extends View {
                 canvas.drawLine(x, y + 2, x, 21, paint);
             }
         } else if (kind == OUTPUT || kind == VOLUME) {
-            Path speaker = new Path();
+            Path speaker = iconPath;
+            speaker.rewind();
             speaker.moveTo(4, 9); speaker.lineTo(8, 9); speaker.lineTo(13, 5);
             speaker.lineTo(13, 19); speaker.lineTo(8, 15); speaker.lineTo(4, 15);
             speaker.close(); canvas.drawPath(speaker, paint);
@@ -180,7 +186,8 @@ final class LibraryIconView extends View {
             paint.setStyle(Paint.Style.FILL);
             canvas.drawCircle(12, 19.5f, 1.2f, paint);
         } else if (kind == BLUETOOTH) {
-            Path symbol = new Path();
+            Path symbol = iconPath;
+            symbol.rewind();
             symbol.moveTo(6, 6);
             symbol.lineTo(18, 17);
             symbol.lineTo(12, 22);
@@ -230,7 +237,8 @@ final class LibraryIconView extends View {
             paint.setStyle(Paint.Style.FILL);
             canvas.drawCircle(12, 12, 1.5f, paint);
         } else if (kind == FOLDER) {
-            Path folder = new Path();
+            Path folder = iconPath;
+            folder.rewind();
             folder.moveTo(2, 6);
             folder.lineTo(9, 6);
             folder.lineTo(11.5f, 8.5f);
@@ -241,7 +249,8 @@ final class LibraryIconView extends View {
             canvas.drawPath(folder, paint);
         } else if (kind == ARTIST) {
             canvas.drawCircle(12, 7, 3.2f, paint);
-            Path shoulders = new Path();
+            Path shoulders = iconPath;
+            shoulders.rewind();
             shoulders.moveTo(4, 21);
             shoulders.cubicTo(4, 13, 20, 13, 20, 21);
             canvas.drawPath(shoulders, paint);

@@ -600,6 +600,11 @@ public abstract class RecentsView<ACTIVITY_TYPE extends StatefulActivity<STATE_T
         mClearAllButton = (ClearAllButton) LayoutInflater.from(context)
                 .inflate(R.layout.overview_clear_all_button, this, false);
         mClearAllButton.setOnClickListener(this::dismissAllTasks);
+        if ("dev.hificontrol.n6launcher".equals(context.getPackageName())) {
+            mClearAllButton.setVisibility(INVISIBLE);
+            mClearAllButton.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            mDisallowScrollToClearAll = true;
+        }
         mTaskViewPool = new ViewPool<>(context, this, R.layout.task, 20 /* max size */,
                 10 /* initial size */);
 
@@ -996,7 +1001,10 @@ public abstract class RecentsView<ACTIVITY_TYPE extends StatefulActivity<STATE_T
     @Override
     protected void onPageEndTransition() {
         super.onPageEndTransition();
-        if (isClearAllHidden()) {
+        // Hi-Fi keeps Clear all in the bottom action row, including when the
+        // carousel's own Clear all page is visible. Re-enable it after settling.
+        if (isClearAllHidden()
+                || "dev.hificontrol.n6launcher".equals(getContext().getPackageName())) {
             mActionsView.updateDisabledFlags(OverviewActionsView.DISABLED_SCROLLING, false);
         }
         if (getNextPage() > 0) {
@@ -2541,9 +2549,19 @@ public abstract class RecentsView<ACTIVITY_TYPE extends StatefulActivity<STATE_T
         }
         PendingAnimation anim = new PendingAnimation(duration);
 
+        boolean hiFi = "dev.hificontrol.n6launcher".equals(getContext().getPackageName());
+        ArrayList<Integer> tasksToRemove = new ArrayList<>();
         int count = getTaskViewCount();
         for (int i = 0; i < count; i++) {
-            addDismissedTaskAnimations(getTaskViewAt(i), duration, anim);
+            TaskView view = getTaskViewAt(i);
+            Task task = view.getTask();
+            // Cayin's bulk-clear also force-stops the shell. Use the same
+            // per-task removal as a manual dismissal, never our home/lock task.
+            if (hiFi && task != null
+                    && !getContext().getPackageName().equals(task.key.getPackageName())) {
+                tasksToRemove.add(task.key.id);
+            }
+            addDismissedTaskAnimations(view, duration, anim);
         }
 
         mPendingAnimation = anim;
@@ -2551,9 +2569,14 @@ public abstract class RecentsView<ACTIVITY_TYPE extends StatefulActivity<STATE_T
             if (isSuccess) {
                 // Remove all the task views now
                 finishRecentsAnimation(true /* toRecents */, false /* shouldPip */, () -> {
-                    UI_HELPER_EXECUTOR.getHandler().postDelayed(
-                            ActivityManagerWrapper.getInstance()::removeAllRecentTasks,
-                            REMOVE_TASK_WAIT_FOR_APP_STOP_MS);
+                    UI_HELPER_EXECUTOR.getHandler().postDelayed(() -> {
+                        ActivityManagerWrapper manager = ActivityManagerWrapper.getInstance();
+                        if (hiFi) {
+                            for (int id : tasksToRemove) manager.removeTask(id);
+                        } else {
+                            manager.removeAllRecentTasks();
+                        }
+                    }, REMOVE_TASK_WAIT_FOR_APP_STOP_MS);
                     removeTasksViewsAndClearAllButton();
                     startHome();
                 });
@@ -2599,6 +2622,7 @@ public abstract class RecentsView<ACTIVITY_TYPE extends StatefulActivity<STATE_T
 
     @SuppressWarnings("unused")
     private void dismissAllTasks(View view) {
+        if (mPendingAnimation != null) return;
         runDismissAnimation(createAllTasksDismissAnimation(DISMISS_TASK_DURATION));
         mActivity.getStatsLogManager().logger().log(LAUNCHER_TASK_CLEAR_ALL);
     }
@@ -3489,6 +3513,7 @@ public abstract class RecentsView<ACTIVITY_TYPE extends StatefulActivity<STATE_T
     }
 
     public void setDisallowScrollToClearAll(boolean disallowScrollToClearAll) {
+        disallowScrollToClearAll |= "dev.hificontrol.n6launcher".equals(getContext().getPackageName());
         if (mDisallowScrollToClearAll != disallowScrollToClearAll) {
             mDisallowScrollToClearAll = disallowScrollToClearAll;
             updateMinAndMaxScrollX();

@@ -21,7 +21,6 @@ import android.media.session.MediaController;
 import android.media.session.MediaSession;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
-import android.os.Build;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -115,7 +114,7 @@ final class RemoteBluetooth {
 
     synchronized void refresh() {
         boolean allowed = !closed && enabled(context) && adapter != null
-                && (Build.VERSION.SDK_INT < 31 || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+                && (context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
                     == PackageManager.PERMISSION_GRANTED);
         if (allowed) allowed = adapter.isEnabled();
         if (allowed && worker == null) {

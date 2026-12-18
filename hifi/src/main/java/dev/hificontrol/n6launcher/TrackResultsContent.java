@@ -7,6 +7,8 @@ import android.widget.LinearLayout;
 import java.util.List;
 
 /** Incremental track rows used by library and scoped search. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class TrackResultsContent extends LinearLayout {
     interface Rows {
         View create(LinearLayout parent, LibraryStore.Song song);

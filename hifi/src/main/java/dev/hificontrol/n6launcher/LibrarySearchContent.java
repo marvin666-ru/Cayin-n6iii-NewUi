@@ -11,6 +11,8 @@ import android.widget.LinearLayout;
 import java.util.function.Consumer;
 
 /** Search field and result container for a scoped library search. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class LibrarySearchContent extends LinearLayout {
     final EditText search;
     final LinearLayout results;

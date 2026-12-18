@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** Wi-Fi state and scanned networks. Connection work stays in MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class WifiSettingsContent extends LinearLayout {
     WifiSettingsContent(Context context, Palette palette, boolean enabled, String connected,
                         boolean loading, List<WifiBridge.Network> networks, String error,

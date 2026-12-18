@@ -14,6 +14,8 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 /** Local now-playing layout. Playback commands remain with the owning Activity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class NowPlayingContent extends LinearLayout {
     interface Callbacks {
         void onLyrics();

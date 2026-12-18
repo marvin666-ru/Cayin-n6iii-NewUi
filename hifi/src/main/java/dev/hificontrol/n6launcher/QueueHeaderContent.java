@@ -9,6 +9,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Current-track summary and edit control above the queue. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class QueueHeaderContent extends LinearLayout {
     private final TextView titleView, artistView, summary, edit;
     private final ImageView artwork;

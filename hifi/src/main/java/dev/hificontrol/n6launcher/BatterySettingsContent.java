@@ -6,6 +6,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /** Battery settings card, updated in place when Android reports a new battery state. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class BatterySettingsContent extends LinearLayout {
     private final TextView level;
     private final TextView state;

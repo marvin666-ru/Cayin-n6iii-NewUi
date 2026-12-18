@@ -16,6 +16,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /** Parametric EQ graph and band controls; dialogs and navigation remain in MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PeqSettingsContent extends LinearLayout {
     interface Actions {
         void graphChanged(int index, JSONObject changed, boolean moved);
@@ -138,10 +140,10 @@ final class PeqSettingsContent extends LinearLayout {
         enabled.setOnCheckedChangeListener((button, checked) -> saveBand(band, "enable", checked ? 1 : 0));
 
         TextView frequencyLabel = ui.devicePanelTitle(panel,
-                UiText.get(R.string.hifi_frequency_8d30a2) + band.optInt("freq", 1000) + UiText.get(R.string.hifi_hz_b35779));
+                UiText.format(R.string.hifi_frequency_8d30a2, band.optInt("freq", 1000), UiText.get(R.string.hifi_hz_b35779)));
         SeekBar frequency = slider(UiText.get(R.string.hifi_frequency_913df4), 1000,
                 (int) Math.round(1000 * Math.log(band.optDouble("freq", 1000) / 30) / Math.log(20000.0 / 30)),
-                value -> frequencyLabel.setText(UiText.get(R.string.hifi_frequency_8d30a2) + Math.round(30 * Math.pow(20000.0 / 30, value / 1000.0)) + UiText.get(R.string.hifi_hz_b35779)),
+                value -> frequencyLabel.setText(UiText.format(R.string.hifi_frequency_8d30a2, Math.round(30 * Math.pow(20000.0 / 30, value / 1000.0)), UiText.get(R.string.hifi_hz_b35779))),
                 value -> saveBand(band, "freq", Math.round(30 * Math.pow(20000.0 / 30, value / 1000.0))));
         panel.addView(frequency, new LayoutParams(-1, dp(36)));
 

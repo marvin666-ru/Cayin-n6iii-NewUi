@@ -5,6 +5,8 @@ import android.view.MotionEvent;
 import android.view.ViewConfiguration;
 import android.widget.LinearLayout;
 
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class MiniPlayerDock extends LinearLayout {
     private final Runnable openPlayer;
     private final int touchSlop;
@@ -44,6 +46,10 @@ final class MiniPlayerDock extends LinearLayout {
                 break;
         }
         return false;
+    }
+
+    @Override public boolean performClick() {
+        return super.performClick();
     }
 
     @Override public boolean onTouchEvent(MotionEvent event) {

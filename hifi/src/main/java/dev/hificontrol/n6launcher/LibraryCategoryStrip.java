@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 /** Persistent, scrollable library category selector. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class LibraryCategoryStrip extends HorizontalScrollView {
     private static final int[] ICONS = {LibraryIconView.TRACK, LibraryIconView.ALBUM,
             LibraryIconView.ARTIST, LibraryIconView.FOLDER, LibraryIconView.HEART,

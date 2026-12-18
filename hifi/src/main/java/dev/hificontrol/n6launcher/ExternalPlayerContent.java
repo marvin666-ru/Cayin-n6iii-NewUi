@@ -11,6 +11,8 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 /** Full-screen controls for an external Android media session. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class ExternalPlayerContent extends LinearLayout {
     interface Actions {
         void more();

@@ -7,6 +7,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Main settings index. Values and actions are supplied by the activity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class SettingsHomeContent extends LinearLayout {
     static final int AUDIO = 1, PEQ = 2, SOURCE = 3, WIFI = 4, BLUETOOTH = 5;
     static final int PHONE = 6, DISPLAY = 7, STORAGE = 8, BATTERY = 9, USB_STORAGE = 12;

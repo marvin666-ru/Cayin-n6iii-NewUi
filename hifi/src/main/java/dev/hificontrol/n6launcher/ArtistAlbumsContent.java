@@ -16,6 +16,8 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 
 /** Expandable albums on an artist's library page. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class ArtistAlbumsContent extends LinearLayout {
     ArtistAlbumsContent(Context context, Palette palette, List<String> albums,
                         LibraryIndex library, Set<String> expanded,

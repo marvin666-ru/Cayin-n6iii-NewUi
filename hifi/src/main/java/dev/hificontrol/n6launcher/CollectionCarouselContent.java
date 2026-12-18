@@ -361,6 +361,8 @@ final class CollectionCarouselContent {
 
     private void addSwipe(View view, java.util.function.IntConsumer onSwipe,
                           java.util.function.IntConsumer onTap) {
+        int[] tapX = {-1};
+        view.setOnClickListener(target -> onTap.accept(tapX[0] >= 0 ? tapX[0] : target.getWidth() / 2));
         float[] start = new float[2];
         boolean[] horizontal = new boolean[1];
         boolean[] ignoreTouch = new boolean[1];
@@ -409,7 +411,8 @@ final class CollectionCarouselContent {
                         if (next < 0 || next >= count) direction = 0;
                         settleCovers(direction);
                     } else if (Math.abs(dx) < dp(12) && Math.abs(dy) < dp(12)) {
-                        onTap.accept(Math.round(event.getX()));
+                        tapX[0] = Math.round(event.getX());
+                        try { target.performClick(); } finally { tapX[0] = -1; }
                     }
                     horizontal[0] = false;
                     return true;

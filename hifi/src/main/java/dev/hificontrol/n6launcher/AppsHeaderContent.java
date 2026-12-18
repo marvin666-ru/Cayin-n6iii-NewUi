@@ -8,6 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Fixed header for the launcher app grid. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class AppsHeaderContent extends LinearLayout {
     AppsHeaderContent(Context context, Palette palette, boolean editing,
                       Runnable back, Runnable options) {

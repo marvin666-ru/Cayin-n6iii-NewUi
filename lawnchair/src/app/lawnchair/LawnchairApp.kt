@@ -57,6 +57,7 @@ class LawnchairApp : Application() {
         android.util.Log.i("N6iiiQuickstep", "Process hidden API exemption: $hiddenApisReady")
         instance = this
         QuickStepContract.sRecentsDisabled = !recentsEnabled
+        com.android.quickstep.HiFiRecentsTransition.install(this)
         installBlackWallpaperWhenUnlocked()
     }
 

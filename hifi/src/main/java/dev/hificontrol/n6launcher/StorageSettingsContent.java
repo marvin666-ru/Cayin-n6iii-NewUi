@@ -7,6 +7,8 @@ import android.widget.TextView;
 import java.util.List;
 
 /** Local storage and removable-media summary for the settings screen. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class StorageSettingsContent extends LinearLayout {
     StorageSettingsContent(Context context, Palette palette, DeviceStatus.Space internal,
                            List<DeviceStatus.Space> removable, Runnable openSystemStorage,

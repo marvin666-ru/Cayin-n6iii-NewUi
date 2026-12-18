@@ -10,10 +10,16 @@ import android.view.View;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PeqGraphView extends View {
     interface OnBandChanged { void onBandChanged(int index, JSONObject data, boolean changed); }
 
     private static final double LOW = 30, HIGH = 20000, SAMPLE_RATE = 48000;
+    private static final double[] TICKS = {30, 100, 1000, 10000, 20000};
+    private static final String[] TICK_LABELS = {"30", "100", "1k", "10k", "20k"};
+    private static final String[] DB_LABELS = {"-12", "-6", "0", "+6", "+12"};
+    private final Path curve = new Path();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final JSONObject data;
     private final Palette palette;
@@ -53,23 +59,21 @@ final class PeqGraphView extends View {
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(dp(0.7f));
         paint.setColor(palette.line);
-        double[] ticks = {30, 100, 1000, 10000, 20000};
-        for (double tick : ticks) canvas.drawLine(x(tick), top(), x(tick), bottom(), paint);
+        for (double tick : TICKS) canvas.drawLine(x(tick), top(), x(tick), bottom(), paint);
         for (int db = -12; db <= 12; db += 6) canvas.drawLine(left(), y(db), right(), y(db), paint);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(palette.muted);
         paint.setTextSize(dp(9));
-        String[] tickLabels = {"30", "100", "1k", "10k", "20k"};
-        for (int i = 0; i < ticks.length; i++) {
-            float labelX = x(ticks[i]);
-            canvas.drawText(tickLabels[i], labelX - paint.measureText(tickLabels[i]) / 2, getHeight() - dp(7), paint);
+        for (int i = 0; i < TICKS.length; i++) {
+            float labelX = x(TICKS[i]);
+            canvas.drawText(TICK_LABELS[i], labelX - paint.measureText(TICK_LABELS[i]) / 2, getHeight() - dp(7), paint);
         }
         for (int db = -12; db <= 12; db += 6) {
-            String label = db > 0 ? "+" + db : String.valueOf(db);
+            String label = DB_LABELS[(db + 12) / 6];
             canvas.drawText(label, dp(1), y(db) + dp(3), paint);
         }
 
-        Path curve = new Path();
+        curve.rewind();
         for (int i = 0; i <= 192; i++) {
             double f = LOW * Math.pow(HIGH / LOW, i / 192.0);
             float cx = x(f), cy = y(response(f));
@@ -146,6 +150,7 @@ final class PeqGraphView extends View {
         if (event.getActionMasked() == MotionEvent.ACTION_UP) {
             int index = dragging;
             dragging = -1;
+            if (!changedDuringDrag) performClick();
             listener.onBandChanged(index, data, changedDuringDrag);
             return true;
         }
@@ -157,6 +162,11 @@ final class PeqGraphView extends View {
             return true;
         }
         return false;
+    }
+
+    @Override public boolean performClick() {
+        super.performClick();
+        return true;
     }
 
     private double response(double frequency) {

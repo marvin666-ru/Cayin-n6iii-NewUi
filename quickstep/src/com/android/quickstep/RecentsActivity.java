@@ -389,6 +389,13 @@ public final class RecentsActivity extends StatefulActivity<RecentsState> {
     }
 
     private void startHomeInternal() {
+        if (usesHiFiBackground() && checkSelfPermission("android.permission.START_TASKS_FROM_RECENTS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            startActivity(createHomeIntent(), android.app.ActivityOptions.makeCustomTaskAnimation(this,
+                    R.anim.hifi_recents_hold, R.anim.hifi_recents_exit_to_bottom,
+                    null, null, null).toBundle());
+            return;
+        }
         LauncherAnimationRunner runner = new LauncherAnimationRunner(
                 getMainThreadHandler(), mAnimationToHomeFactory, true);
         RemoteAnimationAdapterCompat adapterCompat =

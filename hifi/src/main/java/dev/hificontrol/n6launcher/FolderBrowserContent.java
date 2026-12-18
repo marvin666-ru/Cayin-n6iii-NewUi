@@ -17,6 +17,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /** Folder-browser toolbar and visible rows. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class FolderBrowserContent extends LinearLayout {
     FolderBrowserContent(Context context, Palette palette, boolean atRoot,
                          List<FileEntry> entries, int requestedVisible, String revealedUri,
@@ -33,7 +35,7 @@ final class FolderBrowserContent extends LinearLayout {
             toolbar.setGravity(Gravity.CENTER_VERTICAL);
             addView(toolbar, new LayoutParams(-1, dp(48)));
             TextView count = new TextView(context);
-            count.setText(UiText.get(R.string.hifi_folder_contents_573729) + entries.size());
+            count.setText(UiText.format(R.string.hifi_folder_contents_573729, entries.size()));
             count.setTextSize(12);
             count.setTextColor(palette.muted);
             toolbar.addView(count, new LayoutParams(0, -2, 1));
@@ -49,7 +51,7 @@ final class FolderBrowserContent extends LinearLayout {
             if (scanning) ui.addText(this, UiText.get(R.string.hifi_scanning_0b7b69) + UiText.files(scanProgress),
                     12, palette.muted, false, 0, 8);
             if (!scanError.isEmpty()) ui.addText(this, scanError, 12, 0xffe38f85, false, 0, 8);
-        } else ui.addText(this, UiText.get(R.string.hifi_folder_contents_573729) + entries.size(),
+        } else ui.addText(this, UiText.format(R.string.hifi_folder_contents_573729, entries.size()),
                 12, palette.muted, false, 8, 12);
         if (entries.isEmpty()) ui.addText(this, UiText.get(R.string.hifi_no_accessible_audio_files_in_this_folder_523de3),
                 13, palette.muted, false, 10, 0);
@@ -69,7 +71,7 @@ final class FolderBrowserContent extends LinearLayout {
         }
         if (visible < entries.size()) {
             TextView more = new TextView(context);
-            more.setText(UiText.get(R.string.hifi_show_more_2b95a0) + (entries.size() - visible));
+            more.setText(UiText.format(R.string.hifi_show_more_2b95a0, entries.size() - visible));
             more.setTextSize(13);
             more.setTextColor(palette.text);
             more.setTypeface(null, android.graphics.Typeface.BOLD);

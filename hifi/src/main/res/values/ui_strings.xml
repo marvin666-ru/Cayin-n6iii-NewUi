@@ -36,7 +36,7 @@
     <string name="hifi_bands_7dc115" formatted="false">"Bands"</string>
     <string name="hifi_band_78ed8a" formatted="false">"Band "</string>
     <string name="hifi_band_enabled_f6a993" formatted="false">"Band enabled"</string>
-    <string name="hifi_frequency_8d30a2" formatted="false">"Frequency · "</string>
+    <string name="hifi_frequency_8d30a2" formatted="false">"Frequency · %1$d%2$s"</string>
     <string name="hifi_hz_b35779" formatted="false">" Hz"</string>
     <string name="hifi_frequency_913df4" formatted="false">"Frequency"</string>
     <string name="hifi_gain_1f_db_30c676" formatted="false">"Gain · %+.1f dB"</string>
@@ -181,7 +181,7 @@
     <string name="hifi_the_player_is_still_starting_911557" formatted="false">"The player is still starting"</string>
     <string name="hifi_no_devices_found_84854d" formatted="false">"No devices found"</string>
     <string name="hifi_no_other_devices_d1ae00" formatted="false">"No other devices"</string>
-    <string name="hifi_search_failed_4d688f" formatted="false">"Search failed: "</string>
+    <string name="hifi_search_failed_4d688f" formatted="false">"Search failed: %1$s"</string>
     <string name="hifi_track_1592e7" formatted="false">"Track "</string>
     <string name="hifi_queue_dc2332" formatted="false">"Queue · "</string>
     <string name="hifi_source_56e469" formatted="false">"Source"</string>
@@ -194,7 +194,7 @@
     <string name="hifi_track_not_found_in_library_d29bbe" formatted="false">"Track not found in library"</string>
     <string name="hifi_library_is_still_loading_61de83" formatted="false">"Library is still loading"</string>
     <string name="hifi_artist_albums_77cad9" formatted="false">"Artist albums"</string>
-    <string name="hifi_tracks_fa2c44" formatted="false">"Tracks · "</string>
+    <string name="hifi_tracks_fa2c44" formatted="false">"Tracks · %1$s"</string>
     <string name="hifi_move_af45ec" formatted="false">"Move"</string>
     <string name="hifi_finish_editing_fcd769" formatted="false">"Finish editing"</string>
     <string name="hifi_edit_queue_9e0b19" formatted="false">"Edit queue"</string>
@@ -238,7 +238,7 @@
     <string name="hifi_added_to_play_next_4f5d66" formatted="false">"Added to play next"</string>
     <string name="hifi_added_to_end_of_queue_faead3" formatted="false">"Added to end of queue"</string>
     <string name="hifi_queue_changed_open_the_track_menu_again_49b647" formatted="false">"Queue changed. Open the track menu again"</string>
-    <string name="hifi_from_1_to_32cf10" formatted="false">"From 1 to "</string>
+    <string name="hifi_from_1_to_32cf10" formatted="false">"From 1 to %1$d"</string>
     <string name="hifi_queue_position_672c7b" formatted="false">"Queue position"</string>
     <string name="hifi_enter_a_number_from_1_to_ac86ee" formatted="false">"Enter a number from 1 to "</string>
     <string name="hifi_reading_metadata_238120" formatted="false">"Reading metadata…"</string>
@@ -380,7 +380,7 @@
     <string name="hifi_exact_band_values_89483e" formatted="false">"Exact band values"</string>
     <string name="hifi_frequency_hz_30_20000_4aac10" formatted="false">"Frequency, Hz · 30–20000"</string>
     <string name="hifi_gain_db_9_9_d156b4" formatted="false">"Gain, dB · −9…+9"</string>
-    <string name="hifi_filter_type_abf410" formatted="false">"Filter type · "</string>
+    <string name="hifi_filter_type_abf410" formatted="false">"Filter type · %1$s"</string>
     <string name="hifi_check_the_frequency_q_and_gain_ranges_ef18ae" formatted="false">"Check the frequency, Q and gain ranges"</string>
     <string name="hifi_could_not_open_this_settings_section_f948a0" formatted="false">"Could not open this settings section"</string>
     <string name="hifi_close_search_28b28d" formatted="false">"Close search"</string>
@@ -409,10 +409,10 @@
     <string name="hifi_connection_ab71af" formatted="false">"Connection"</string>
     <string name="hifi_connect_to_cayin_from_hi_fi_control_on_a_paired_phone_51807c" formatted="false">"Connect to Cayin from Hi-Fi Control on a paired phone."</string>
     <string name="hifi_this_device_does_not_support_dlna_volume_control_f2dbbf" formatted="false">"This device does not support DLNA volume control"</string>
-    <string name="hifi_folder_contents_573729" formatted="false">"Folder contents · "</string>
+    <string name="hifi_folder_contents_573729" formatted="false">"Folder contents · %1$d"</string>
     <string name="hifi_music_folder_actions_2f792b" formatted="false">"Music folder actions"</string>
     <string name="hifi_no_accessible_audio_files_in_this_folder_523de3" formatted="false">"No accessible audio files in this folder."</string>
-    <string name="hifi_show_more_2b95a0" formatted="false">"Show more · "</string>
+    <string name="hifi_show_more_2b95a0" formatted="false">"Show more · %1$d"</string>
     <string name="hifi_current_network_249f47" formatted="false">"Current network"</string>
     <string name="hifi_available_networks_28b73a" formatted="false">"Available networks"</string>
     <string name="hifi_searching_for_networks_7fa81c" formatted="false">"Searching for networks…"</string>
@@ -523,4 +523,7 @@
     <string name="hifi_all_apps_on_the_player_1db9f0" formatted="false">"All apps on the player"</string>
     <string name="hifi_current">current</string>
     <string name="hifi_close_quote">”</string>
+    <string name="hifi_decrease_volume">Decrease volume</string>
+    <string name="hifi_increase_volume">Increase volume</string>
+    <string name="hifi_volume_fraction">%1$d / %2$d</string>
 </resources>

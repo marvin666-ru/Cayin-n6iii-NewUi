@@ -44,7 +44,14 @@ public abstract class CayinQuickTile extends TileService {
         super.onClick();
         if (pending) return;
         if (!available()) {
-            startActivityAndCollapse(CayinTileSettings.launch(this));
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                android.app.PendingIntent launch = android.app.PendingIntent.getActivity(this, 0,
+                        CayinTileSettings.launch(this), android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                                | android.app.PendingIntent.FLAG_IMMUTABLE);
+                startActivityAndCollapse(launch);
+            } else {
+                openLegacySettings();
+            }
             return;
         }
         boolean target = !enabled();
@@ -59,6 +66,12 @@ public abstract class CayinQuickTile extends TileService {
                 else finishChange(false);
             });
         });
+    }
+
+    // PendingIntent overload starts at API 34. Android 12 requires this legacy tile contract.
+    @android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
+    private void openLegacySettings() {
+        startActivityAndCollapse(CayinTileSettings.launch(this));
     }
 
     private void waitForState(boolean target, int remaining) {

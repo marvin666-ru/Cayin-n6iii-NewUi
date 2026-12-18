@@ -94,11 +94,7 @@ final class PlaybackScreenController {
                 int reportedVolume = intent.getIntExtra("output_volume", -1);
                 if (reportedVolume >= 0) {
                     remoteOutputVolume = reportedVolume;
-                    if (host.settingsScreen.compactVolumeSlider != null && !host.settingsScreen.compactVolumeSlider.isPressed()
-                            && selectedOutputRemote) {
-                        host.settingsScreen.compactVolumeSlider.setProgress(reportedVolume);
-                        host.settingsScreen.compactVolumeLabel.setText(UiText.get(R.string.hifi_output_volume_0d7b5b) + reportedVolume + " / 100");
-                    }
+                    if (selectedOutputRemote) host.settingsScreen.updateCompactVolume();
                 }
                 String output = intent.getStringExtra("output_name");
                 if (output != null && !output.equals(selectedOutputName)) {
@@ -350,7 +346,7 @@ final class PlaybackScreenController {
         }, failure -> {
             if (host.isFinishing() || !dialog.isShowing()) return;
             spinner.setVisibility(View.GONE);
-            searchLabel.setText(UiText.get(R.string.hifi_search_failed_4d688f) + failure);
+            searchLabel.setText(UiText.format(R.string.hifi_search_failed_4d688f, failure));
         });
     }
 
@@ -614,7 +610,7 @@ final class PlaybackScreenController {
         ArrayList<LibraryStore.Song> albumSongs = host.libraryScreen.libraryIndex.albums.get(albumKey);
         if (albumSongs == null) return;
         String albumName = albumKey.split("\u001f", 2)[0];
-        heading.setText(UiText.get(R.string.hifi_tracks_fa2c44) + albumName);
+        heading.setText(UiText.format(R.string.hifi_tracks_fa2c44, albumName));
         parent.removeAllViews();
         for (int i = 0; i < albumSongs.size(); i++) {
             int selected = i;
@@ -668,6 +664,8 @@ final class PlaybackScreenController {
         host.startService(command);
     }
 
+    // Observes release/cancel only and returns false: native View owns click/long-click dispatch.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     private void installHoldSeek(View button, int direction) {
         button.setOnLongClickListener(v -> {
             boolean external = button == externalPrevious || button == externalNext
@@ -861,8 +859,8 @@ final class PlaybackScreenController {
         EditText position = new EditText(host);
         position.setInputType(InputType.TYPE_CLASS_NUMBER);
         position.setSingleLine(true);
-        position.setHint(UiText.get(R.string.hifi_from_1_to_32cf10) + size);
-        position.setText(Integer.toString(index + 1));
+        position.setHint(UiText.format(R.string.hifi_from_1_to_32cf10, size));
+        position.setText(UiText.number(index + 1));
         position.selectAll();
         Dialog dialog = new Dialog(host);
         LinearLayout body = host.menuUi.menuSheetBody(UiText.get(R.string.hifi_queue_position_672c7b));

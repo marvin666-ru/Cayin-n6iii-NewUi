@@ -40,6 +40,10 @@ final class CollectionSeekBar extends SeekBar {
         return getPaddingLeft() + (getWidth() - getPaddingLeft() - getPaddingRight()) * fraction;
     }
 
+    @Override public boolean performClick() {
+        return super.performClick();
+    }
+
     @Override public boolean onTouchEvent(MotionEvent event) {
         int action = event.getActionMasked();
         if (!isEnabled()) return super.onTouchEvent(event);

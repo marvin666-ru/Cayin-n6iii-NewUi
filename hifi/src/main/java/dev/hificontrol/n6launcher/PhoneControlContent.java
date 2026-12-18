@@ -6,6 +6,8 @@ import android.widget.LinearLayout;
 import java.util.function.Consumer;
 
 /** Settings page for the phone remote connection. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PhoneControlContent extends LinearLayout {
     PhoneControlContent(Context context, Palette palette, boolean enabled,
                         String bluetoothStatus, Consumer<Boolean> setEnabled,

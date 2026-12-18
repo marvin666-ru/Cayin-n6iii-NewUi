@@ -18,6 +18,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /** Pinned shortcut above a four-column grid; all actions stay with MainActivity. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class AppsGridContent extends LinearLayout {
     interface ReorderBinder {
         void bind(LinearLayout tile, int index, List<ResolveInfo> apps);

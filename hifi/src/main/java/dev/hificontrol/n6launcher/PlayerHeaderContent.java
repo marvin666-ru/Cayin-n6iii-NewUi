@@ -8,6 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /** Shared local and external full-player header. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class PlayerHeaderContent extends LinearLayout {
     final TextView sourceTitle;
     final View queueButton;

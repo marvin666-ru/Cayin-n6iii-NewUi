@@ -11,6 +11,8 @@ import android.widget.TextView;
 import java.util.List;
 
 /** Visible rows of a favorites or playlist page. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class SavedTracksContent extends LinearLayout {
     interface Rows {
         View create(LinearLayout parent, LibraryStore.Song song);

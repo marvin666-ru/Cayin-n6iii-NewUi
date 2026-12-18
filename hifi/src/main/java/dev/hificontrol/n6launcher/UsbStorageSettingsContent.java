@@ -4,6 +4,8 @@ import android.content.Context;
 import android.widget.LinearLayout;
 
 /** Cayin USB modes, debugging, and removable-card access in the launcher style. */
+// Built programmatically with required screen state/actions; never inflated from XML.
+@android.annotation.SuppressLint("ViewConstructor")
 final class UsbStorageSettingsContent extends LinearLayout {
     interface Actions {
         void chooseMode();

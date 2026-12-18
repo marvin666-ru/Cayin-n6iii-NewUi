@@ -36,7 +36,7 @@
     <string name="hifi_bands_7dc115" formatted="false">"Полосы"</string>
     <string name="hifi_band_78ed8a" formatted="false">"Полоса "</string>
     <string name="hifi_band_enabled_f6a993" formatted="false">"Полоса включена"</string>
-    <string name="hifi_frequency_8d30a2" formatted="false">"Частота · "</string>
+    <string name="hifi_frequency_8d30a2" formatted="false">"Частота · %1$d%2$s"</string>
     <string name="hifi_hz_b35779" formatted="false">" Гц"</string>
     <string name="hifi_frequency_913df4" formatted="false">"Частота"</string>
     <string name="hifi_gain_1f_db_30c676" formatted="false">"Усиление · %+.1f dB"</string>
@@ -181,7 +181,7 @@
     <string name="hifi_the_player_is_still_starting_911557" formatted="false">"Плеер ещё запускается"</string>
     <string name="hifi_no_devices_found_84854d" formatted="false">"Устройства не найдены"</string>
     <string name="hifi_no_other_devices_d1ae00" formatted="false">"Других устройств нет"</string>
-    <string name="hifi_search_failed_4d688f" formatted="false">"Поиск не удался: "</string>
+    <string name="hifi_search_failed_4d688f" formatted="false">"Поиск не удался: %1$s"</string>
     <string name="hifi_track_1592e7" formatted="false">"Трек "</string>
     <string name="hifi_queue_dc2332" formatted="false">"Очередь · "</string>
     <string name="hifi_source_56e469" formatted="false">"Источник"</string>
@@ -194,7 +194,7 @@
     <string name="hifi_track_not_found_in_library_d29bbe" formatted="false">"Трек не найден в медиатеке"</string>
     <string name="hifi_library_is_still_loading_61de83" formatted="false">"Медиатека ещё загружается"</string>
     <string name="hifi_artist_albums_77cad9" formatted="false">"Альбомы исполнителя"</string>
-    <string name="hifi_tracks_fa2c44" formatted="false">"Треки · "</string>
+    <string name="hifi_tracks_fa2c44" formatted="false">"Треки · %1$s"</string>
     <string name="hifi_move_af45ec" formatted="false">"Переместить"</string>
     <string name="hifi_finish_editing_fcd769" formatted="false">"Завершить редактирование"</string>
     <string name="hifi_edit_queue_9e0b19" formatted="false">"Редактировать очередь"</string>
@@ -238,7 +238,7 @@
     <string name="hifi_added_to_play_next_4f5d66" formatted="false">"Добавлено следующим"</string>
     <string name="hifi_added_to_end_of_queue_faead3" formatted="false">"Добавлено в конец очереди"</string>
     <string name="hifi_queue_changed_open_the_track_menu_again_49b647" formatted="false">"Очередь изменилась. Откройте меню трека ещё раз"</string>
-    <string name="hifi_from_1_to_32cf10" formatted="false">"От 1 до "</string>
+    <string name="hifi_from_1_to_32cf10" formatted="false">"От 1 до %1$d"</string>
     <string name="hifi_queue_position_672c7b" formatted="false">"Позиция в очереди"</string>
     <string name="hifi_enter_a_number_from_1_to_ac86ee" formatted="false">"Введите число от 1 до "</string>
     <string name="hifi_reading_metadata_238120" formatted="false">"Чтение метаданных…"</string>
@@ -380,7 +380,7 @@
     <string name="hifi_exact_band_values_89483e" formatted="false">"Точные значения полосы"</string>
     <string name="hifi_frequency_hz_30_20000_4aac10" formatted="false">"Частота, Гц · 30–20000"</string>
     <string name="hifi_gain_db_9_9_d156b4" formatted="false">"Усиление, dB · −9…+9"</string>
-    <string name="hifi_filter_type_abf410" formatted="false">"Тип фильтра · "</string>
+    <string name="hifi_filter_type_abf410" formatted="false">"Тип фильтра · %1$s"</string>
     <string name="hifi_check_the_frequency_q_and_gain_ranges_ef18ae" formatted="false">"Проверьте диапазоны частоты, Q и усиления"</string>
     <string name="hifi_could_not_open_this_settings_section_f948a0" formatted="false">"Не удалось открыть этот раздел настроек"</string>
     <string name="hifi_close_search_28b28d" formatted="false">"Закрыть поиск"</string>
@@ -409,10 +409,10 @@
     <string name="hifi_connection_ab71af" formatted="false">"Подключение"</string>
     <string name="hifi_connect_to_cayin_from_hi_fi_control_on_a_paired_phone_51807c" formatted="false">"Подключитесь к Cayin из Hi-Fi Control на сопряжённом телефоне."</string>
     <string name="hifi_this_device_does_not_support_dlna_volume_control_f2dbbf" formatted="false">"WiiM не поддерживает громкость DLNA"</string>
-    <string name="hifi_folder_contents_573729" formatted="false">"Содержимое папки · "</string>
+    <string name="hifi_folder_contents_573729" formatted="false">"Содержимое папки · %1$d"</string>
     <string name="hifi_music_folder_actions_2f792b" formatted="false">"Действия с музыкальной папкой"</string>
     <string name="hifi_no_accessible_audio_files_in_this_folder_523de3" formatted="false">"В папке нет доступных аудиофайлов."</string>
-    <string name="hifi_show_more_2b95a0" formatted="false">"Показать ещё · "</string>
+    <string name="hifi_show_more_2b95a0" formatted="false">"Показать ещё · %1$d"</string>
     <string name="hifi_current_network_249f47" formatted="false">"Текущая сеть"</string>
     <string name="hifi_available_networks_28b73a" formatted="false">"Доступные сети"</string>
     <string name="hifi_searching_for_networks_7fa81c" formatted="false">"Поиск сетей…"</string>
@@ -523,4 +523,7 @@
     <string name="hifi_all_apps_on_the_player_1db9f0" formatted="false">"Все приложения на плеере"</string>
     <string name="hifi_current">текущий</string>
     <string name="hifi_close_quote">»</string>
+    <string name="hifi_decrease_volume">Уменьшить громкость</string>
+    <string name="hifi_increase_volume">Увеличить громкость</string>
+    <string name="hifi_volume_fraction">%1$d / %2$d</string>
 </resources>

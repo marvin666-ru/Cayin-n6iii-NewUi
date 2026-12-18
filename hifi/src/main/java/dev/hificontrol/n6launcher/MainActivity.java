@@ -4,6 +4,7 @@ import static dev.hificontrol.n6launcher.NavigationState.*;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.Dialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -122,6 +123,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        excludeShellTaskFromRecents();
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         deviceSettings = new DeviceSettingsController(this, uiHandler);
         if (!prefs.contains(LibraryScreenController.LIBRARY_SCAN_SETUP)) {
@@ -150,7 +152,7 @@ public final class MainActivity extends Activity {
             libraryScreen.currentFolder = DocumentsContract.buildDocumentUriUsingTree(libraryScreen.treeUri,
                     DocumentsContract.getTreeDocumentId(libraryScreen.treeUri));
         }
-        registerReceiver(remoteSavedReceiver, new IntentFilter(RemoteLibrary.SAVED_CHANGED));
+        registerInternalReceiver(remoteSavedReceiver, new IntentFilter(RemoteLibrary.SAVED_CHANGED));
         IntentFilter bluetoothEvents = new IntentFilter();
         bluetoothEvents.addAction(BluetoothDevice.ACTION_FOUND);
         bluetoothEvents.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
@@ -182,6 +184,33 @@ public final class MainActivity extends Activity {
                 ? QUICK : pageForIntent(startPage));
         libraryScreen.loadLibrary();
         render();
+    }
+
+    // Export flags exist from API 33; the guarded Android 12 branch must use the older overload.
+    @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerInternalReceiver(BroadcastReceiver receiver, IntentFilter filter) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(receiver, filter);
+        }
+    }
+
+    private void excludeShellTaskFromRecents() {
+        // A task created by an older APK keeps its original base-intent flags.
+        // Update only this Activity's task; do not remove/finish the home task.
+        ActivityManager manager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        if (manager == null) return;
+        try {
+            for (ActivityManager.AppTask task : manager.getAppTasks()) {
+                if (task.getTaskInfo().taskId == getTaskId()) {
+                    task.setExcludeFromRecents(true);
+                    break;
+                }
+            }
+        } catch (SecurityException error) {
+            android.util.Log.w("HiFiControl", "Could not exclude shell task from recents", error);
+        }
     }
 
     @Override protected void onResume() {
@@ -251,7 +280,7 @@ public final class MainActivity extends Activity {
         super.onStart();
         IntentFilter playbackEvents = new IntentFilter(PlayerService.STATE);
         playbackEvents.addAction(PlayerService.PROGRESS);
-        registerReceiver(playbackScreen.playerReceiver, playbackEvents);
+        registerInternalReceiver(playbackScreen.playerReceiver, playbackEvents);
         playbackScreen.bindingStarted = bindService(new Intent(this, PlayerService.class), playbackScreen.playerConnection, BIND_AUTO_CREATE);
     }
 

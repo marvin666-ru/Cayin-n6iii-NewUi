@@ -1,3 +1,4 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="derived_app_name" tools:override="true" translatable="false">Hi-Fi Control</string>
+    <string name="hifi_recents_close_all">Close all</string>
 </resources>
