@@ -33,7 +33,7 @@ final class FolderBrowserContent extends LinearLayout {
             toolbar.setGravity(Gravity.CENTER_VERTICAL);
             addView(toolbar, new LayoutParams(-1, dp(48)));
             TextView count = new TextView(context);
-            count.setText("Содержимое папки · " + entries.size());
+            count.setText(UiText.get(R.string.hifi_folder_contents_573729) + entries.size());
             count.setTextSize(12);
             count.setTextColor(palette.muted);
             toolbar.addView(count, new LayoutParams(0, -2, 1));
@@ -43,15 +43,15 @@ final class FolderBrowserContent extends LinearLayout {
             options.addView(icon, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
             options.setBackground(PlaybackDeck.flatKey(palette, dp(10)));
             toolbar.addView(options, new LayoutParams(dp(48), dp(48)));
-            options.setContentDescription("Действия с музыкальной папкой");
+            options.setContentDescription(UiText.get(R.string.hifi_music_folder_actions_2f792b));
             options.setFocusable(true);
             options.setOnClickListener(v -> showActions.run());
-            if (scanning) ui.addText(this, "Сканирование · " + scanProgress + " файлов",
+            if (scanning) ui.addText(this, UiText.get(R.string.hifi_scanning_0b7b69) + UiText.files(scanProgress),
                     12, palette.muted, false, 0, 8);
             if (!scanError.isEmpty()) ui.addText(this, scanError, 12, 0xffe38f85, false, 0, 8);
-        } else ui.addText(this, "Содержимое папки · " + entries.size(),
+        } else ui.addText(this, UiText.get(R.string.hifi_folder_contents_573729) + entries.size(),
                 12, palette.muted, false, 8, 12);
-        if (entries.isEmpty()) ui.addText(this, "В папке нет доступных аудиофайлов.",
+        if (entries.isEmpty()) ui.addText(this, UiText.get(R.string.hifi_no_accessible_audio_files_in_this_folder_523de3),
                 13, palette.muted, false, 10, 0);
         int visible = Math.min(requestedVisible, entries.size());
         if (revealedUri != null) {
@@ -69,7 +69,7 @@ final class FolderBrowserContent extends LinearLayout {
         }
         if (visible < entries.size()) {
             TextView more = new TextView(context);
-            more.setText("Показать ещё · " + (entries.size() - visible));
+            more.setText(UiText.get(R.string.hifi_show_more_2b95a0) + (entries.size() - visible));
             more.setTextSize(13);
             more.setTextColor(palette.text);
             more.setTypeface(null, android.graphics.Typeface.BOLD);

@@ -70,7 +70,7 @@ public abstract class CayinQuickTile extends TileService {
     private void finishChange(boolean success) {
         pending = false;
         refresh();
-        if (!success && listening) Toast.makeText(this, "Не удалось изменить настройку", Toast.LENGTH_SHORT).show();
+        if (!success && listening) Toast.makeText(this, UiText.get(R.string.hifi_could_not_change_setting_b3a75d), Toast.LENGTH_SHORT).show();
     }
 
     private void refresh() {
@@ -78,7 +78,7 @@ public abstract class CayinQuickTile extends TileService {
         if (tile == null || !listening) return;
         boolean enabled = enabled();
         tile.setState(enabled ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        tile.setSubtitle(enabled ? "Включено" : "Выключено");
+        tile.setSubtitle(enabled ? UiText.get(R.string.hifi_on_4d1d43) : UiText.get(R.string.hifi_off_20494f));
         tile.updateTile();
     }
 

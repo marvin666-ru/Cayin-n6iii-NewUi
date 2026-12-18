@@ -17,13 +17,13 @@ final class DisplaySettingsContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        LinearLayout panel = ui.group("Дисплей");
+        LinearLayout panel = ui.group(UiText.get(R.string.hifi_display_097fa0));
         int current = Math.max(1, Math.min(255, brightnessValue));
-        TextView value = ui.row(panel, "Яркость", percent(current), LibraryIconView.BRIGHTNESS, null);
+        TextView value = ui.row(panel, UiText.get(R.string.hifi_brightness_94b041), percent(current), LibraryIconView.BRIGHTNESS, null);
         SeekBar brightness = new SeekBar(context);
         brightness.setMax(254);
         brightness.setProgress(current - 1);
-        brightness.setContentDescription("Яркость экрана");
+        brightness.setContentDescription(UiText.get(R.string.hifi_screen_brightness_b95fd0));
         ColorStateList accent = ColorStateList.valueOf(palette.accent);
         brightness.setProgressTintList(accent);
         brightness.setThumbTintList(accent);
@@ -41,9 +41,9 @@ final class DisplaySettingsContent extends LinearLayout {
             }
         });
         panel.addView(brightness, new LinearLayout.LayoutParams(-1, dp(36)));
-        ui.row(panel, "Настройки экрана", "Размер шрифта", -1, openSystemDisplay);
+        ui.row(panel, UiText.get(R.string.hifi_display_settings_94f991), UiText.get(R.string.hifi_font_size_9f9d63), -1, openSystemDisplay);
         if (showMusicLock) {
-            ui.toggle(panel, "Музыка на экране блокировки", LibraryIconView.TRACK,
+            ui.toggle(panel, UiText.get(R.string.hifi_music_on_lock_screen_179650), LibraryIconView.TRACK,
                     musicLockEnabled, setMusicLock);
         }
     }

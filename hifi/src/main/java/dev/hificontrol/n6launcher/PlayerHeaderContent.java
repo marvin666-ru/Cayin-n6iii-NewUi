@@ -17,7 +17,7 @@ final class PlayerHeaderContent extends LinearLayout {
         super(context);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        addButton(palette, LibraryIconView.CHEVRON_DOWN, "Свернуть плеер", close);
+        addButton(palette, LibraryIconView.CHEVRON_DOWN, UiText.get(R.string.hifi_collapse_player_7eb633), close);
         sourceTitle = new TextView(context);
         sourceTitle.setText(source);
         sourceTitle.setTextSize(15);
@@ -43,7 +43,7 @@ final class PlayerHeaderContent extends LinearLayout {
         sourceTitle.setMaxWidth(Math.max(dp(48), getResources().getDisplayMetrics().widthPixels - dp(192)));
         outputArea.addView(sourceTitle, new FrameLayout.LayoutParams(-2, dp(36), Gravity.CENTER));
         queueButton = addButton(palette, LibraryIconView.PLAYLIST,
-                "Список воспроизведения", openQueue);
+                UiText.get(R.string.hifi_playback_queue_af7b07), openQueue);
     }
 
     private FrameLayout addButton(Palette palette, int kind, String label, Runnable action) {

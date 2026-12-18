@@ -15,12 +15,12 @@ final class WifiSettingsContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        LinearLayout connection = ui.group("Подключение");
+        LinearLayout connection = ui.group(UiText.get(R.string.hifi_connection_ab71af));
         ui.toggle(connection, "Wi-Fi", LibraryIconView.WIFI, enabled, toggle);
         if (!enabled) return;
-        if (!connected.isEmpty()) ui.row(connection, "Текущая сеть", connected, -1, null);
-        LinearLayout available = ui.group("Доступные сети");
-        ui.row(available, loading ? "Поиск сетей…" : "Обновить список сетей", "",
+        if (!connected.isEmpty()) ui.row(connection, UiText.get(R.string.hifi_current_network_249f47), connected, -1, null);
+        LinearLayout available = ui.group(UiText.get(R.string.hifi_available_networks_28b73a));
+        ui.row(available, loading ? UiText.get(R.string.hifi_searching_for_networks_7fa81c) : UiText.get(R.string.hifi_refresh_network_list_384dca), "",
                 LibraryIconView.SEARCH, loading ? null : refresh);
         for (WifiBridge.Network network : networks) {
             if (network.ssid.equals(connected)) continue;

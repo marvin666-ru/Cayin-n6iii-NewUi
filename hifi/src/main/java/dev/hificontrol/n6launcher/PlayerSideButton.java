@@ -20,19 +20,19 @@ final class PlayerSideButton extends ImageView {
         switch (value) {
             case PlayerService.MODE_NORMAL, PlayerService.MODE_REPEAT_ALL -> {
                 setImageResource(R.drawable.player_mode_repeat);
-                setContentDescription(value == PlayerService.MODE_NORMAL ? "Повтор выключен" : "Повтор всех треков");
+                setContentDescription(value == PlayerService.MODE_NORMAL ? UiText.get(R.string.hifi_repeat_off_ce1e64) : UiText.get(R.string.hifi_repeat_all_1ad951));
             }
             case PlayerService.MODE_REPEAT_ONE -> {
                 setImageResource(R.drawable.player_mode_repeat_one);
-                setContentDescription("Повтор одного трека");
+                setContentDescription(UiText.get(R.string.hifi_repeat_one_a3a3a2));
             }
             case PlayerService.MODE_SHUFFLE -> {
                 setImageResource(R.drawable.player_mode_shuffle);
-                setContentDescription("Случайный порядок");
+                setContentDescription(UiText.get(R.string.hifi_shuffle_8f88b9));
             }
             default -> {
                 setImageResource(R.drawable.player_mode_order);
-                setContentDescription("По порядку");
+                setContentDescription(UiText.get(R.string.hifi_in_order_ffdf57));
             }
         }
     }

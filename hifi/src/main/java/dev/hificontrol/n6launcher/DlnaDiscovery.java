@@ -42,7 +42,7 @@ final class DlnaDiscovery {
 
     static ArrayList<Renderer> discover(Context context) throws Exception {
         String ownAddress = wifiAddress(context);
-        if (ownAddress == null) throw new IllegalStateException("Подключите Cayin к Wi-Fi");
+        if (ownAddress == null) throw new IllegalStateException(UiText.get(R.string.hifi_connect_cayin_to_wi_fi_baa5d0));
         WifiManager wifi = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         WifiManager.MulticastLock lock = wifi.createMulticastLock("HiFiDlnaDiscovery");
         lock.setReferenceCounted(false);
@@ -119,7 +119,7 @@ final class DlnaDiscovery {
                     }
                 }
                 if (!transportUrl.isEmpty() && !udn.isEmpty())
-                    return new Renderer(name.isEmpty() ? "DLNA-плеер" : name, udn,
+                    return new Renderer(name.isEmpty() ? UiText.get(R.string.hifi_dlna_player_68730c) : name, udn,
                             transportUrl, transportType, responderAddress, volumeUrl, volumeType);
             }
             return null;

@@ -28,11 +28,11 @@ final class DeviceStatus {
         }
 
         int usedPercent() { return (int) Math.round(100.0 * used / total); }
-        String shortLabel() { return gib(used) + " / " + gib(total) + " ГиБ"; }
+        String shortLabel() { return gib(used) + " / " + gib(total) + UiText.get(R.string.hifi_gib_fd6e58); }
     }
 
     static Space internal(Context context) {
-        return space("Внутренняя память", context.getFilesDir());
+        return space(UiText.get(R.string.hifi_internal_storage_529616), context.getFilesDir());
     }
 
     static List<Space> removable(Context context) {
@@ -64,7 +64,7 @@ final class DeviceStatus {
     }
 
     static String gib(long bytes) {
-        NumberFormat format = NumberFormat.getNumberInstance(java.util.Locale.forLanguageTag("ru"));
+        NumberFormat format = NumberFormat.getNumberInstance(java.util.Locale.getDefault());
         format.setMinimumFractionDigits(1);
         format.setMaximumFractionDigits(1);
         return format.format(bytes / 1073741824d);
@@ -86,18 +86,18 @@ final class DeviceStatus {
 
         String source() {
             if ((plugged & BatteryManager.BATTERY_PLUGGED_USB) != 0) return "USB";
-            if ((plugged & BatteryManager.BATTERY_PLUGGED_AC) != 0) return "Сетевой адаптер";
-            if ((plugged & BatteryManager.BATTERY_PLUGGED_WIRELESS) != 0) return "Беспроводная зарядка";
-            return plugged == 0 ? "От батареи" : "Внешнее питание";
+            if ((plugged & BatteryManager.BATTERY_PLUGGED_AC) != 0) return UiText.get(R.string.hifi_ac_adapter_11d3e8);
+            if ((plugged & BatteryManager.BATTERY_PLUGGED_WIRELESS) != 0) return UiText.get(R.string.hifi_wireless_charging_e0f54c);
+            return plugged == 0 ? UiText.get(R.string.hifi_on_battery_1b1b67) : UiText.get(R.string.hifi_external_power_e9af00);
         }
 
         String status() {
             return switch (state) {
-                case BatteryManager.BATTERY_STATUS_CHARGING -> "Заряжается";
-                case BatteryManager.BATTERY_STATUS_FULL -> "Заряжена";
-                case BatteryManager.BATTERY_STATUS_DISCHARGING -> "Разряжается";
-                case BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "Пауза зарядки";
-                default -> "Нет данных";
+                case BatteryManager.BATTERY_STATUS_CHARGING -> UiText.get(R.string.hifi_charging_f14ddc);
+                case BatteryManager.BATTERY_STATUS_FULL -> UiText.get(R.string.hifi_charged_51224f);
+                case BatteryManager.BATTERY_STATUS_DISCHARGING -> UiText.get(R.string.hifi_discharging_a36c90);
+                case BatteryManager.BATTERY_STATUS_NOT_CHARGING -> UiText.get(R.string.hifi_charging_paused_16c346);
+                default -> UiText.get(R.string.hifi_no_data_768485);
             };
         }
 

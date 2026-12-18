@@ -150,7 +150,7 @@ final class RemoteLibrary implements AutoCloseable {
                 }
                 case "playMode" -> {
                     int mode = request.optInt("value", -1);
-                    if (mode < 0 || mode > 3) throw new IllegalArgumentException("Неизвестный режим");
+                    if (mode < 0 || mode > 3) throw new IllegalArgumentException(UiText.get(R.string.hifi_unknown_mode_a0f99d));
                     onPlayer(() -> {
                         service.applyPlaybackMode(mode == 1 ? PlayerService.MODE_REPEAT_ONE
                                 : mode == 3 ? PlayerService.MODE_REPEAT_ALL : PlayerService.MODE_NORMAL, mode == 2);
@@ -190,16 +190,16 @@ final class RemoteLibrary implements AutoCloseable {
                 }
                 case "playlistRemove" -> {
                     Entry track = entry(request);
-                    if (currentPlaylist < 0 || track.uri.isEmpty()) throw new IllegalArgumentException("Откройте плейлист");
+                    if (currentPlaylist < 0 || track.uri.isEmpty()) throw new IllegalArgumentException(UiText.get(R.string.hifi_open_a_playlist_958be0));
                     saved.remove(currentPlaylist, track.uri);
                     savedChanged();
                     browse(kind, container, query);
                     page(out, 0);
                 }
-                default -> throw new IllegalArgumentException("Неизвестное действие");
+                default -> throw new IllegalArgumentException(UiText.get(R.string.hifi_unknown_action_a19ba9));
             }
         } catch (RuntimeException e) {
-            String message = e instanceof IllegalArgumentException ? e.getMessage() : "Не удалось выполнить действие на плеере";
+            String message = e instanceof IllegalArgumentException ? e.getMessage() : UiText.get(R.string.hifi_could_not_perform_action_on_player_42d602);
             out.put("error", message);
         }
         return out;
@@ -231,14 +231,14 @@ final class RemoteLibrary implements AutoCloseable {
             }
             case "artists" -> {
                 for (String artist : data.artistKeys) entries.add(new Entry("artist", artist,
-                        data.artists.get(artist).size() + " треков", "", artist, 0));
+                        UiText.tracks(data.artists.get(artist).size()), "", artist, 0));
             }
             case "album" -> songs(entries, data.albums.get(key));
             case "artist" -> songs(entries, data.artists.get(key));
             case "folders", "folder" -> folder(entries, data, key);
             case "playlists" -> {
                 for (SavedMusicStore.Playlist item : saved.playlists())
-                    entries.add(new Entry("playlist", item.name, item.trackCount + " треков", "", Long.toString(item.id), 0));
+                    entries.add(new Entry("playlist", item.name, UiText.tracks(item.trackCount), "", Long.toString(item.id), 0));
             }
             case "playlist", "favorites" -> {
                 playlist = "favorites".equals(category) ? SavedMusicStore.FAVORITES : Long.parseLong(key);
@@ -253,7 +253,7 @@ final class RemoteLibrary implements AutoCloseable {
                     }
                 }
             }
-            default -> throw new IllegalArgumentException("Раздел недоступен");
+            default -> throw new IllegalArgumentException(UiText.get(R.string.hifi_section_unavailable_77e9bd));
         }
         kind = category;
         container = key;
@@ -262,20 +262,20 @@ final class RemoteLibrary implements AutoCloseable {
         view = entries;
         revision++;
         title = switch (category) {
-            case "songs" -> "Треки";
-            case "albums" -> "Альбомы";
-            case "artists" -> "Исполнители";
-            case "folders" -> "Папки";
-            case "playlists" -> "Плейлисты";
-            case "favorites" -> "Избранное";
+            case "songs" -> UiText.get(R.string.hifi_tracks_042185);
+            case "albums" -> UiText.get(R.string.hifi_albums_90c141);
+            case "artists" -> UiText.get(R.string.hifi_artists_edcf9d);
+            case "folders" -> UiText.get(R.string.hifi_folders_3005c1);
+            case "playlists" -> UiText.get(R.string.hifi_playlists_2efea0);
+            case "favorites" -> UiText.get(R.string.hifi_favorites_e4c1d0);
             case "hires" -> "Hi-Res";
-            case "recent" -> "Недавние";
-            case "frequent" -> "Часто слушаю";
-            case "search" -> "Поиск";
+            case "recent" -> UiText.get(R.string.hifi_recent_f4edea);
+            case "frequent" -> UiText.get(R.string.hifi_frequently_played_c5a7e8);
+            case "search" -> UiText.get(R.string.hifi_search_180f58);
             case "album" -> key.split("\u001f", 2)[0];
             case "folder" -> folderName(key);
             case "playlist" -> saved.playlists().stream().filter(item -> Long.toString(item.id).equals(key))
-                    .map(item -> item.name).findFirst().orElse("Плейлист");
+                    .map(item -> item.name).findFirst().orElse(UiText.get(R.string.hifi_playlist_77f9db));
             default -> key;
         };
     }
@@ -379,24 +379,24 @@ final class RemoteLibrary implements AutoCloseable {
     }
 
     private void requireView(JSONObject request) {
-        if (request.optLong("revision", -1) != revision) throw new IllegalArgumentException("Список уже изменился");
+        if (request.optLong("revision", -1) != revision) throw new IllegalArgumentException(UiText.get(R.string.hifi_the_list_has_already_changed_768817));
     }
 
     private Entry entry(JSONObject request) {
         requireView(request);
         int row = request.optInt("index", -1);
-        if (row < 0 || row >= view.size()) throw new IllegalArgumentException("Элемент больше недоступен");
+        if (row < 0 || row >= view.size()) throw new IllegalArgumentException(UiText.get(R.string.hifi_item_no_longer_available_b8362c));
         return view.get(row);
     }
 
     private Entry mutationTrack(JSONObject request) {
         if (request.optBoolean("current")) {
             Playback playback = onPlayer(service::remotePlayback);
-            if (playback.uri.isEmpty()) throw new IllegalArgumentException("Выберите трек");
+            if (playback.uri.isEmpty()) throw new IllegalArgumentException(UiText.get(R.string.hifi_choose_a_track_e1c1db));
             return new Entry("song", playback.title, "", playback.uri, "", 0);
         }
         Entry item = entry(request);
-        if (item.uri.isEmpty()) throw new IllegalArgumentException("Выберите трек");
+        if (item.uri.isEmpty()) throw new IllegalArgumentException(UiText.get(R.string.hifi_choose_a_track_e1c1db));
         return item;
     }
 
@@ -406,13 +406,13 @@ final class RemoteLibrary implements AutoCloseable {
         int index = 0;
         for (int i = 0; i < Math.min(start, view.size()); i++) if (!view.get(i).uri.isEmpty()) index++;
         final int position = index;
-        if (entries.isEmpty() || position >= entries.size()) throw new IllegalArgumentException("В списке нет треков");
+        if (entries.isEmpty() || position >= entries.size()) throw new IllegalArgumentException(UiText.get(R.string.hifi_no_tracks_in_this_list_bc55fb));
         requireChange(onQueueEdit(() -> service.remoteQueue().replaceQueue(entries, position)));
     }
 
     private void favorite(JSONObject request) {
         Playback playback = onPlayer(service::remotePlayback);
-        if (playback.uri.isEmpty()) throw new IllegalArgumentException("Выберите трек");
+        if (playback.uri.isEmpty()) throw new IllegalArgumentException(UiText.get(R.string.hifi_choose_a_track_e1c1db));
         if (request.optBoolean("value")) saved.add(SavedMusicStore.FAVORITES, playback.uri, playback.title);
         else saved.remove(SavedMusicStore.FAVORITES, playback.uri);
         favoriteUpdated = 0;
@@ -447,13 +447,13 @@ final class RemoteLibrary implements AutoCloseable {
     private long playlistId(JSONObject request) {
         long id = request.optLong("playlistId", -1);
         if (id <= 0 || saved.playlists().stream().noneMatch(item -> item.id == id))
-            throw new IllegalArgumentException("Плейлист больше недоступен");
+            throw new IllegalArgumentException(UiText.get(R.string.hifi_playlist_no_longer_available_7a1859));
         return id;
     }
 
     private static String playlistName(JSONObject request) {
         String name = request.optString("name").trim();
-        if (name.isEmpty() || name.length() > 80) throw new IllegalArgumentException("Введите название до 80 символов");
+        if (name.isEmpty() || name.length() > 80) throw new IllegalArgumentException(UiText.get(R.string.hifi_enter_a_name_of_up_to_80_characters_18fcb0));
         return name;
     }
 
@@ -462,7 +462,7 @@ final class RemoteLibrary implements AutoCloseable {
     }
 
     private static void requireChange(boolean ok) {
-        if (!ok) throw new IllegalArgumentException("Очередь уже изменилась или действие недоступно");
+        if (!ok) throw new IllegalArgumentException(UiText.get(R.string.hifi_queue_already_changed_or_action_unavailable_130dd3));
     }
 
     private boolean onQueueEdit(Callable<CompletableFuture<Boolean>> action) {
@@ -475,7 +475,7 @@ final class RemoteLibrary implements AutoCloseable {
 
     private <T> T onPlayer(Callable<T> action) {
         FutureTask<T> task = new FutureTask<>(() -> {
-            if (closed) throw new IllegalStateException("Соединение закрыто");
+            if (closed) throw new IllegalStateException(UiText.get(R.string.hifi_connection_closed_f60fc9));
             return action.call();
         });
         main.post(task);

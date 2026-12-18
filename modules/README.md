@@ -5,7 +5,7 @@
 | Компонент | Канонические исходники | Сборка |
 |---|---|---|
 | Лаунчер/плеер, Quickstep, библиотеки | корень проекта, hifi/, lawnchair/, quickstep/, CompatLib*, SystemUIShared/, platform_frameworks_libs_systemui/ | существующий Gradle-проект |
-| Magisk UI Bundle 1.20/code21 | systemui-shade/ui-bundle/ | build-module.sh; используется закреплённый prebuilt, не автоматически последние исходники |
+| Magisk UI Bundle 1.21/code22 | systemui-shade/ui-bundle/ | build-module.sh; используется закреплённый prebuilt, не автоматически последние исходники |
 | Magisk UI Performance 1.1/code2 | modules/ui-performance/ | build-module.sh, результат только в собственном build/ |
 | LSPosed APK темы 1.6.0/code14 | systemui-shade/hook-probe/ | build.sh, результат в собственном build/ |
 | Все 12 RRO из UI Bundle | systemui-shade/overlay-sources/<имя APK>/ | tools/module-review/verify-overlay-sources.py проверяет неподписанные сборки в overlay-sources/build/ |

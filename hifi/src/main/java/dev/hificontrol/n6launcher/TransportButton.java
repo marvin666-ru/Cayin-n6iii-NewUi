@@ -70,10 +70,10 @@ public final class TransportButton extends View {
 
     private static String description(int symbol) {
         return switch (symbol) {
-            case PAUSE -> "Пауза";
-            case PREVIOUS -> "Предыдущий трек";
-            case NEXT -> "Следующий трек";
-            default -> "Воспроизвести";
+            case PAUSE -> UiText.get(R.string.hifi_pause_65530f);
+            case PREVIOUS -> UiText.get(R.string.hifi_previous_track_3fbf9e);
+            case NEXT -> UiText.get(R.string.hifi_next_track_46da72);
+            default -> UiText.get(R.string.hifi_play_bdd37e);
         };
     }
 }

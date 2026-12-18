@@ -19,15 +19,15 @@ final class CollectionChrome {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(context, 20), 0, dp(context, 20), 0);
-        addHeaderButton(header, palette, LibraryIconView.MENU, "Меню", openMenu);
+        addHeaderButton(header, palette, LibraryIconView.MENU, UiText.get(R.string.hifi_menu_122f71), openMenu);
         TextView title = new TextView(context);
-        title.setText("Коллекция");
+        title.setText(UiText.get(R.string.hifi_collection_287491));
         title.setTextSize(21);
         title.setTextColor(palette.text);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
-        addHeaderButton(header, palette, LibraryIconView.LIBRARY, "Медиатека", openLibrary);
+        addHeaderButton(header, palette, LibraryIconView.LIBRARY, UiText.get(R.string.hifi_library_0a20dd), openLibrary);
         return header;
     }
 
@@ -41,7 +41,7 @@ final class CollectionChrome {
         background.setCornerRadius(dp(context, 13));
         tabs.setBackground(background);
         int[] modes = {1, 2, 0};
-        String[] labels = {"Альбомы", "Исполнители", "Треки"};
+        String[] labels = {UiText.get(R.string.hifi_albums_90c141), UiText.get(R.string.hifi_artists_edcf9d), UiText.get(R.string.hifi_tracks_042185)};
         for (int i = 0; i < modes.length; i++) {
             int mode = modes[i];
             boolean selected = currentMode == mode;

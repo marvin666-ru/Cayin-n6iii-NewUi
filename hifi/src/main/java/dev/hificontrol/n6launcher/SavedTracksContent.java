@@ -40,7 +40,7 @@ final class SavedTracksContent extends LinearLayout {
         }
         if (end < tracks.size()) {
             TextView more = new TextView(context);
-            more.setText("Показать ещё");
+            more.setText(UiText.get(R.string.hifi_show_more_c6826c));
             more.setTextSize(13);
             more.setTextColor(palette.text);
             more.setTypeface(null, android.graphics.Typeface.BOLD);

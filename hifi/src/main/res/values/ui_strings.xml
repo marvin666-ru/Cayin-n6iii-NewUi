@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hifi_menu_122f71" formatted="false">"Menu"</string>
+    <string name="hifi_settings_985b5e" formatted="false">"Settings"</string>
+    <string name="hifi_close_menu_980d22" formatted="false">"Close menu"</string>
+    <string name="hifi_pause_65530f" formatted="false">"Pause"</string>
+    <string name="hifi_previous_track_3fbf9e" formatted="false">"Previous track"</string>
+    <string name="hifi_next_track_46da72" formatted="false">"Next track"</string>
+    <string name="hifi_play_bdd37e" formatted="false">"Play"</string>
+    <string name="hifi_quality_detection_stopped_c6de16" formatted="false">"Quality detection stopped"</string>
+    <string name="hifi_scanning_stopped_bf9060" formatted="false">"Scanning stopped"</string>
+    <string name="hifi_cannot_access_folder_0acbaa" formatted="false">"Cannot access folder: "</string>
+    <string name="hifi_unknown_artist_a7d8ad" formatted="false">"Unknown artist"</string>
+    <string name="hifi_unknown_album_469af4" formatted="false">"Unknown album"</string>
+    <string name="hifi_no_music_apps_found_start_playback_in_your_music_app_then_return_64f5fc" formatted="false">"No music apps found. Start playback in your music app, then return here."</string>
+    <string name="hifi_mini_player_source_3aaadd" formatted="false">"Mini-player source"</string>
+    <string name="hifi_automatic_353cf5" formatted="false">"Automatic"</string>
+    <string name="hifi_follow_playback_075ccd" formatted="false">"Follow playback"</string>
+    <string name="hifi_built_in_player_5a1467" formatted="false">"Built-in player"</string>
+    <string name="hifi_hi_fi_control_library_845a8c" formatted="false">"Hi-Fi Control library"</string>
+    <string name="hifi_mini_player_source_08f2c1" formatted="false">"Mini-player source: "</string>
+    <string name="hifi_artists_80071e" formatted="false">"Artists · "</string>
+    <string name="hifi_audio_1718e9" formatted="false">"Audio"</string>
+    <string name="hifi_bit_6c111c" formatted="false">" bit"</string>
+    <string name="hifi_khz_9f79aa" formatted="false">" kHz"</string>
+    <string name="hifi_connection_lost_wi_fi_network_changed_4277b6" formatted="false">"Connection lost: Wi-Fi network changed"</string>
+    <string name="hifi_this_player_3fde8d" formatted="false">"This player"</string>
+    <string name="hifi_not_connected_to_wi_fi_401223" formatted="false">"Not connected to Wi-Fi"</string>
+    <string name="hifi_connection_lost_eacc6f" formatted="false">"Connection lost: "</string>
+    <string name="hifi_enable_peq_f62b01" formatted="false">"Enable PEQ"</string>
+    <string name="hifi_could_not_switch_peq_699bf9" formatted="false">"Could not switch PEQ"</string>
+    <string name="hifi_calculated_response_30_hz_20_khz_78c3ff" formatted="false">"CALCULATED RESPONSE · 30 Hz — 20 kHz"</string>
+    <string name="hifi_drag_a_point_frequency_horizontally_gain_vertically_14bce0" formatted="false">"Drag a point: frequency horizontally, gain vertically"</string>
+    <string name="hifi_preamp_1f_db_26ebf2" formatted="false">"Preamp · %+.1f dB"</string>
+    <string name="hifi_preamp_337970" formatted="false">"Preamp"</string>
+    <string name="hifi_could_not_save_preamp_5bba25" formatted="false">"Could not save preamp"</string>
+    <string name="hifi_bands_7dc115" formatted="false">"Bands"</string>
+    <string name="hifi_band_78ed8a" formatted="false">"Band "</string>
+    <string name="hifi_band_enabled_f6a993" formatted="false">"Band enabled"</string>
+    <string name="hifi_frequency_8d30a2" formatted="false">"Frequency · "</string>
+    <string name="hifi_hz_b35779" formatted="false">" Hz"</string>
+    <string name="hifi_frequency_913df4" formatted="false">"Frequency"</string>
+    <string name="hifi_gain_1f_db_30c676" formatted="false">"Gain · %+.1f dB"</string>
+    <string name="hifi_gain_ef9389" formatted="false">"Gain"</string>
+    <string name="hifi_filter_type_5f6151" formatted="false">"Filter type"</string>
+    <string name="hifi_could_not_save_peq_parameter_bb97d9" formatted="false">"Could not save PEQ parameter"</string>
+    <string name="hifi_back_1a9fb1" formatted="false">"Back"</string>
+    <string name="hifi_apps_39c4b4" formatted="false">"Apps"</string>
+    <string name="hifi_done_ef05d5" formatted="false">"Done"</string>
+    <string name="hifi_app_actions_b740d9" formatted="false">"App actions"</string>
+    <string name="hifi_open_1df09d" formatted="false">"Open"</string>
+    <string name="hifi_secured_without_a_password_68886d" formatted="false">"Secured without a password"</string>
+    <string name="hifi_secured_22fffa" formatted="false">"Secured"</string>
+    <string name="hifi_unsupported_security_476982" formatted="false">"Unsupported security"</string>
+    <string name="hifi_5_ghz_b3073d" formatted="false">"5 GHz"</string>
+    <string name="hifi_2_4_ghz_e58254" formatted="false">"2.4 GHz"</string>
+    <string name="hifi_connected_2aa307" formatted="false">"Connected · "</string>
+    <string name="hifi_wi_fi_unavailable_709a6d" formatted="false">"Wi-Fi unavailable"</string>
+    <string name="hifi_cannot_access_wi_fi_networks_check_location_permission_f6e358" formatted="false">"Cannot access Wi-Fi networks. Check location permission"</string>
+    <string name="hifi_could_not_change_setting_b3a75d" formatted="false">"Could not change setting"</string>
+    <string name="hifi_on_4d1d43" formatted="false">"On"</string>
+    <string name="hifi_off_20494f" formatted="false">"Off"</string>
+    <string name="hifi_display_097fa0" formatted="false">"Display"</string>
+    <string name="hifi_brightness_94b041" formatted="false">"Brightness"</string>
+    <string name="hifi_screen_brightness_b95fd0" formatted="false">"Screen brightness"</string>
+    <string name="hifi_display_settings_94f991" formatted="false">"Display settings"</string>
+    <string name="hifi_font_size_9f9d63" formatted="false">"Font size"</string>
+    <string name="hifi_music_on_lock_screen_179650" formatted="false">"Music on lock screen"</string>
+    <string name="hifi_internal_storage_529616" formatted="false">"Internal storage"</string>
+    <string name="hifi_capacity_808c04" formatted="false">"Capacity"</string>
+    <string name="hifi_no_data_768485" formatted="false">"No data"</string>
+    <string name="hifi_memory_card_97e490" formatted="false">"Memory card"</string>
+    <string name="hifi_unavailable_11a359" formatted="false">"Unavailable"</string>
+    <string name="hifi_manage_a4bba0" formatted="false">"Manage"</string>
+    <string name="hifi_memory_card_and_connection_modes_ec5548" formatted="false">"Memory card and connection modes"</string>
+    <string name="hifi_system_storage_06231d" formatted="false">"System storage"</string>
+    <string name="hifi_used_7475b1" formatted="false">"Used"</string>
+    <string name="hifi_free_e12e9d" formatted="false">"Free"</string>
+    <string name="hifi_gib_fd6e58" formatted="false">" GiB"</string>
+    <string name="hifi_collection_287491" formatted="false">"Collection"</string>
+    <string name="hifi_library_0a20dd" formatted="false">"Library"</string>
+    <string name="hifi_albums_90c141" formatted="false">"Albums"</string>
+    <string name="hifi_artists_edcf9d" formatted="false">"Artists"</string>
+    <string name="hifi_tracks_042185" formatted="false">"Tracks"</string>
+    <string name="hifi_audio_file_e5f035" formatted="false">"Audio file"</string>
+    <string name="hifi_external_player_04b0e5" formatted="false">"External player"</string>
+    <string name="hifi_dac_and_gain_32df18" formatted="false">"DAC and gain"</string>
+    <string name="hifi_dac_mode_4c955c" formatted="false">"DAC mode"</string>
+    <string name="hifi_dsd_filter_022fb5" formatted="false">"DSD filter"</string>
+    <string name="hifi_volume_77e13b" formatted="false">"Volume"</string>
+    <string name="hifi_media_volume_a642e2" formatted="false">"Media volume"</string>
+    <string name="hifi_initial_dlna_volume_001490" formatted="false">"Initial DLNA volume"</string>
+    <string name="hifi_channel_balance_da73b8" formatted="false">"Channel balance"</string>
+    <string name="hifi_maximum_volume_12f517" formatted="false">"Maximum volume"</string>
+    <string name="hifi_wheel_direction_ea05e9" formatted="false">"Wheel direction"</string>
+    <string name="hifi_volume_wheel_light_29cb04" formatted="false">"Volume wheel light"</string>
+    <string name="hifi_processing_fd0ecd" formatted="false">"Processing"</string>
+    <string name="hifi_mqa_decoder_956863" formatted="false">"MQA decoder"</string>
+    <string name="hifi_equalizer_352978" formatted="false">"Equalizer"</string>
+    <string name="hifi_collection_position_de39d8" formatted="false">"Collection position"</string>
+    <string name="hifi_play_track_2922b4" formatted="false">"Play track"</string>
+    <string name="hifi_open_artist_dec019" formatted="false">"Open artist"</string>
+    <string name="hifi_open_album_a041aa" formatted="false">"Open album"</string>
+    <string name="hifi_create_playlist_3315af" formatted="false">"Create playlist"</string>
+    <string name="hifi_no_playlists_yet_4ab31c" formatted="false">"No playlists yet"</string>
+    <string name="hifi_auto_8dca2f" formatted="false">"Auto"</string>
+    <string name="hifi_folders_3005c1" formatted="false">"Folders"</string>
+    <string name="hifi_favorites_e4c1d0" formatted="false">"Favorites"</string>
+    <string name="hifi_playlists_2efea0" formatted="false">"Playlists"</string>
+    <string name="hifi_my_music_2a3b5f" formatted="false">"My music"</string>
+    <string name="hifi_nothing_playing_449c4b" formatted="false">"Nothing playing"</string>
+    <string name="hifi_no_file_selected_698489" formatted="false">"No file selected"</string>
+    <string name="hifi_output_volume_0d7b5b" formatted="false">"Output volume · "</string>
+    <string name="hifi_file_format_unknown_229fa6" formatted="false">"File format unknown"</string>
+    <string name="hifi_music_a17b24" formatted="false">"MUSIC"</string>
+    <string name="hifi_output_75cd24" formatted="false">"Output"</string>
+    <string name="hifi_output_volume_e3cb3d" formatted="false">"Output volume"</string>
+    <string name="hifi_scan_library_e78e7a" formatted="false">"Scan library"</string>
+    <string name="hifi_sound_and_connections_5dfc41" formatted="false">"SOUND AND CONNECTIONS"</string>
+    <string name="hifi_phone_control_d29960" formatted="false">"Phone control"</string>
+    <string name="hifi_loading_music_fb4dc8" formatted="false">"Loading music…"</string>
+    <string name="hifi_your_collection_is_empty_0b50f5" formatted="false">"Your collection is empty"</string>
+    <string name="hifi_add_music_304859" formatted="false">"Add music"</string>
+    <string name="hifi_saved_5ca9e2" formatted="false">"SAVED"</string>
+    <string name="hifi_allow_library_access_41a57f" formatted="false">"Allow library access"</string>
+    <string name="hifi_finding_music_124a84" formatted="false">"Finding music…"</string>
+    <string name="hifi_search_this_folder_779ed1" formatted="false">"Search this folder"</string>
+    <string name="hifi_search_tracks_2f1cc4" formatted="false">"Search tracks"</string>
+    <string name="hifi_search_albums_3cdca7" formatted="false">"Search albums"</string>
+    <string name="hifi_search_artists_91e4c4" formatted="false">"Search artists"</string>
+    <string name="hifi_search_playlists_a27f85" formatted="false">"Search playlists"</string>
+    <string name="hifi_search_favorites_5f1545" formatted="false">"Search favorites"</string>
+    <string name="hifi_search_hi_res_91025c" formatted="false">"Search Hi-Res"</string>
+    <string name="hifi_no_results_480fae" formatted="false">"No results"</string>
+    <string name="hifi_found_2a2f47" formatted="false">"Found · "</string>
+    <string name="hifi_show_more_c6826c" formatted="false">"Show more"</string>
+    <string name="hifi_library_actions_d30dcc" formatted="false">"Library actions"</string>
+    <string name="hifi_select_tracks_78c6e8" formatted="false">"Select tracks"</string>
+    <string name="hifi_sort_tracks_08759c" formatted="false">"Sort tracks"</string>
+    <string name="hifi_by_title_ca87c2" formatted="false">"By title"</string>
+    <string name="hifi_by_artist_fde0d4" formatted="false">"By artist"</string>
+    <string name="hifi_by_album_127fea" formatted="false">"By album"</string>
+    <string name="hifi_by_file_date_91771d" formatted="false">"By file date"</string>
+    <string name="hifi_all_215816" formatted="false">"All"</string>
+    <string name="hifi_to_queue_4f8186" formatted="false">"To queue"</string>
+    <string name="hifi_to_playlist_9a529d" formatted="false">"To playlist"</string>
+    <string name="hifi_remove_from_list_328e74" formatted="false">"Remove from list"</string>
+    <string name="hifi_play_all_a30052" formatted="false">"Play all"</string>
+    <string name="hifi_selected_0a2e3c" formatted="false">"Selected · "</string>
+    <string name="hifi_could_not_save_queue_01b0f4" formatted="false">"Could not save queue"</string>
+    <string name="hifi_added_to_queue_76fa97" formatted="false">"Added to queue · "</string>
+    <string name="hifi_create_a_playlist_first_1f83f8" formatted="false">"Create a playlist first"</string>
+    <string name="hifi_add_to_playlist_e94c4c" formatted="false">"Add to playlist"</string>
+    <string name="hifi_could_not_save_playlist_0f4416" formatted="false">"Could not save playlist"</string>
+    <string name="hifi_selected_2f3af3" formatted="false">", selected"</string>
+    <string name="hifi_not_selected_8ebc4c" formatted="false">", not selected"</string>
+    <string name="hifi_scanning_0b7b69" formatted="false">"Scanning · "</string>
+    <string name="hifi_scan_music_folder_fa6698" formatted="false">"Scan music folder"</string>
+    <string name="hifi_allow_music_folder_access_8888c5" formatted="false">"Allow music folder access"</string>
+    <string name="hifi_refresh_library_215294" formatted="false">"Refresh library"</string>
+    <string name="hifi_local_database_677b7e" formatted="false">"Local database · "</string>
+    <string name="hifi_music_found_by_android_deb28c" formatted="false">"Music found by Android · "</string>
+    <string name="hifi_quality_48d0ef" formatted="false">" · quality "</string>
+    <string name="hifi_standard_quality_b27243" formatted="false">"Standard quality"</string>
+    <string name="hifi_quality_not_determined_yet_0d8105" formatted="false">"Quality not determined yet"</string>
+    <string name="hifi_please_wait_the_player_is_starting_c66e4e" formatted="false">"Please wait, the player is starting"</string>
+    <string name="hifi_bluetooth_visibility_requires_nearby_devices_permission_f91cac" formatted="false">"Bluetooth visibility requires Nearby devices permission"</string>
+    <string name="hifi_no_library_access_b7dfe1" formatted="false">"No library access"</string>
+    <string name="hifi_could_not_load_library_f7be0c" formatted="false">"Could not load library"</string>
+    <string name="hifi_no_music_found_yet_68b932" formatted="false">"No music found yet"</string>
+    <string name="hifi_scan_the_library_885180" formatted="false">"Scan the library?"</string>
+    <string name="hifi_hi_fi_control_will_prepare_tags_quality_information_and_artwork_f_a44ff3" formatted="false">"Hi-Fi Control will prepare tags, quality information and artwork for music in internal storage and on microSD."</string>
+    <string name="hifi_scan_75168b" formatted="false">"Scan"</string>
+    <string name="hifi_later_7996f7" formatted="false">"Later"</string>
+    <string name="hifi_library_scan_ad8b51" formatted="false">"Library scan"</string>
+    <string name="hifi_updating_library_b6d2c8" formatted="false">"Updating library…"</string>
+    <string name="hifi_scan_complete_4c1810" formatted="false">"Scan complete"</string>
+    <string name="hifi_scanning_3839a1" formatted="false">"Scanning"</string>
+    <string name="hifi_of_e029cc" formatted="false">" of "</string>
+    <string name="hifi_tracks_scanned_575667" formatted="false">"\nTracks scanned: "</string>
+    <string name="hifi_scan_incomplete_23612f" formatted="false">"Scan incomplete: "</string>
+    <string name="hifi_refresh_list_163a01" formatted="false">"Refresh list"</string>
+    <string name="hifi_do_not_set_6058dd" formatted="false">"Do not set"</string>
+    <string name="hifi_applied_before_the_first_playback_on_a_new_output_if_the_device_s_a552dc" formatted="false">"Applied before the first playback on a new output, if the device supports volume control."</string>
+    <string name="hifi_save_b4d30c" formatted="false">"Save"</string>
+    <string name="hifi_searching_for_devices_0e6462" formatted="false">"Searching for devices…"</string>
+    <string name="hifi_the_player_is_still_starting_911557" formatted="false">"The player is still starting"</string>
+    <string name="hifi_no_devices_found_84854d" formatted="false">"No devices found"</string>
+    <string name="hifi_no_other_devices_d1ae00" formatted="false">"No other devices"</string>
+    <string name="hifi_search_failed_4d688f" formatted="false">"Search failed: "</string>
+    <string name="hifi_track_1592e7" formatted="false">"Track "</string>
+    <string name="hifi_queue_dc2332" formatted="false">"Queue · "</string>
+    <string name="hifi_source_56e469" formatted="false">"Source"</string>
+    <string name="hifi_open_source_app_37920a" formatted="false">"Open source app"</string>
+    <string name="hifi_cayin_audio_path_597450" formatted="false">"Cayin audio path"</string>
+    <string name="hifi_could_not_open_player_e42fac" formatted="false">"Could not open player"</string>
+    <string name="hifi_lyrics_94172b" formatted="false">"Lyrics"</string>
+    <string name="hifi_reading_lyrics_ce5057" formatted="false">"Reading lyrics…"</string>
+    <string name="hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6" formatted="false">"This track has no embedded lyrics or adjacent .lrc file."</string>
+    <string name="hifi_track_not_found_in_library_d29bbe" formatted="false">"Track not found in library"</string>
+    <string name="hifi_library_is_still_loading_61de83" formatted="false">"Library is still loading"</string>
+    <string name="hifi_artist_albums_77cad9" formatted="false">"Artist albums"</string>
+    <string name="hifi_tracks_fa2c44" formatted="false">"Tracks · "</string>
+    <string name="hifi_move_af45ec" formatted="false">"Move"</string>
+    <string name="hifi_finish_editing_fcd769" formatted="false">"Finish editing"</string>
+    <string name="hifi_edit_queue_9e0b19" formatted="false">"Edit queue"</string>
+    <string name="hifi_queue_cb297d" formatted="false">"Queue"</string>
+    <string name="hifi_loading_list_f77d38" formatted="false">"Loading list…"</string>
+    <string name="hifi_the_list_is_empty_choose_music_from_the_library_56a3e7" formatted="false">"The list is empty. Choose music from the library."</string>
+    <string name="hifi_open_library_7b792d" formatted="false">"Open library"</string>
+    <string name="hifi_track_actions_f1af62" formatted="false">"Track actions: "</string>
+    <string name="hifi_play_next_9b682e" formatted="false">"Play next"</string>
+    <string name="hifi_add_to_end_7af741" formatted="false">"Add to end"</string>
+    <string name="hifi_remove_from_favorites_334c32" formatted="false">"Remove from favorites"</string>
+    <string name="hifi_remove_from_playlist_8e7a26" formatted="false">"Remove from playlist"</string>
+    <string name="hifi_move_up_one_position_65872a" formatted="false">"Move up one position"</string>
+    <string name="hifi_move_down_one_position_4f5077" formatted="false">"Move down one position"</string>
+    <string name="hifi_move_to_position_d82310" formatted="false">"Move to position…"</string>
+    <string name="hifi_remove_from_queue_1063db" formatted="false">"Remove from queue"</string>
+    <string name="hifi_open_folder_cfbf34" formatted="false">"Open folder"</string>
+    <string name="hifi_file_information_b36b5b" formatted="false">"File information"</string>
+    <string name="hifi_add_to_favorites_2a6b5f" formatted="false">"Add to favorites"</string>
+    <string name="hifi_could_not_save_changes_9225d5" formatted="false">"Could not save changes"</string>
+    <string name="hifi_create_playlist_7a0943" formatted="false">"Create playlist…"</string>
+    <string name="hifi_added_to_2152aa" formatted="false">"Added to “"</string>
+    <string name="hifi_track_already_in_241086" formatted="false">"Track already in “"</string>
+    <string name="hifi_new_playlist_38aa13" formatted="false">"New playlist"</string>
+    <string name="hifi_rename_playlist_c26218" formatted="false">"Rename playlist"</string>
+    <string name="hifi_playlist_name_717012" formatted="false">"Playlist name"</string>
+    <string name="hifi_enter_a_name_bce24a" formatted="false">"Enter a name"</string>
+    <string name="hifi_a_playlist_with_this_name_already_exists_541f8f" formatted="false">"A playlist with this name already exists"</string>
+    <string name="hifi_playlist_actions_bac405" formatted="false">"Playlist actions"</string>
+    <string name="hifi_rename_194306" formatted="false">"Rename"</string>
+    <string name="hifi_delete_playlist_1dd775" formatted="false">"Delete playlist"</string>
+    <string name="hifi_delete_e5e1e8" formatted="false">"Delete “"</string>
+    <string name="hifi_music_files_will_be_kept_29a886" formatted="false">"Music files will be kept."</string>
+    <string name="hifi_delete_be99b1" formatted="false">"Delete"</string>
+    <string name="hifi_tap_the_heart_on_the_now_playing_screen_f4d56a" formatted="false">"Tap the heart on the Now playing screen"</string>
+    <string name="hifi_add_a_track_using_the_menu_fbe40c" formatted="false">"Add a track using the ⋮ menu"</string>
+    <string name="hifi_change_order_93f7d7" formatted="false">"Change order"</string>
+    <string name="hifi_the_list_has_changed_abfc98" formatted="false">"The list has changed"</string>
+    <string name="hifi_could_not_save_order_4aa9e3" formatted="false">"Could not save order"</string>
+    <string name="hifi_close_a7a403" formatted="false">"Close"</string>
+    <string name="hifi_added_to_play_next_4f5d66" formatted="false">"Added to play next"</string>
+    <string name="hifi_added_to_end_of_queue_faead3" formatted="false">"Added to end of queue"</string>
+    <string name="hifi_queue_changed_open_the_track_menu_again_49b647" formatted="false">"Queue changed. Open the track menu again"</string>
+    <string name="hifi_from_1_to_32cf10" formatted="false">"From 1 to "</string>
+    <string name="hifi_queue_position_672c7b" formatted="false">"Queue position"</string>
+    <string name="hifi_enter_a_number_from_1_to_ac86ee" formatted="false">"Enter a number from 1 to "</string>
+    <string name="hifi_reading_metadata_238120" formatted="false">"Reading metadata…"</string>
+    <string name="hifi_title_0918b4" formatted="false">"Title"</string>
+    <string name="hifi_artist_e639ea" formatted="false">"Artist"</string>
+    <string name="hifi_album_0928b8" formatted="false">"Album"</string>
+    <string name="hifi_album_artist_96731d" formatted="false">"Album artist"</string>
+    <string name="hifi_composer_83eca7" formatted="false">"Composer"</string>
+    <string name="hifi_genre_d33df1" formatted="false">"Genre"</string>
+    <string name="hifi_year_d3b043" formatted="false">"Year"</string>
+    <string name="hifi_track_number_a33f3e" formatted="false">"Track number"</string>
+    <string name="hifi_disc_cd9bad" formatted="false">"Disc"</string>
+    <string name="hifi_file_f24245" formatted="false">"File"</string>
+    <string name="hifi_format_63fdd9" formatted="false">"Format"</string>
+    <string name="hifi_type_d4a679" formatted="false">"Type"</string>
+    <string name="hifi_duration_2a3260" formatted="false">"Duration"</string>
+    <string name="hifi_bitrate_2d4b7f" formatted="false">"Bitrate"</string>
+    <string name="hifi_kbps_a662c5" formatted="false">" kbps"</string>
+    <string name="hifi_size_572095" formatted="false">"Size"</string>
+    <string name="hifi_location_a70a9f" formatted="false">"Location"</string>
+    <string name="hifi_queue_changed_open_the_track_list_again_76d14a" formatted="false">"Queue changed. Open the track list again"</string>
+    <string name="hifi_choose_a_music_folder_in_internal_storage_or_on_microsd_d91441" formatted="false">"Choose a music folder in internal storage or on microSD."</string>
+    <string name="hifi_choose_folder_88d4b0" formatted="false">"Choose folder"</string>
+    <string name="hifi_music_folder_963432" formatted="false">"Music folder"</string>
+    <string name="hifi_change_folder_ca85f0" formatted="false">"Change folder"</string>
+    <string name="hifi_configure_app_list_5ccd94" formatted="false">"Configure app list"</string>
+    <string name="hifi_unpin_fa230b" formatted="false">"Unpin "</string>
+    <string name="hifi_pin_play_store_6ff1c5" formatted="false">"Pin Play Store"</string>
+    <string name="hifi_unpin_9fb423" formatted="false">"Unpin"</string>
+    <string name="hifi_pin_340e3c" formatted="false">"Pin"</string>
+    <string name="hifi_app_info_eca626" formatted="false">"App info"</string>
+    <string name="hifi_uninstall_app_24f01b" formatted="false">"Uninstall app…"</string>
+    <string name="hifi_android_could_not_open_app_management_d2b840" formatted="false">"Android could not open app management"</string>
+    <string name="hifi_playback_5c7cfc" formatted="false">"Playback"</string>
+    <string name="hifi_player_dff16f" formatted="false">"Player"</string>
+    <string name="hifi_playback_time_ec5d22" formatted="false">"Playback time"</string>
+    <string name="hifi_remaining_3ea454" formatted="false">"Remaining"</string>
+    <string name="hifi_elapsed_10a391" formatted="false">"Elapsed"</string>
+    <string name="hifi_allow_hi_fi_control_to_access_android_notifications_d9f806" formatted="false">"Allow Hi-Fi Control to access Android notifications "</string>
+    <string name="hifi_to_see_the_current_track_and_control_playback_from_the_launcher_675e96" formatted="false">"to see the current track and control playback from the launcher."</string>
+    <string name="hifi_open_access_settings_bb773c" formatted="false">"Open access settings"</string>
+    <string name="hifi_notification_access_46aaf3" formatted="false">"Notification access"</string>
+    <string name="hifi_enabled_0b8162" formatted="false">"Enabled"</string>
+    <string name="hifi_in_mini_player_e1a21e" formatted="false">"In mini-player"</string>
+    <string name="hifi_waiting_for_playback_19f47a" formatted="false">"Waiting for playback"</string>
+    <string name="hifi_media_session_active_c6f14b" formatted="false">"Media session active"</string>
+    <string name="hifi_installed_0a7f05" formatted="false">"Installed"</string>
+    <string name="hifi_could_not_open_app_61f147" formatted="false">"Could not open app"</string>
+    <string name="hifi_visible_apps_a8fec8" formatted="false">"Visible apps"</string>
+    <string name="hifi_off_3c151f" formatted="false">"Off"</string>
+    <string name="hifi_on_e27b7a" formatted="false">"On"</string>
+    <string name="hifi_no_access_28e033" formatted="false">"No access"</string>
+    <string name="hifi_audio_receiver_214cf9" formatted="false">"Audio receiver"</string>
+    <string name="hifi_audio_transmitter_0992b8" formatted="false">"Audio transmitter"</string>
+    <string name="hifi_waiting_for_bluetooth_99cf3f" formatted="false">"Waiting for Bluetooth"</string>
+    <string name="hifi_built_in_a6a384" formatted="false">"Built-in"</string>
+    <string name="hifi_screen_c06234" formatted="false">"Screen"</string>
+    <string name="hifi_auto_by_sample_rate_c56294" formatted="false">"Auto by sample rate"</string>
+    <string name="hifi_fixed_color_64f880" formatted="false">"Fixed color"</string>
+    <string name="hifi_light_mode_0bf899" formatted="false">"Light mode"</string>
+    <string name="hifi_light_color_06984c" formatted="false">"Light color"</string>
+    <string name="hifi_custom_rgb_da0249" formatted="false">"Custom RGB · "</string>
+    <string name="hifi_custom_rgb_683a71" formatted="false">"Custom RGB…"</string>
+    <string name="hifi_custom_rgb_color_c95671" formatted="false">"Custom RGB color"</string>
+    <string name="hifi_apply_e15f96" formatted="false">"Apply"</string>
+    <string name="hifi_for_black_select_off_e000ab" formatted="false">"For black, select Off"</string>
+    <string name="hifi_enter_six_hex_digits_775853" formatted="false">"Enter six HEX digits"</string>
+    <string name="hifi_could_not_change_wheel_light_check_root_access_in_magisk_d1bb06" formatted="false">"Could not change wheel light. Check root access in Magisk."</string>
+    <string name="hifi_storage_f8f371" formatted="false">"Storage"</string>
+    <string name="hifi_switching_1cdccb" formatted="false">"Switching…"</string>
+    <string name="hifi_connected_to_mac_d74f5d" formatted="false">"Connected to Mac"</string>
+    <string name="hifi_available_to_player_ef28f5" formatted="false">"Available to player"</string>
+    <string name="hifi_recovery_needed_3051c8" formatted="false">"Recovery needed"</string>
+    <string name="hifi_no_card_3f6285" formatted="false">"No card"</string>
+    <string name="hifi_not_mounted_8a83e7" formatted="false">"Not mounted"</string>
+    <string name="hifi_checking_638f80" formatted="false">"Checking…"</string>
+    <string name="hifi_allow_root_for_hi_fi_control_in_magisk_to_use_this_mode_30c53f" formatted="false">"Allow root for Hi-Fi Control in Magisk to use this mode"</string>
+    <string name="hifi_connect_the_player_to_your_mac_over_usb_dc61d9" formatted="false">"Connect the player to your Mac over USB"</string>
+    <string name="hifi_could_not_unmount_the_card_close_apps_using_microsd_a00ba9" formatted="false">"Could not unmount the card. Close apps using microSD"</string>
+    <string name="hifi_microsd_unavailable_3ff87c" formatted="false">"microSD unavailable"</string>
+    <string name="hifi_check_and_return_the_card_to_the_player_first_37b109" formatted="false">"Check and return the card to the player first"</string>
+    <string name="hifi_usb_mass_storage_is_unavailable_on_this_device_or_firmware_d8bcfc" formatted="false">"USB Mass Storage is unavailable on this device or firmware"</string>
+    <string name="hifi_could_not_select_usb_mode_fb5495" formatted="false">"Could not select USB mode"</string>
+    <string name="hifi_exit_usb_dac_mode_first_d71dd5" formatted="false">"Exit USB DAC mode first"</string>
+    <string name="hifi_return_the_memory_card_to_the_player_first_a3b57c" formatted="false">"Return the memory card to the player first"</string>
+    <string name="hifi_could_not_select_usb_port_mode_0ce4d3" formatted="false">"Could not select USB port mode"</string>
+    <string name="hifi_could_not_switch_usb_debugging_c29a09" formatted="false">"Could not switch USB debugging"</string>
+    <string name="hifi_the_player_could_not_apply_usb_mode_d13945" formatted="false">"The player could not apply USB mode"</string>
+    <string name="hifi_android_could_not_mount_the_card_check_its_state_481636" formatted="false">"Android could not mount the card. Check its state"</string>
+    <string name="hifi_switching_is_taking_too_long_check_usb_status_a3d9c1" formatted="false">"Switching is taking too long. Check USB status"</string>
+    <string name="hifi_could_not_switch_usb_mode_2a70d4" formatted="false">"Could not switch USB mode ("</string>
+    <string name="hifi_could_not_read_usb_state_5fd2e8" formatted="false">"Could not read USB state"</string>
+    <string name="hifi_file_transfer_11a848" formatted="false">"File transfer"</string>
+    <string name="hifi_usb_dac_with_charging_ed0e96" formatted="false">"USB DAC with charging"</string>
+    <string name="hifi_usb_dac_without_charging_55b0f8" formatted="false">"USB DAC without charging"</string>
+    <string name="hifi_no_data_transfer_91bc79" formatted="false">"No data transfer"</string>
+    <string name="hifi_usb_mode_68ff4b" formatted="false">"USB mode"</string>
+    <string name="hifi_device_dba20a" formatted="false">"Device"</string>
+    <string name="hifi_usb_port_mode_d5e9a8" formatted="false">"USB port mode"</string>
+    <string name="hifi_return_card_to_player_666e5b" formatted="false">"Return card to player"</string>
+    <string name="hifi_eject_musiccard_in_finder_on_your_mac_first_to_finish_writing_fil_1cb814" formatted="false">"Eject MusicCard in Finder on your Mac first to finish writing files."</string>
+    <string name="hifi_card_ejected_return_c2c151" formatted="false">"Card ejected — return"</string>
+    <string name="hifi_battery_4ce398" formatted="false">"Battery"</string>
+    <string name="hifi_this_wi_fi_security_type_is_not_supported_yet_cac689" formatted="false">"This Wi-Fi security type is not supported yet"</string>
+    <string name="hifi_connect_to_this_network_06c237" formatted="false">"Connect to this network?"</string>
+    <string name="hifi_connect_3af435" formatted="false">"Connect"</string>
+    <string name="hifi_wi_fi_password_f0eada" formatted="false">"Wi-Fi password"</string>
+    <string name="hifi_password_must_contain_at_least_8_characters_1ecabc" formatted="false">"Password must contain at least 8 characters"</string>
+    <string name="hifi_could_not_connect_to_network_e01b58" formatted="false">"Could not connect to network"</string>
+    <string name="hifi_bluetooth_is_unavailable_on_this_device_6b5a76" formatted="false">"Bluetooth is unavailable on this device"</string>
+    <string name="hifi_allow_bluetooth_access_8e811d" formatted="false">"Allow Bluetooth access"</string>
+    <string name="hifi_could_not_start_bluetooth_discovery_9a75ec" formatted="false">"Could not start Bluetooth discovery"</string>
+    <string name="hifi_bluetooth_discovery_is_not_permitted_81f92e" formatted="false">"Bluetooth discovery is not permitted"</string>
+    <string name="hifi_device_paired_connecting_its_audio_profile_from_the_launcher_is_n_a6e18e" formatted="false">"Device paired. Connecting its audio profile from the launcher is not supported yet."</string>
+    <string name="hifi_start_pairing_accac4" formatted="false">"Start pairing?"</string>
+    <string name="hifi_pair_a16229" formatted="false">"Pair"</string>
+    <string name="hifi_could_not_start_pairing_7c1b2f" formatted="false">"Could not start pairing"</string>
+    <string name="hifi_no_pairing_permission_2cfd42" formatted="false">"No pairing permission"</string>
+    <string name="hifi_cannot_access_bluetooth_device_ff417d" formatted="false">"Cannot access Bluetooth device"</string>
+    <string name="hifi_bluetooth_mode_305e05" formatted="false">"Bluetooth mode"</string>
+    <string name="hifi_restart_bluetooth_c91222" formatted="false">"Restart Bluetooth?"</string>
+    <string name="hifi_current_connections_will_be_interrupted_while_switching_modes_0b32c7" formatted="false">"Current connections will be interrupted while switching modes."</string>
+    <string name="hifi_switch_6c5a2b" formatted="false">"Switch"</string>
+    <string name="hifi_could_not_change_bluetooth_mode_08e0d0" formatted="false">"Could not change Bluetooth mode"</string>
+    <string name="hifi_could_not_enable_bluetooth_visibility_376656" formatted="false">"Could not enable Bluetooth visibility"</string>
+    <string name="hifi_could_not_switch_bluetooth_c3060b" formatted="false">"Could not switch Bluetooth"</string>
+    <string name="hifi_bluetooth_did_not_reach_the_requested_state_e72a90" formatted="false">"Bluetooth did not reach the requested state"</string>
+    <string name="hifi_audio_path_f6fa2a" formatted="false">"Audio path"</string>
+    <string name="hifi_counterclockwise_f827dc" formatted="false">"Counterclockwise"</string>
+    <string name="hifi_clockwise_aea6e5" formatted="false">"Clockwise"</string>
+    <string name="hifi_disabled_5a577d" formatted="false">"Disabled"</string>
+    <string name="hifi_clockwise_5f5705" formatted="false">"Clockwise"</string>
+    <string name="hifi_counterclockwise_f7d4e0" formatted="false">"Counterclockwise"</string>
+    <string name="hifi_allow_root_for_hi_fi_control_in_magisk_to_change_hardware_setting_d583c3" formatted="false">"Allow root for Hi-Fi Control in Magisk to change hardware settings"</string>
+    <string name="hifi_could_not_apply_parameter_58ee5b" formatted="false">"Could not apply parameter: "</string>
+    <string name="hifi_allow_changes_to_system_settings_c5ba4e" formatted="false">"Allow changes to system settings"</string>
+    <string name="hifi_allow_modifying_system_settings_c84fd5" formatted="false">"Allow modifying system settings"</string>
+    <string name="hifi_could_not_save_peq_band_79559c" formatted="false">"Could not save PEQ band"</string>
+    <string name="hifi_exact_band_values_89483e" formatted="false">"Exact band values"</string>
+    <string name="hifi_frequency_hz_30_20000_4aac10" formatted="false">"Frequency, Hz · 30–20000"</string>
+    <string name="hifi_gain_db_9_9_d156b4" formatted="false">"Gain, dB · −9…+9"</string>
+    <string name="hifi_filter_type_abf410" formatted="false">"Filter type · "</string>
+    <string name="hifi_check_the_frequency_q_and_gain_ranges_ef18ae" formatted="false">"Check the frequency, Q and gain ranges"</string>
+    <string name="hifi_could_not_open_this_settings_section_f948a0" formatted="false">"Could not open this settings section"</string>
+    <string name="hifi_close_search_28b28d" formatted="false">"Close search"</string>
+    <string name="hifi_search_library_d844f2" formatted="false">"Search library"</string>
+    <string name="hifi_open_357df1" formatted="false">"Open "</string>
+    <string name="hifi_seek_backward_d8cd4f" formatted="false">"Seek backward"</string>
+    <string name="hifi_playback_position_483ce8" formatted="false">"Playback position"</string>
+    <string name="hifi_playback_progress_3178ab" formatted="false">"Playback progress"</string>
+    <string name="hifi_shuffle_on_dbfc1e" formatted="false">"Shuffle on"</string>
+    <string name="hifi_shuffle_off_baf3cc" formatted="false">"Shuffle off"</string>
+    <string name="hifi_last_track_a8fac9" formatted="false">"Last track"</string>
+    <string name="hifi_remaining_d92330" formatted="false">"Remaining "</string>
+    <string name="hifi_duration_7c1cce" formatted="false">"Duration "</string>
+    <string name="hifi_folder_access_was_not_saved_deade4" formatted="false">"Folder access was not saved"</string>
+    <string name="hifi_could_not_read_folder_cfc33e" formatted="false">"Could not read folder"</string>
+    <string name="hifi_could_not_switch_wi_fi_4e2cc5" formatted="false">"Could not switch Wi-Fi"</string>
+    <string name="hifi_wi_fi_did_not_reach_the_requested_state_219592" formatted="false">"Wi-Fi did not reach the requested state"</string>
+    <string name="hifi_ac_adapter_11d3e8" formatted="false">"AC adapter"</string>
+    <string name="hifi_wireless_charging_e0f54c" formatted="false">"Wireless charging"</string>
+    <string name="hifi_on_battery_1b1b67" formatted="false">"On battery"</string>
+    <string name="hifi_external_power_e9af00" formatted="false">"External power"</string>
+    <string name="hifi_charging_f14ddc" formatted="false">"Charging"</string>
+    <string name="hifi_charged_51224f" formatted="false">"Charged"</string>
+    <string name="hifi_discharging_a36c90" formatted="false">"Discharging"</string>
+    <string name="hifi_charging_paused_16c346" formatted="false">"Charging paused"</string>
+    <string name="hifi_connection_ab71af" formatted="false">"Connection"</string>
+    <string name="hifi_connect_to_cayin_from_hi_fi_control_on_a_paired_phone_51807c" formatted="false">"Connect to Cayin from Hi-Fi Control on a paired phone."</string>
+    <string name="hifi_this_device_does_not_support_dlna_volume_control_f2dbbf" formatted="false">"This device does not support DLNA volume control"</string>
+    <string name="hifi_folder_contents_573729" formatted="false">"Folder contents · "</string>
+    <string name="hifi_music_folder_actions_2f792b" formatted="false">"Music folder actions"</string>
+    <string name="hifi_no_accessible_audio_files_in_this_folder_523de3" formatted="false">"No accessible audio files in this folder."</string>
+    <string name="hifi_show_more_2b95a0" formatted="false">"Show more · "</string>
+    <string name="hifi_current_network_249f47" formatted="false">"Current network"</string>
+    <string name="hifi_available_networks_28b73a" formatted="false">"Available networks"</string>
+    <string name="hifi_searching_for_networks_7fa81c" formatted="false">"Searching for networks…"</string>
+    <string name="hifi_refresh_network_list_384dca" formatted="false">"Refresh network list"</string>
+    <string name="hifi_queue_is_too_long_d0cebb" formatted="false">"Queue is too long"</string>
+    <string name="hifi_invalid_queue_format_0ed44e" formatted="false">"Invalid queue format"</string>
+    <string name="hifi_invalid_queue_size_6de399" formatted="false">"Invalid queue size"</string>
+    <string name="hifi_indicator_284bb3" formatted="false">"Indicator"</string>
+    <string name="hifi_mode_3f53fb" formatted="false">"Mode"</string>
+    <string name="hifi_color_92ab62" formatted="false">"Color"</string>
+    <string name="hifi_the_color_follows_sample_rate_stock_charging_indication_takes_pri_0e57eb" formatted="false">"The color follows sample rate. Stock charging indication takes priority."</string>
+    <string name="hifi_connect_cayin_to_wi_fi_baa5d0" formatted="false">"Connect Cayin to Wi-Fi"</string>
+    <string name="hifi_dlna_player_68730c" formatted="false">"DLNA player"</string>
+    <string name="hifi_mini_player_source_c16871" formatted="false">"Mini-player source"</string>
+    <string name="hifi_connections_b17160" formatted="false">"Connections"</string>
+    <string name="hifi_system_and_storage_eab948" formatted="false">"System and storage"</string>
+    <string name="hifi_about_player_8be333" formatted="false">"About player"</string>
+    <string name="hifi_permissions_fb3794" formatted="false">"Permissions"</string>
+    <string name="hifi_all_android_settings_87b426" formatted="false">"All Android settings"</string>
+    <string name="hifi_source_actions_6e5dd0" formatted="false">"Source actions"</string>
+    <string name="hifi_swipe_up_ba4d5b" formatted="false">"↑  Swipe up"</string>
+    <string name="hifi_unlock_c57a3d" formatted="false">"Unlock"</string>
+    <string name="hifi_now_playing_a94943" formatted="false">"Now playing"</string>
+    <string name="hifi_collapse_player_7eb633" formatted="false">"Collapse player"</string>
+    <string name="hifi_playback_queue_af7b07" formatted="false">"Playback queue"</string>
+    <string name="hifi_charge_1b4734" formatted="false">"Charge"</string>
+    <string name="hifi_battery_level_569598" formatted="false">"Battery level"</string>
+    <string name="hifi_power_9418b4" formatted="false">"Power"</string>
+    <string name="hifi_status_ca285d" formatted="false">"Status"</string>
+    <string name="hifi_music_playback_5317cf" formatted="false">"Music playback"</string>
+    <string name="hifi_playback_error_b3ddb9" formatted="false">"Playback error ("</string>
+    <string name="hifi_could_not_open_file_550957" formatted="false">"Could not open file: "</string>
+    <string name="hifi_dlna_only_flac_is_currently_supported_d877b1" formatted="false">"DLNA: only FLAC is currently supported"</string>
+    <string name="hifi_play_0f8935" formatted="false">"Play"</string>
+    <string name="hifi_next_ea58bb" formatted="false">"Next"</string>
+    <string name="hifi_another_player_is_using_the_audio_output_eb25f6" formatted="false">"Another player is using the audio output"</string>
+    <string name="hifi_notification_1a3cc6" formatted="false">"Notification"</string>
+    <string name="hifi_usb_debugging_0abb3a" formatted="false">"USB debugging"</string>
+    <string name="hifi_enabled_4b043d" formatted="false">"Enabled"</string>
+    <string name="hifi_disabled_1e4b68" formatted="false">"Disabled"</string>
+    <string name="hifi_turning_off_debugging_will_disconnect_adb_from_the_computer_you_c_0ff64f" formatted="false">"Turning off debugging will disconnect ADB from the computer. You can enable it again here on the player."</string>
+    <string name="hifi_memory_card_over_usb_7f5b50" formatted="false">"Memory card over USB"</string>
+    <string name="hifi_recovery_required_4fa014" formatted="false">"Recovery required"</string>
+    <string name="hifi_no_card_inserted_dcf6a4" formatted="false">"No card inserted"</string>
+    <string name="hifi_card_not_mounted_aea771" formatted="false">"Card not mounted"</string>
+    <string name="hifi_mac_access_51eeb0" formatted="false">"Mac access"</string>
+    <string name="hifi_read_and_write_e8cffe" formatted="false">"Read and write"</string>
+    <string name="hifi_the_card_is_unavailable_to_the_player_and_music_apps_in_this_mode_25ca28" formatted="false">"The card is unavailable to the player and music apps in this mode. Eject it on your Mac before returning it. If USB disconnects, return the card manually."</string>
+    <string name="hifi_please_wait_switching_usb_mode_0751d1" formatted="false">"Please wait, switching USB mode"</string>
+    <string name="hifi_check_and_return_card_95ccf8" formatted="false">"Check and return card"</string>
+    <string name="hifi_after_usb_disconnect_668b90" formatted="false">"After USB disconnect"</string>
+    <string name="hifi_connect_card_to_mac_4a7001" formatted="false">"Connect card to Mac"</string>
+    <string name="hifi_after_copying_files_168e78" formatted="false">"After copying files"</string>
+    <string name="hifi_other_mode_4645c3" formatted="false">"Other mode"</string>
+    <string name="hifi_android_settings_apps_15a4d9" formatted="false">"Android Settings → Apps"</string>
+    <string name="hifi_permissions_and_installed_app_management_647545" formatted="false">"Permissions and installed app management"</string>
+    <string name="hifi_show_in_list_13f75d" formatted="false">"Show in list"</string>
+    <string name="hifi_unknown_mode_a0f99d" formatted="false">"Unknown mode"</string>
+    <string name="hifi_open_a_playlist_958be0" formatted="false">"Open a playlist"</string>
+    <string name="hifi_unknown_action_a19ba9" formatted="false">"Unknown action"</string>
+    <string name="hifi_could_not_perform_action_on_player_42d602" formatted="false">"Could not perform action on player"</string>
+    <string name="hifi_section_unavailable_77e9bd" formatted="false">"Section unavailable"</string>
+    <string name="hifi_recent_f4edea" formatted="false">"Recent"</string>
+    <string name="hifi_frequently_played_c5a7e8" formatted="false">"Frequently played"</string>
+    <string name="hifi_search_180f58" formatted="false">"Search"</string>
+    <string name="hifi_playlist_77f9db" formatted="false">"Playlist"</string>
+    <string name="hifi_the_list_has_already_changed_768817" formatted="false">"The list has already changed"</string>
+    <string name="hifi_item_no_longer_available_b8362c" formatted="false">"Item no longer available"</string>
+    <string name="hifi_choose_a_track_e1c1db" formatted="false">"Choose a track"</string>
+    <string name="hifi_no_tracks_in_this_list_bc55fb" formatted="false">"No tracks in this list"</string>
+    <string name="hifi_playlist_no_longer_available_7a1859" formatted="false">"Playlist no longer available"</string>
+    <string name="hifi_enter_a_name_of_up_to_80_characters_18fcb0" formatted="false">"Enter a name of up to 80 characters"</string>
+    <string name="hifi_queue_already_changed_or_action_unavailable_130dd3" formatted="false">"Queue already changed or action unavailable"</string>
+    <string name="hifi_connection_closed_f60fc9" formatted="false">"Connection closed"</string>
+    <string name="hifi_untitled_f5db3a" formatted="false">"Untitled"</string>
+    <string name="hifi_track_actions_f37454" formatted="false">"Track actions"</string>
+    <string name="hifi_yellow_faf8c4" formatted="false">"Yellow"</string>
+    <string name="hifi_green_a4bb19" formatted="false">"Green"</string>
+    <string name="hifi_blue_66d12f" formatted="false">"Blue"</string>
+    <string name="hifi_white_a024a9" formatted="false">"White"</string>
+    <string name="hifi_purple_4aed2c" formatted="false">"Purple"</string>
+    <string name="hifi_turquoise_1174a3" formatted="false">"Turquoise"</string>
+    <string name="hifi_albums_771f50" formatted="false">"Albums · "</string>
+    <string name="hifi_collapse_album_8ded5c" formatted="false">"Collapse album "</string>
+    <string name="hifi_expand_album_82a62a" formatted="false">"Expand album "</string>
+    <string name="hifi_current_track_actions_19559f" formatted="false">"Current track actions"</string>
+    <string name="hifi_open_artist_albums_and_current_album_tracks_5a3def" formatted="false">"Open artist albums and current album tracks"</string>
+    <string name="hifi_audio_mode_b5f673" formatted="false">"Audio mode"</string>
+    <string name="hifi_paired_devices_4955f4" formatted="false">"Paired devices"</string>
+    <string name="hifi_paired_948d8b" formatted="false">"Paired"</string>
+    <string name="hifi_available_devices_b336b9" formatted="false">"Available devices"</string>
+    <string name="hifi_find_devices_cd9a40" formatted="false">"Find devices"</string>
+    <string name="hifi_available_460806" formatted="false">"Available"</string>
+    <string name="hifi_pinned_7dc4c6" formatted="false">"PINNED"</string>
+    <string name="hifi_all_apps_62335c" formatted="false">"ALL APPS"</string>
+    <string name="hifi_touch_and_drag_an_icon_ba6e91" formatted="false">"Touch and drag an icon"</string>
+    <string name="hifi_the_list_is_empty_choose_apps_from_the_menu_a3863f" formatted="false">"The list is empty. Choose apps from the menu."</string>
+    <string name="hifi_go_to_current_2317bc" formatted="false">"Go to current"</string>
+    <string name="hifi_repeat_off_ce1e64" formatted="false">"Repeat off"</string>
+    <string name="hifi_repeat_all_1ad951" formatted="false">"Repeat all"</string>
+    <string name="hifi_repeat_one_a3a3a2" formatted="false">"Repeat one"</string>
+    <string name="hifi_shuffle_8f88b9" formatted="false">"Shuffle"</string>
+    <string name="hifi_in_order_ffdf57" formatted="false">"In order"</string>
+    <string name="hifi_music_on_n6iii_ecbc55" formatted="false">"Music on N6iii"</string>
+    <string name="hifi_choose_a_track_from_the_library_0f1f5e" formatted="false">"Choose a track from the library"</string>
+    <string name="hifi_music_26d99d" formatted="false">"Music"</string>
+    <string name="hifi_player_and_library_8756b5" formatted="false">"Player and library"</string>
+    <string name="hifi_all_apps_on_the_player_1db9f0" formatted="false">"All apps on the player"</string>
+    <string name="hifi_current">current</string>
+    <string name="hifi_close_quote">”</string>
+</resources>

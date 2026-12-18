@@ -141,11 +141,11 @@ final class LibraryDatabase extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         int done = 0;
         for (int offset = 0; offset < uris.size(); offset += 40) {
-            if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Определение качества остановлено");
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException(UiText.get(R.string.hifi_quality_detection_stopped_c6de16));
             int end = Math.min(uris.size(), offset + 40);
             ArrayList<AudioFormatInfo> results = new ArrayList<>(end - offset);
             for (int i = offset; i < end; i++) {
-                if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Определение качества остановлено");
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException(UiText.get(R.string.hifi_quality_detection_stopped_c6de16));
                 results.add(AudioFormatInfo.read(context, Uri.parse(uris.get(i)), filenames.get(i)));
             }
             db.beginTransaction();
@@ -195,7 +195,7 @@ final class LibraryDatabase extends SQLiteOpenHelper {
         db.beginTransaction();
         try {
             while (!folders.isEmpty()) {
-                if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Сканирование остановлено");
+                if (Thread.currentThread().isInterrupted()) throw new InterruptedException(UiText.get(R.string.hifi_scanning_stopped_bf9060));
                 Uri folder = folders.pop();
                 Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree,
                         DocumentsContract.getDocumentId(folder));
@@ -205,9 +205,9 @@ final class LibraryDatabase extends SQLiteOpenHelper {
                         DocumentsContract.Document.COLUMN_SIZE,
                         DocumentsContract.Document.COLUMN_LAST_MODIFIED};
                 try (Cursor cursor = resolver.query(children, columns, null, null, null)) {
-                    if (cursor == null) throw new IllegalStateException("Нет доступа к папке: " + folder);
+                    if (cursor == null) throw new IllegalStateException(UiText.get(R.string.hifi_cannot_access_folder_0acbaa) + folder);
                     while (cursor.moveToNext()) {
-                        if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Сканирование остановлено");
+                        if (Thread.currentThread().isInterrupted()) throw new InterruptedException(UiText.get(R.string.hifi_scanning_stopped_bf9060));
                         String name = cursor.getString(1);
                         if (name == null || name.startsWith(".") || "__MACOSX".equalsIgnoreCase(name)) continue;
                         String mime = cursor.getString(2);

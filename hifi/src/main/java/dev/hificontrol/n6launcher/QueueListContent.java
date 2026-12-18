@@ -178,12 +178,12 @@ final class QueueListContent extends ListView {
         row.addView(quality, new LinearLayout.LayoutParams(dp(32), dp(22)));
         TextView menu = text("⋮", 22, Palette.ICON);
         menu.setGravity(Gravity.CENTER);
-        menu.setContentDescription("Действия с треком");
+        menu.setContentDescription(UiText.get(R.string.hifi_track_actions_f37454));
         menu.setFocusable(false);
         row.addView(menu, new LinearLayout.LayoutParams(dp(42), dp(44)));
         TextView handle = text("≡", 23, Palette.ICON);
         handle.setGravity(Gravity.CENTER);
-        handle.setContentDescription("Переместить");
+        handle.setContentDescription(UiText.get(R.string.hifi_move_af45ec));
         row.addView(handle, new LinearLayout.LayoutParams(dp(38), dp(46)));
         Row holder = new Row(row, number, title, detail, quality, menu, handle, cover);
         row.setTag(holder);
@@ -196,12 +196,12 @@ final class QueueListContent extends ListView {
         holder.row.setAlpha(1f);
         holder.number.setText(String.format(Locale.getDefault(), "%d", index + 1));
         holder.title.setText(song == null ? fallback : song.title);
-        holder.detail.setText(song == null ? "" : song.artist);
+        holder.detail.setText(song == null ? "" : UiText.metadataLabel(song.artist));
         actions.bindQuality(holder.quality, song);
         actions.bindCover(holder.cover, song);
         long rowRevision = revision;
         int rowCount = items.size();
-        holder.menu.setContentDescription("Действия с треком " + fallback);
+        holder.menu.setContentDescription(UiText.get(R.string.hifi_track_actions_f1af62) + fallback);
         holder.menu.setOnClickListener(v -> actions.openMenu(uri, fallback, index, rowCount, rowRevision));
         holder.row.setOnLongClickListener(v -> {
             actions.openMenu(uri, fallback, index, rowCount, rowRevision);

@@ -21,18 +21,18 @@ final class SideMenuContent extends LinearLayout {
         setOrientation(VERTICAL);
         setBackgroundColor(0xff141418);
         setClickable(true);
-        setAccessibilityPaneTitle("Меню");
+        setAccessibilityPaneTitle(UiText.get(R.string.hifi_menu_122f71));
         setPadding(dp(14), dp(8), dp(14), 0);
 
         LinearLayout toolbar = new LinearLayout(context);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         addView(toolbar, new LayoutParams(-1, dp(54)));
-        TextView title = label("Меню", 22, palette.text, true);
+        TextView title = label(UiText.get(R.string.hifi_menu_122f71), 22, palette.text, true);
         title.setPadding(dp(6), 0, 0, 0);
         title.setAccessibilityHeading(true);
         toolbar.addView(title, new LayoutParams(0, -2, 1));
-        headerButton(toolbar, LibraryIconView.SETTINGS, "Настройки", settings);
-        headerButton(toolbar, LibraryIconView.CLOSE, "Закрыть меню", close);
+        headerButton(toolbar, LibraryIconView.SETTINGS, UiText.get(R.string.hifi_settings_985b5e), settings);
+        headerButton(toolbar, LibraryIconView.CLOSE, UiText.get(R.string.hifi_close_menu_980d22), close);
 
         ScrollView scroll = new ScrollView(context);
         scroll.setVerticalScrollBarEnabled(false);

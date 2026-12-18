@@ -15,7 +15,7 @@ final class RoundBackButton extends View {
         paint.setStrokeWidth(getResources().getDisplayMetrics().density * 2.4f);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        setContentDescription("Назад");
+        setContentDescription(UiText.get(R.string.hifi_back_1a9fb1));
     }
 
     @Override protected void onDraw(Canvas canvas) {

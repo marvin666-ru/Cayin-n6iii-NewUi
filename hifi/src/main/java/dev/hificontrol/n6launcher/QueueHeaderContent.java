@@ -41,7 +41,7 @@ final class QueueHeaderContent extends LinearLayout {
         artistView.setSingleLine(true);
         summary = ui.addText(labels, "", 11, palette.muted, false, 0, 0);
         edit = new TextView(context);
-        edit.setText("К текущему");
+        edit.setText(UiText.get(R.string.hifi_go_to_current_2317bc));
         edit.setTextSize(13);
         edit.setTextColor(palette.accent);
         edit.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -64,7 +64,7 @@ final class QueueHeaderContent extends LinearLayout {
         }
         if (!title.contentEquals(titleView.getText())) titleView.setText(title);
         if (!artist.contentEquals(artistView.getText())) artistView.setText(artist);
-        String label = count + " треков · текущий " + (index + 1);
+        String label = UiText.tracks(count) + " · " + UiText.get(R.string.hifi_current) + " " + (index + 1);
         if (!label.contentEquals(summary.getText())) summary.setText(label);
     }
 

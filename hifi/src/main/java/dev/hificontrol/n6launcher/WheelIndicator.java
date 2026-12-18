@@ -11,7 +11,7 @@ final class WheelIndicator {
     static final int DEFAULT_RGB = 0x8050ff;
 
     static final int[] PRESETS = {2, 3, 4, 5, 8, 9};
-    static final String[] NAMES = {"Жёлтый", "Зелёный", "Синий", "Белый", "Фиолетовый", "Бирюзовый"};
+    static String[] names() { return new String[] {UiText.get(R.string.hifi_yellow_faf8c4), UiText.get(R.string.hifi_green_a4bb19), UiText.get(R.string.hifi_blue_66d12f), UiText.get(R.string.hifi_white_a024a9), UiText.get(R.string.hifi_purple_4aed2c), UiText.get(R.string.hifi_turquoise_1174a3)}; }
     static final int[] SWATCHES = {0xffffcd4f, 0xff67d76c, 0xff638dff, 0xfff5f5f5, 0xffac78f2, 0xff59dada};
 
     private static final String PROPERTY = "vendor.audio.hiby.hw.led";
@@ -56,7 +56,7 @@ final class WheelIndicator {
 
     static String colorLabel(int preset, int rgb) {
         int index = presetIndex(preset);
-        return index >= 0 ? NAMES[index] : hex(rgb);
+        return index >= 0 ? names()[index] : hex(rgb);
     }
 
     static String hex(int rgb) { return String.format(Locale.ROOT, "#%06X", rgb & 0xffffff); }

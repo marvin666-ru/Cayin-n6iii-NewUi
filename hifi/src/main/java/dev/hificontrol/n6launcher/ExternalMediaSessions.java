@@ -172,7 +172,7 @@ final class ExternalMediaSessions {
         String title() {
             String value = string(MediaMetadata.METADATA_KEY_TITLE);
             if (value.isEmpty()) value = string(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
-            return value.isEmpty() ? "Сторонний плеер" : value;
+            return value.isEmpty() ? UiText.get(R.string.hifi_external_player_04b0e5) : value;
         }
 
         String artist() {

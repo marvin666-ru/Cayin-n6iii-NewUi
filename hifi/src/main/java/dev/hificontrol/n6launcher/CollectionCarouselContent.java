@@ -101,7 +101,7 @@ final class CollectionCarouselContent {
         carousel.addView(covers, new FrameLayout.LayoutParams(-1, -1));
         browse = new CollectionSeekBar(context);
         browse.setMax(count - 1);
-        browse.setContentDescription("Позиция в коллекции");
+        browse.setContentDescription(UiText.get(R.string.hifi_collection_position_de39d8));
         LinearLayout.LayoutParams browseSize = new LinearLayout.LayoutParams(-1, dp(46));
         // The capsule outline aligns with the floating mini-player's 15dp edges.
         // Stage padding is 20dp; the stroked capsule adds a 2.5dp inner inset.
@@ -124,8 +124,8 @@ final class CollectionCarouselContent {
         });
         carousel.setClipChildren(false);
         covers.setClipChildren(false);
-        carousel.setContentDescription(mode == 0 ? "Воспроизвести трек"
-                : mode == 2 ? "Открыть артиста" : "Открыть альбом");
+        carousel.setContentDescription(mode == 0 ? UiText.get(R.string.hifi_play_track_2922b4)
+                : mode == 2 ? UiText.get(R.string.hifi_open_artist_dec019) : UiText.get(R.string.hifi_open_album_a041aa));
         carousel.setOnClickListener(v -> actions.open(browse.getProgress()));
         addSwipe(carousel, direction -> select(browse.getProgress() + direction), x -> {
             float relative = x - carousel.getWidth() / 2f;

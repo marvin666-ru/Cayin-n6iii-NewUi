@@ -31,7 +31,7 @@ final class AppsGridContent extends LinearLayout {
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
         if (pinned != null) {
-            section(ui, palette, "ЗАКРЕПЛЕНО", 12);
+            section(ui, palette, UiText.get(R.string.hifi_pinned_7dc4c6), 12);
             ResolveInfo target = pinned;
             LinearLayout shortcut = new LinearLayout(context);
             shortcut.setGravity(Gravity.CENTER_VERTICAL);
@@ -64,8 +64,8 @@ final class AppsGridContent extends LinearLayout {
             shortcut.setOnClickListener(v -> launch.accept(target));
             shortcut.setOnLongClickListener(v -> { showActions.accept(target, manager); return true; });
         }
-        section(ui, palette, "ВСЕ ПРИЛОЖЕНИЯ", pinned == null ? 12 : 22);
-        if (editing) ui.addText(this, "Удерживайте и перетащите значок",
+        section(ui, palette, UiText.get(R.string.hifi_all_apps_62335c), pinned == null ? 12 : 22);
+        if (editing) ui.addText(this, UiText.get(R.string.hifi_touch_and_drag_an_icon_ba6e91),
                 12, palette.muted, false, 0, 8);
         GridLayout grid = new GridLayout(context);
         grid.setColumnCount(4);
@@ -105,7 +105,7 @@ final class AppsGridContent extends LinearLayout {
             }
         }
         if (apps.isEmpty()) ui.addText(this,
-                "Список пуст. Выберите приложения в меню.",
+                UiText.get(R.string.hifi_the_list_is_empty_choose_apps_from_the_menu_a3863f),
                 13, palette.muted, false, 14, 0);
     }
 

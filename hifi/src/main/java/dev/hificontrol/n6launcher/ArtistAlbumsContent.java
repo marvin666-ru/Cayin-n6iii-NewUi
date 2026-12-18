@@ -24,7 +24,7 @@ final class ArtistAlbumsContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        ui.addText(this, "Альбомы · " + albums.size(), 13, palette.muted, false, 8, 12);
+        ui.addText(this, UiText.get(R.string.hifi_albums_771f50) + albums.size(), 13, palette.muted, false, 8, 12);
         for (String key : albums) {
             List<LibraryStore.Song> tracks = library.albums.get(key);
             if (tracks == null || tracks.isEmpty()) continue;
@@ -49,7 +49,7 @@ final class ArtistAlbumsContent extends LinearLayout {
             labels.setPadding(dp(12), 0, dp(8), 0);
             heading.addView(labels, new LayoutParams(0, -2, 1));
             ui.addText(labels, first.album, 15, palette.text, true, 0, 3).setMaxLines(2);
-            ui.addText(labels, tracks.size() + " треков", 12, palette.muted, false, 0, 0);
+            ui.addText(labels, UiText.tracks(tracks.size()), 12, palette.muted, false, 0, 0);
             View arrow = new LibraryIconView(context, LibraryIconView.CHEVRON_DOWN, Palette.ICON);
             heading.addView(arrow, new LayoutParams(dp(20), dp(20)));
             LinearLayout trackList = new LinearLayout(context);
@@ -60,16 +60,16 @@ final class ArtistAlbumsContent extends LinearLayout {
             Runnable expand = () -> {
                 trackList.setVisibility(View.VISIBLE);
                 arrow.setRotation(180);
-                heading.setContentDescription("Свернуть альбом " + first.album);
+                heading.setContentDescription(UiText.get(R.string.hifi_collapse_album_8ded5c) + first.album);
                 if (trackList.getChildCount() == 0) appendTracks.accept(trackList, tracks);
             };
-            heading.setContentDescription("Раскрыть альбом " + first.album);
+            heading.setContentDescription(UiText.get(R.string.hifi_expand_album_82a62a) + first.album);
             if (expanded.contains(key)) expand.run();
             heading.setOnClickListener(v -> {
                 if (trackList.getVisibility() == View.VISIBLE) {
                     trackList.setVisibility(View.GONE);
                     arrow.setRotation(0);
-                    heading.setContentDescription("Раскрыть альбом " + first.album);
+                    heading.setContentDescription(UiText.get(R.string.hifi_expand_album_82a62a) + first.album);
                     expanded.remove(key);
                 } else {
                     expanded.add(key);

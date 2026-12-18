@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hifi_menu_122f71" formatted="false">"Меню"</string>
+    <string name="hifi_settings_985b5e" formatted="false">"Настройки"</string>
+    <string name="hifi_close_menu_980d22" formatted="false">"Закрыть меню"</string>
+    <string name="hifi_pause_65530f" formatted="false">"Пауза"</string>
+    <string name="hifi_previous_track_3fbf9e" formatted="false">"Предыдущий трек"</string>
+    <string name="hifi_next_track_46da72" formatted="false">"Следующий трек"</string>
+    <string name="hifi_play_bdd37e" formatted="false">"Воспроизвести"</string>
+    <string name="hifi_quality_detection_stopped_c6de16" formatted="false">"Определение качества остановлено"</string>
+    <string name="hifi_scanning_stopped_bf9060" formatted="false">"Сканирование остановлено"</string>
+    <string name="hifi_cannot_access_folder_0acbaa" formatted="false">"Нет доступа к папке: "</string>
+    <string name="hifi_unknown_artist_a7d8ad" formatted="false">"Неизвестный исполнитель"</string>
+    <string name="hifi_unknown_album_469af4" formatted="false">"Неизвестный альбом"</string>
+    <string name="hifi_no_music_apps_found_start_playback_in_your_music_app_then_return_64f5fc" formatted="false">"Музыкальные приложения не найдены. Запустите воспроизведение в своём плеере и вернитесь сюда."</string>
+    <string name="hifi_mini_player_source_3aaadd" formatted="false">"Источник мини‑плеера"</string>
+    <string name="hifi_automatic_353cf5" formatted="false">"Автоматически"</string>
+    <string name="hifi_follow_playback_075ccd" formatted="false">"Следовать за воспроизведением"</string>
+    <string name="hifi_built_in_player_5a1467" formatted="false">"Встроенный плеер"</string>
+    <string name="hifi_hi_fi_control_library_845a8c" formatted="false">"Медиатека Hi‑Fi Control"</string>
+    <string name="hifi_mini_player_source_08f2c1" formatted="false">"Источник мини‑плеера: "</string>
+    <string name="hifi_artists_80071e" formatted="false">"Исполнители · "</string>
+    <string name="hifi_audio_1718e9" formatted="false">"Аудио"</string>
+    <string name="hifi_bit_6c111c" formatted="false">" бит"</string>
+    <string name="hifi_khz_9f79aa" formatted="false">" кГц"</string>
+    <string name="hifi_connection_lost_wi_fi_network_changed_4277b6" formatted="false">"Нет связи: сеть Wi-Fi изменилась"</string>
+    <string name="hifi_this_player_3fde8d" formatted="false">"Этот плеер"</string>
+    <string name="hifi_not_connected_to_wi_fi_401223" formatted="false">"Нет подключения к Wi-Fi"</string>
+    <string name="hifi_connection_lost_eacc6f" formatted="false">"Нет связи: "</string>
+    <string name="hifi_enable_peq_f62b01" formatted="false">"Включить PEQ"</string>
+    <string name="hifi_could_not_switch_peq_699bf9" formatted="false">"Не удалось переключить PEQ"</string>
+    <string name="hifi_calculated_response_30_hz_20_khz_78c3ff" formatted="false">"РАСЧЁТНАЯ КРИВАЯ · 30 Гц — 20 кГц"</string>
+    <string name="hifi_drag_a_point_frequency_horizontally_gain_vertically_14bce0" formatted="false">"Перетащите точку: частота — по горизонтали, усиление — по вертикали"</string>
+    <string name="hifi_preamp_1f_db_26ebf2" formatted="false">"Предусиление · %+.1f dB"</string>
+    <string name="hifi_preamp_337970" formatted="false">"Предусиление"</string>
+    <string name="hifi_could_not_save_preamp_5bba25" formatted="false">"Не удалось сохранить предусиление"</string>
+    <string name="hifi_bands_7dc115" formatted="false">"Полосы"</string>
+    <string name="hifi_band_78ed8a" formatted="false">"Полоса "</string>
+    <string name="hifi_band_enabled_f6a993" formatted="false">"Полоса включена"</string>
+    <string name="hifi_frequency_8d30a2" formatted="false">"Частота · "</string>
+    <string name="hifi_hz_b35779" formatted="false">" Гц"</string>
+    <string name="hifi_frequency_913df4" formatted="false">"Частота"</string>
+    <string name="hifi_gain_1f_db_30c676" formatted="false">"Усиление · %+.1f dB"</string>
+    <string name="hifi_gain_ef9389" formatted="false">"Усиление"</string>
+    <string name="hifi_filter_type_5f6151" formatted="false">"Тип фильтра"</string>
+    <string name="hifi_could_not_save_peq_parameter_bb97d9" formatted="false">"Не удалось сохранить параметр PEQ"</string>
+    <string name="hifi_back_1a9fb1" formatted="false">"Назад"</string>
+    <string name="hifi_apps_39c4b4" formatted="false">"Приложения"</string>
+    <string name="hifi_done_ef05d5" formatted="false">"Готово"</string>
+    <string name="hifi_app_actions_b740d9" formatted="false">"Действия с приложениями"</string>
+    <string name="hifi_open_1df09d" formatted="false">"Открытая"</string>
+    <string name="hifi_secured_without_a_password_68886d" formatted="false">"Защищённая без пароля"</string>
+    <string name="hifi_secured_22fffa" formatted="false">"Защищённая"</string>
+    <string name="hifi_unsupported_security_476982" formatted="false">"Неподдерживаемая защита"</string>
+    <string name="hifi_5_ghz_b3073d" formatted="false">"5 ГГц"</string>
+    <string name="hifi_2_4_ghz_e58254" formatted="false">"2,4 ГГц"</string>
+    <string name="hifi_connected_2aa307" formatted="false">"Подключено · "</string>
+    <string name="hifi_wi_fi_unavailable_709a6d" formatted="false">"Wi-Fi недоступен"</string>
+    <string name="hifi_cannot_access_wi_fi_networks_check_location_permission_f6e358" formatted="false">"Нет доступа к списку Wi-Fi. Проверьте доступ к местоположению"</string>
+    <string name="hifi_could_not_change_setting_b3a75d" formatted="false">"Не удалось изменить настройку"</string>
+    <string name="hifi_on_4d1d43" formatted="false">"Включено"</string>
+    <string name="hifi_off_20494f" formatted="false">"Выключено"</string>
+    <string name="hifi_display_097fa0" formatted="false">"Дисплей"</string>
+    <string name="hifi_brightness_94b041" formatted="false">"Яркость"</string>
+    <string name="hifi_screen_brightness_b95fd0" formatted="false">"Яркость экрана"</string>
+    <string name="hifi_display_settings_94f991" formatted="false">"Настройки экрана"</string>
+    <string name="hifi_font_size_9f9d63" formatted="false">"Размер шрифта"</string>
+    <string name="hifi_music_on_lock_screen_179650" formatted="false">"Музыка на экране блокировки"</string>
+    <string name="hifi_internal_storage_529616" formatted="false">"Внутренняя память"</string>
+    <string name="hifi_capacity_808c04" formatted="false">"Объём"</string>
+    <string name="hifi_no_data_768485" formatted="false">"Нет данных"</string>
+    <string name="hifi_memory_card_97e490" formatted="false">"Карта памяти"</string>
+    <string name="hifi_unavailable_11a359" formatted="false">"Недоступна"</string>
+    <string name="hifi_manage_a4bba0" formatted="false">"Управление"</string>
+    <string name="hifi_memory_card_and_connection_modes_ec5548" formatted="false">"Карта памяти и режимы подключения"</string>
+    <string name="hifi_system_storage_06231d" formatted="false">"Системное хранилище"</string>
+    <string name="hifi_used_7475b1" formatted="false">"Занято"</string>
+    <string name="hifi_free_e12e9d" formatted="false">"Свободно"</string>
+    <string name="hifi_gib_fd6e58" formatted="false">" ГиБ"</string>
+    <string name="hifi_collection_287491" formatted="false">"Коллекция"</string>
+    <string name="hifi_library_0a20dd" formatted="false">"Медиатека"</string>
+    <string name="hifi_albums_90c141" formatted="false">"Альбомы"</string>
+    <string name="hifi_artists_edcf9d" formatted="false">"Исполнители"</string>
+    <string name="hifi_tracks_042185" formatted="false">"Треки"</string>
+    <string name="hifi_audio_file_e5f035" formatted="false">"Аудиофайл"</string>
+    <string name="hifi_external_player_04b0e5" formatted="false">"Сторонний плеер"</string>
+    <string name="hifi_dac_and_gain_32df18" formatted="false">"ЦАП и усиление"</string>
+    <string name="hifi_dac_mode_4c955c" formatted="false">"Режим ЦАП"</string>
+    <string name="hifi_dsd_filter_022fb5" formatted="false">"Фильтр DSD"</string>
+    <string name="hifi_volume_77e13b" formatted="false">"Громкость"</string>
+    <string name="hifi_media_volume_a642e2" formatted="false">"Громкость мультимедиа"</string>
+    <string name="hifi_initial_dlna_volume_001490" formatted="false">"Начальная громкость DLNA"</string>
+    <string name="hifi_channel_balance_da73b8" formatted="false">"Баланс каналов"</string>
+    <string name="hifi_maximum_volume_12f517" formatted="false">"Максимальная громкость"</string>
+    <string name="hifi_wheel_direction_ea05e9" formatted="false">"Направление ручки"</string>
+    <string name="hifi_volume_wheel_light_29cb04" formatted="false">"Подсветка колеса"</string>
+    <string name="hifi_processing_fd0ecd" formatted="false">"Обработка"</string>
+    <string name="hifi_mqa_decoder_956863" formatted="false">"Декодер MQA"</string>
+    <string name="hifi_equalizer_352978" formatted="false">"Эквалайзер"</string>
+    <string name="hifi_collection_position_de39d8" formatted="false">"Позиция в коллекции"</string>
+    <string name="hifi_play_track_2922b4" formatted="false">"Воспроизвести трек"</string>
+    <string name="hifi_open_artist_dec019" formatted="false">"Открыть артиста"</string>
+    <string name="hifi_open_album_a041aa" formatted="false">"Открыть альбом"</string>
+    <string name="hifi_create_playlist_3315af" formatted="false">"Создать плейлист"</string>
+    <string name="hifi_no_playlists_yet_4ab31c" formatted="false">"Плейлистов пока нет"</string>
+    <string name="hifi_auto_8dca2f" formatted="false">"Авто"</string>
+    <string name="hifi_folders_3005c1" formatted="false">"Папки"</string>
+    <string name="hifi_favorites_e4c1d0" formatted="false">"Избранное"</string>
+    <string name="hifi_playlists_2efea0" formatted="false">"Плейлисты"</string>
+    <string name="hifi_my_music_2a3b5f" formatted="false">"Моё"</string>
+    <string name="hifi_nothing_playing_449c4b" formatted="false">"Ничего не играет"</string>
+    <string name="hifi_no_file_selected_698489" formatted="false">"Файл не выбран"</string>
+    <string name="hifi_output_volume_0d7b5b" formatted="false">"Громкость выхода · "</string>
+    <string name="hifi_file_format_unknown_229fa6" formatted="false">"Формат файла не определён"</string>
+    <string name="hifi_music_a17b24" formatted="false">"МУЗЫКА"</string>
+    <string name="hifi_output_75cd24" formatted="false">"Выход"</string>
+    <string name="hifi_output_volume_e3cb3d" formatted="false">"Громкость выхода"</string>
+    <string name="hifi_scan_library_e78e7a" formatted="false">"Сканировать медиатеку"</string>
+    <string name="hifi_sound_and_connections_5dfc41" formatted="false">"ЗВУК И СВЯЗЬ"</string>
+    <string name="hifi_phone_control_d29960" formatted="false">"Управление с телефона"</string>
+    <string name="hifi_loading_music_fb4dc8" formatted="false">"Загружаем музыку…"</string>
+    <string name="hifi_your_collection_is_empty_0b50f5" formatted="false">"Коллекция пока пуста"</string>
+    <string name="hifi_add_music_304859" formatted="false">"Добавить музыку"</string>
+    <string name="hifi_saved_5ca9e2" formatted="false">"СОХРАНЁННОЕ"</string>
+    <string name="hifi_allow_library_access_41a57f" formatted="false">"Разрешить медиатеку"</string>
+    <string name="hifi_finding_music_124a84" formatted="false">"Ищем музыку…"</string>
+    <string name="hifi_search_this_folder_779ed1" formatted="false">"Поиск в текущей папке"</string>
+    <string name="hifi_search_tracks_2f1cc4" formatted="false">"Поиск по трекам"</string>
+    <string name="hifi_search_albums_3cdca7" formatted="false">"Поиск по альбомам"</string>
+    <string name="hifi_search_artists_91e4c4" formatted="false">"Поиск по исполнителям"</string>
+    <string name="hifi_search_playlists_a27f85" formatted="false">"Поиск по плейлистам"</string>
+    <string name="hifi_search_favorites_5f1545" formatted="false">"Поиск в избранном"</string>
+    <string name="hifi_search_hi_res_91025c" formatted="false">"Поиск по Hi-Res"</string>
+    <string name="hifi_no_results_480fae" formatted="false">"Ничего не найдено"</string>
+    <string name="hifi_found_2a2f47" formatted="false">"Найдено · "</string>
+    <string name="hifi_show_more_c6826c" formatted="false">"Показать ещё"</string>
+    <string name="hifi_library_actions_d30dcc" formatted="false">"Действия медиатеки"</string>
+    <string name="hifi_select_tracks_78c6e8" formatted="false">"Выбрать треки"</string>
+    <string name="hifi_sort_tracks_08759c" formatted="false">"Сортировка треков"</string>
+    <string name="hifi_by_title_ca87c2" formatted="false">"По названию"</string>
+    <string name="hifi_by_artist_fde0d4" formatted="false">"По исполнителю"</string>
+    <string name="hifi_by_album_127fea" formatted="false">"По альбому"</string>
+    <string name="hifi_by_file_date_91771d" formatted="false">"По дате файла"</string>
+    <string name="hifi_all_215816" formatted="false">"Все"</string>
+    <string name="hifi_to_queue_4f8186" formatted="false">"В очередь"</string>
+    <string name="hifi_to_playlist_9a529d" formatted="false">"В плейлист"</string>
+    <string name="hifi_remove_from_list_328e74" formatted="false">"Убрать из списка"</string>
+    <string name="hifi_play_all_a30052" formatted="false">"Воспроизвести всё"</string>
+    <string name="hifi_selected_0a2e3c" formatted="false">"Выбрано · "</string>
+    <string name="hifi_could_not_save_queue_01b0f4" formatted="false">"Не удалось сохранить очередь"</string>
+    <string name="hifi_added_to_queue_76fa97" formatted="false">"Добавлено в очередь · "</string>
+    <string name="hifi_create_a_playlist_first_1f83f8" formatted="false">"Сначала создайте плейлист"</string>
+    <string name="hifi_add_to_playlist_e94c4c" formatted="false">"Добавить в плейлист"</string>
+    <string name="hifi_could_not_save_playlist_0f4416" formatted="false">"Не удалось сохранить плейлист"</string>
+    <string name="hifi_selected_2f3af3" formatted="false">", выбран"</string>
+    <string name="hifi_not_selected_8ebc4c" formatted="false">", не выбран"</string>
+    <string name="hifi_scanning_0b7b69" formatted="false">"Сканирование · "</string>
+    <string name="hifi_scan_music_folder_fa6698" formatted="false">"Сканировать музыкальную папку"</string>
+    <string name="hifi_allow_music_folder_access_8888c5" formatted="false">"Разрешить доступ к музыкальной папке"</string>
+    <string name="hifi_refresh_library_215294" formatted="false">"Обновить медиатеку"</string>
+    <string name="hifi_local_database_677b7e" formatted="false">"Локальная база · "</string>
+    <string name="hifi_music_found_by_android_deb28c" formatted="false">"Музыка, найденная Android · "</string>
+    <string name="hifi_quality_48d0ef" formatted="false">" · качество "</string>
+    <string name="hifi_standard_quality_b27243" formatted="false">"Стандартное качество"</string>
+    <string name="hifi_quality_not_determined_yet_0d8105" formatted="false">"Качество ещё не определено"</string>
+    <string name="hifi_please_wait_the_player_is_starting_c66e4e" formatted="false">"Подождите, плеер загружается"</string>
+    <string name="hifi_bluetooth_visibility_requires_nearby_devices_permission_f91cac" formatted="false">"Видимость Bluetooth требует разрешения на устройства поблизости"</string>
+    <string name="hifi_no_library_access_b7dfe1" formatted="false">"Нет доступа к медиатеке"</string>
+    <string name="hifi_could_not_load_library_f7be0c" formatted="false">"Не удалось загрузить медиатеку"</string>
+    <string name="hifi_no_music_found_yet_68b932" formatted="false">"Музыка пока не найдена"</string>
+    <string name="hifi_scan_the_library_885180" formatted="false">"Сканировать медиатеку?"</string>
+    <string name="hifi_hi_fi_control_will_prepare_tags_quality_information_and_artwork_f_a44ff3" formatted="false">"Hi-Fi Control подготовит теги, качество и обложки музыки из памяти плеера и с microSD."</string>
+    <string name="hifi_scan_75168b" formatted="false">"Сканировать"</string>
+    <string name="hifi_later_7996f7" formatted="false">"Позже"</string>
+    <string name="hifi_library_scan_ad8b51" formatted="false">"Сканирование медиатеки"</string>
+    <string name="hifi_updating_library_b6d2c8" formatted="false">"Обновляем медиатеку…"</string>
+    <string name="hifi_scan_complete_4c1810" formatted="false">"Сканирование завершено"</string>
+    <string name="hifi_scanning_3839a1" formatted="false">"Идёт сканирование"</string>
+    <string name="hifi_of_e029cc" formatted="false">" из "</string>
+    <string name="hifi_tracks_scanned_575667" formatted="false">"\nПросканировано треков: "</string>
+    <string name="hifi_scan_incomplete_23612f" formatted="false">"Сканирование не завершено: "</string>
+    <string name="hifi_refresh_list_163a01" formatted="false">"Обновить список"</string>
+    <string name="hifi_do_not_set_6058dd" formatted="false">"Не задавать"</string>
+    <string name="hifi_applied_before_the_first_playback_on_a_new_output_if_the_device_s_a552dc" formatted="false">"Применяется перед первым воспроизведением на новом выходе, если устройство поддерживает регулировку громкости."</string>
+    <string name="hifi_save_b4d30c" formatted="false">"Сохранить"</string>
+    <string name="hifi_searching_for_devices_0e6462" formatted="false">"Поиск устройств…"</string>
+    <string name="hifi_the_player_is_still_starting_911557" formatted="false">"Плеер ещё запускается"</string>
+    <string name="hifi_no_devices_found_84854d" formatted="false">"Устройства не найдены"</string>
+    <string name="hifi_no_other_devices_d1ae00" formatted="false">"Других устройств нет"</string>
+    <string name="hifi_search_failed_4d688f" formatted="false">"Поиск не удался: "</string>
+    <string name="hifi_track_1592e7" formatted="false">"Трек "</string>
+    <string name="hifi_queue_dc2332" formatted="false">"Очередь · "</string>
+    <string name="hifi_source_56e469" formatted="false">"Источник"</string>
+    <string name="hifi_open_source_app_37920a" formatted="false">"Открыть приложение-источник"</string>
+    <string name="hifi_cayin_audio_path_597450" formatted="false">"Аудиотракт Cayin"</string>
+    <string name="hifi_could_not_open_player_e42fac" formatted="false">"Не удалось открыть плеер"</string>
+    <string name="hifi_lyrics_94172b" formatted="false">"Текст песни"</string>
+    <string name="hifi_reading_lyrics_ce5057" formatted="false">"Читаем текст…"</string>
+    <string name="hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6" formatted="false">"Для этого трека нет встроенного текста или файла .lrc рядом с ним."</string>
+    <string name="hifi_track_not_found_in_library_d29bbe" formatted="false">"Трек не найден в медиатеке"</string>
+    <string name="hifi_library_is_still_loading_61de83" formatted="false">"Медиатека ещё загружается"</string>
+    <string name="hifi_artist_albums_77cad9" formatted="false">"Альбомы исполнителя"</string>
+    <string name="hifi_tracks_fa2c44" formatted="false">"Треки · "</string>
+    <string name="hifi_move_af45ec" formatted="false">"Переместить"</string>
+    <string name="hifi_finish_editing_fcd769" formatted="false">"Завершить редактирование"</string>
+    <string name="hifi_edit_queue_9e0b19" formatted="false">"Редактировать очередь"</string>
+    <string name="hifi_queue_cb297d" formatted="false">"Очередь"</string>
+    <string name="hifi_loading_list_f77d38" formatted="false">"Загружаем список…"</string>
+    <string name="hifi_the_list_is_empty_choose_music_from_the_library_56a3e7" formatted="false">"Список пуст. Выберите музыку в медиатеке."</string>
+    <string name="hifi_open_library_7b792d" formatted="false">"Открыть медиатеку"</string>
+    <string name="hifi_track_actions_f1af62" formatted="false">"Действия с треком "</string>
+    <string name="hifi_play_next_9b682e" formatted="false">"Играть следующим"</string>
+    <string name="hifi_add_to_end_7af741" formatted="false">"Добавить в конец"</string>
+    <string name="hifi_remove_from_favorites_334c32" formatted="false">"Убрать из избранного"</string>
+    <string name="hifi_remove_from_playlist_8e7a26" formatted="false">"Убрать из плейлиста"</string>
+    <string name="hifi_move_up_one_position_65872a" formatted="false">"На одну позицию выше"</string>
+    <string name="hifi_move_down_one_position_4f5077" formatted="false">"На одну позицию ниже"</string>
+    <string name="hifi_move_to_position_d82310" formatted="false">"Переместить на позицию…"</string>
+    <string name="hifi_remove_from_queue_1063db" formatted="false">"Убрать из очереди"</string>
+    <string name="hifi_open_folder_cfbf34" formatted="false">"Открыть папку"</string>
+    <string name="hifi_file_information_b36b5b" formatted="false">"Сведения о файле"</string>
+    <string name="hifi_add_to_favorites_2a6b5f" formatted="false">"Добавить в избранное"</string>
+    <string name="hifi_could_not_save_changes_9225d5" formatted="false">"Не удалось сохранить изменения"</string>
+    <string name="hifi_create_playlist_7a0943" formatted="false">"Создать плейлист…"</string>
+    <string name="hifi_added_to_2152aa" formatted="false">"Добавлено в «"</string>
+    <string name="hifi_track_already_in_241086" formatted="false">"Трек уже есть в «"</string>
+    <string name="hifi_new_playlist_38aa13" formatted="false">"Новый плейлист"</string>
+    <string name="hifi_rename_playlist_c26218" formatted="false">"Переименовать плейлист"</string>
+    <string name="hifi_playlist_name_717012" formatted="false">"Название плейлиста"</string>
+    <string name="hifi_enter_a_name_bce24a" formatted="false">"Введите название"</string>
+    <string name="hifi_a_playlist_with_this_name_already_exists_541f8f" formatted="false">"Плейлист с таким названием уже есть"</string>
+    <string name="hifi_playlist_actions_bac405" formatted="false">"Действия с плейлистом"</string>
+    <string name="hifi_rename_194306" formatted="false">"Переименовать"</string>
+    <string name="hifi_delete_playlist_1dd775" formatted="false">"Удалить плейлист"</string>
+    <string name="hifi_delete_e5e1e8" formatted="false">"Удалить «"</string>
+    <string name="hifi_music_files_will_be_kept_29a886" formatted="false">"Музыкальные файлы сохранятся."</string>
+    <string name="hifi_delete_be99b1" formatted="false">"Удалить"</string>
+    <string name="hifi_tap_the_heart_on_the_now_playing_screen_f4d56a" formatted="false">"Нажмите сердечко на экране «Сейчас играет»"</string>
+    <string name="hifi_add_a_track_using_the_menu_fbe40c" formatted="false">"Добавьте трек через меню ⋮"</string>
+    <string name="hifi_change_order_93f7d7" formatted="false">"Изменить порядок"</string>
+    <string name="hifi_the_list_has_changed_abfc98" formatted="false">"Список изменился"</string>
+    <string name="hifi_could_not_save_order_4aa9e3" formatted="false">"Не удалось сохранить порядок"</string>
+    <string name="hifi_close_a7a403" formatted="false">"Закрыть"</string>
+    <string name="hifi_added_to_play_next_4f5d66" formatted="false">"Добавлено следующим"</string>
+    <string name="hifi_added_to_end_of_queue_faead3" formatted="false">"Добавлено в конец очереди"</string>
+    <string name="hifi_queue_changed_open_the_track_menu_again_49b647" formatted="false">"Очередь изменилась. Откройте меню трека ещё раз"</string>
+    <string name="hifi_from_1_to_32cf10" formatted="false">"От 1 до "</string>
+    <string name="hifi_queue_position_672c7b" formatted="false">"Позиция в очереди"</string>
+    <string name="hifi_enter_a_number_from_1_to_ac86ee" formatted="false">"Введите число от 1 до "</string>
+    <string name="hifi_reading_metadata_238120" formatted="false">"Чтение метаданных…"</string>
+    <string name="hifi_title_0918b4" formatted="false">"Название"</string>
+    <string name="hifi_artist_e639ea" formatted="false">"Артист"</string>
+    <string name="hifi_album_0928b8" formatted="false">"Альбом"</string>
+    <string name="hifi_album_artist_96731d" formatted="false">"Артист альбома"</string>
+    <string name="hifi_composer_83eca7" formatted="false">"Композитор"</string>
+    <string name="hifi_genre_d33df1" formatted="false">"Жанр"</string>
+    <string name="hifi_year_d3b043" formatted="false">"Год"</string>
+    <string name="hifi_track_number_a33f3e" formatted="false">"Номер трека"</string>
+    <string name="hifi_disc_cd9bad" formatted="false">"Диск"</string>
+    <string name="hifi_file_f24245" formatted="false">"Файл"</string>
+    <string name="hifi_format_63fdd9" formatted="false">"Формат"</string>
+    <string name="hifi_type_d4a679" formatted="false">"Тип"</string>
+    <string name="hifi_duration_2a3260" formatted="false">"Длительность"</string>
+    <string name="hifi_bitrate_2d4b7f" formatted="false">"Битрейт"</string>
+    <string name="hifi_kbps_a662c5" formatted="false">" кбит/с"</string>
+    <string name="hifi_size_572095" formatted="false">"Размер"</string>
+    <string name="hifi_location_a70a9f" formatted="false">"Расположение"</string>
+    <string name="hifi_queue_changed_open_the_track_list_again_76d14a" formatted="false">"Очередь изменилась. Откройте список треков ещё раз"</string>
+    <string name="hifi_choose_a_music_folder_in_internal_storage_or_on_microsd_d91441" formatted="false">"Выберите папку с музыкой во внутренней памяти или на microSD."</string>
+    <string name="hifi_choose_folder_88d4b0" formatted="false">"Выбрать папку"</string>
+    <string name="hifi_music_folder_963432" formatted="false">"Музыкальная папка"</string>
+    <string name="hifi_change_folder_ca85f0" formatted="false">"Сменить папку"</string>
+    <string name="hifi_configure_app_list_5ccd94" formatted="false">"Настроить список приложений"</string>
+    <string name="hifi_unpin_fa230b" formatted="false">"Открепить "</string>
+    <string name="hifi_pin_play_store_6ff1c5" formatted="false">"Закрепить Play Маркет"</string>
+    <string name="hifi_unpin_9fb423" formatted="false">"Открепить"</string>
+    <string name="hifi_pin_340e3c" formatted="false">"Закрепить"</string>
+    <string name="hifi_app_info_eca626" formatted="false">"О приложении"</string>
+    <string name="hifi_uninstall_app_24f01b" formatted="false">"Удалить приложение…"</string>
+    <string name="hifi_android_could_not_open_app_management_d2b840" formatted="false">"Android не открыл управление приложением"</string>
+    <string name="hifi_playback_5c7cfc" formatted="false">"Воспроизведение"</string>
+    <string name="hifi_player_dff16f" formatted="false">"Плеер"</string>
+    <string name="hifi_playback_time_ec5d22" formatted="false">"Время воспроизведения"</string>
+    <string name="hifi_remaining_3ea454" formatted="false">"Оставшееся"</string>
+    <string name="hifi_elapsed_10a391" formatted="false">"Прошедшее"</string>
+    <string name="hifi_allow_hi_fi_control_to_access_android_notifications_d9f806" formatted="false">"Разрешите Hi‑Fi Control доступ к уведомлениям Android, "</string>
+    <string name="hifi_to_see_the_current_track_and_control_playback_from_the_launcher_675e96" formatted="false">"чтобы видеть текущий трек и управлять воспроизведением из оболочки."</string>
+    <string name="hifi_open_access_settings_bb773c" formatted="false">"Открыть настройки доступа"</string>
+    <string name="hifi_notification_access_46aaf3" formatted="false">"Доступ к уведомлениям"</string>
+    <string name="hifi_enabled_0b8162" formatted="false">"Включён"</string>
+    <string name="hifi_in_mini_player_e1a21e" formatted="false">"В мини‑плеере"</string>
+    <string name="hifi_waiting_for_playback_19f47a" formatted="false">"Ожидает воспроизведения"</string>
+    <string name="hifi_media_session_active_c6f14b" formatted="false">"Медиасессия активна"</string>
+    <string name="hifi_installed_0a7f05" formatted="false">"Установлен"</string>
+    <string name="hifi_could_not_open_app_61f147" formatted="false">"Не удалось открыть приложение"</string>
+    <string name="hifi_visible_apps_a8fec8" formatted="false">"Приложения на экране"</string>
+    <string name="hifi_off_3c151f" formatted="false">"Выкл."</string>
+    <string name="hifi_on_e27b7a" formatted="false">"Вкл."</string>
+    <string name="hifi_no_access_28e033" formatted="false">"Нет доступа"</string>
+    <string name="hifi_audio_receiver_214cf9" formatted="false">"Приём звука"</string>
+    <string name="hifi_audio_transmitter_0992b8" formatted="false">"Передача звука"</string>
+    <string name="hifi_waiting_for_bluetooth_99cf3f" formatted="false">"Ожидает Bluetooth"</string>
+    <string name="hifi_built_in_a6a384" formatted="false">"Встроенный"</string>
+    <string name="hifi_screen_c06234" formatted="false">"Экран"</string>
+    <string name="hifi_auto_by_sample_rate_c56294" formatted="false">"Авто по частоте"</string>
+    <string name="hifi_fixed_color_64f880" formatted="false">"Фиксированный цвет"</string>
+    <string name="hifi_light_mode_0bf899" formatted="false">"Режим подсветки"</string>
+    <string name="hifi_light_color_06984c" formatted="false">"Цвет подсветки"</string>
+    <string name="hifi_custom_rgb_da0249" formatted="false">"Свой RGB · "</string>
+    <string name="hifi_custom_rgb_683a71" formatted="false">"Свой RGB…"</string>
+    <string name="hifi_custom_rgb_color_c95671" formatted="false">"Свой цвет RGB"</string>
+    <string name="hifi_apply_e15f96" formatted="false">"Применить"</string>
+    <string name="hifi_for_black_select_off_e000ab" formatted="false">"Для чёрного выберите режим «Выкл.»"</string>
+    <string name="hifi_enter_six_hex_digits_775853" formatted="false">"Введите шесть цифр HEX"</string>
+    <string name="hifi_could_not_change_wheel_light_check_root_access_in_magisk_d1bb06" formatted="false">"Не удалось изменить подсветку. Проверьте доступ Root в Magisk."</string>
+    <string name="hifi_storage_f8f371" formatted="false">"Хранилище"</string>
+    <string name="hifi_switching_1cdccb" formatted="false">"Переключение…"</string>
+    <string name="hifi_connected_to_mac_d74f5d" formatted="false">"Подключена к Mac"</string>
+    <string name="hifi_available_to_player_ef28f5" formatted="false">"Доступна плееру"</string>
+    <string name="hifi_recovery_needed_3051c8" formatted="false">"Нужно восстановить"</string>
+    <string name="hifi_no_card_3f6285" formatted="false">"Нет карты"</string>
+    <string name="hifi_not_mounted_8a83e7" formatted="false">"Не подключена"</string>
+    <string name="hifi_checking_638f80" formatted="false">"Проверка…"</string>
+    <string name="hifi_allow_root_for_hi_fi_control_in_magisk_to_use_this_mode_30c53f" formatted="false">"Для этого режима разрешите Root для Hi-Fi Control в Magisk"</string>
+    <string name="hifi_connect_the_player_to_your_mac_over_usb_dc61d9" formatted="false">"Подключите плеер к Mac по USB"</string>
+    <string name="hifi_could_not_unmount_the_card_close_apps_using_microsd_a00ba9" formatted="false">"Не удалось отключить карту от плеера. Закройте приложения, использующие microSD"</string>
+    <string name="hifi_microsd_unavailable_3ff87c" formatted="false">"Карта microSD недоступна"</string>
+    <string name="hifi_check_and_return_the_card_to_the_player_first_37b109" formatted="false">"Сначала проверьте и верните карту плееру"</string>
+    <string name="hifi_usb_mass_storage_is_unavailable_on_this_device_or_firmware_d8bcfc" formatted="false">"USB Mass Storage недоступен на этом устройстве или прошивке"</string>
+    <string name="hifi_could_not_select_usb_mode_fb5495" formatted="false">"Не удалось выбрать режим USB"</string>
+    <string name="hifi_exit_usb_dac_mode_first_d71dd5" formatted="false">"Сначала выйдите из режима USB-ЦАП"</string>
+    <string name="hifi_return_the_memory_card_to_the_player_first_a3b57c" formatted="false">"Сначала верните карту памяти плееру"</string>
+    <string name="hifi_could_not_select_usb_port_mode_0ce4d3" formatted="false">"Не удалось выбрать режим USB-порта"</string>
+    <string name="hifi_could_not_switch_usb_debugging_c29a09" formatted="false">"Не удалось переключить отладку по USB"</string>
+    <string name="hifi_the_player_could_not_apply_usb_mode_d13945" formatted="false">"Плеер не смог применить режим USB"</string>
+    <string name="hifi_android_could_not_mount_the_card_check_its_state_481636" formatted="false">"Android не смог подключить карту. Проверьте её состояние"</string>
+    <string name="hifi_switching_is_taking_too_long_check_usb_status_a3d9c1" formatted="false">"Переключение затянулось. Проверьте состояние USB"</string>
+    <string name="hifi_could_not_switch_usb_mode_2a70d4" formatted="false">"Не удалось переключить режим USB ("</string>
+    <string name="hifi_could_not_read_usb_state_5fd2e8" formatted="false">"Не удалось прочитать состояние USB"</string>
+    <string name="hifi_file_transfer_11a848" formatted="false">"Передача файлов"</string>
+    <string name="hifi_usb_dac_with_charging_ed0e96" formatted="false">"USB-ЦАП с зарядкой"</string>
+    <string name="hifi_usb_dac_without_charging_55b0f8" formatted="false">"USB-ЦАП без зарядки"</string>
+    <string name="hifi_no_data_transfer_91bc79" formatted="false">"Без передачи данных"</string>
+    <string name="hifi_usb_mode_68ff4b" formatted="false">"Режим USB"</string>
+    <string name="hifi_device_dba20a" formatted="false">"Устройство"</string>
+    <string name="hifi_usb_port_mode_d5e9a8" formatted="false">"Работа USB-порта"</string>
+    <string name="hifi_return_card_to_player_666e5b" formatted="false">"Вернуть карту плееру"</string>
+    <string name="hifi_eject_musiccard_in_finder_on_your_mac_first_to_finish_writing_fil_1cb814" formatted="false">"Сначала извлеките MusicCard в Finder на Mac, чтобы завершить запись файлов."</string>
+    <string name="hifi_card_ejected_return_c2c151" formatted="false">"Карта извлечена — вернуть"</string>
+    <string name="hifi_battery_4ce398" formatted="false">"Батарея"</string>
+    <string name="hifi_this_wi_fi_security_type_is_not_supported_yet_cac689" formatted="false">"Этот тип защиты Wi-Fi пока не поддерживается"</string>
+    <string name="hifi_connect_to_this_network_06c237" formatted="false">"Подключиться к этой сети?"</string>
+    <string name="hifi_connect_3af435" formatted="false">"Подключить"</string>
+    <string name="hifi_wi_fi_password_f0eada" formatted="false">"Пароль Wi-Fi"</string>
+    <string name="hifi_password_must_contain_at_least_8_characters_1ecabc" formatted="false">"Пароль должен содержать не меньше 8 символов"</string>
+    <string name="hifi_could_not_connect_to_network_e01b58" formatted="false">"Не удалось подключиться к сети"</string>
+    <string name="hifi_bluetooth_is_unavailable_on_this_device_6b5a76" formatted="false">"Bluetooth недоступен на этом устройстве"</string>
+    <string name="hifi_allow_bluetooth_access_8e811d" formatted="false">"Разрешить доступ к Bluetooth"</string>
+    <string name="hifi_could_not_start_bluetooth_discovery_9a75ec" formatted="false">"Не удалось начать поиск Bluetooth"</string>
+    <string name="hifi_bluetooth_discovery_is_not_permitted_81f92e" formatted="false">"Не разрешён поиск Bluetooth"</string>
+    <string name="hifi_device_paired_connecting_its_audio_profile_from_the_launcher_is_n_a6e18e" formatted="false">"Устройство сопряжено. Подключение аудиопрофиля из лаунчера пока не поддерживается."</string>
+    <string name="hifi_start_pairing_accac4" formatted="false">"Начать сопряжение?"</string>
+    <string name="hifi_pair_a16229" formatted="false">"Сопрячь"</string>
+    <string name="hifi_could_not_start_pairing_7c1b2f" formatted="false">"Не удалось начать сопряжение"</string>
+    <string name="hifi_no_pairing_permission_2cfd42" formatted="false">"Нет доступа к сопряжению"</string>
+    <string name="hifi_cannot_access_bluetooth_device_ff417d" formatted="false">"Нет доступа к устройству Bluetooth"</string>
+    <string name="hifi_bluetooth_mode_305e05" formatted="false">"Режим Bluetooth"</string>
+    <string name="hifi_restart_bluetooth_c91222" formatted="false">"Перезапустить Bluetooth?"</string>
+    <string name="hifi_current_connections_will_be_interrupted_while_switching_modes_0b32c7" formatted="false">"Текущие соединения прервутся на время переключения режима."</string>
+    <string name="hifi_switch_6c5a2b" formatted="false">"Переключить"</string>
+    <string name="hifi_could_not_change_bluetooth_mode_08e0d0" formatted="false">"Не удалось изменить режим Bluetooth"</string>
+    <string name="hifi_could_not_enable_bluetooth_visibility_376656" formatted="false">"Не удалось включить видимость Bluetooth"</string>
+    <string name="hifi_could_not_switch_bluetooth_c3060b" formatted="false">"Не удалось переключить Bluetooth"</string>
+    <string name="hifi_bluetooth_did_not_reach_the_requested_state_e72a90" formatted="false">"Bluetooth не перешёл в нужное состояние"</string>
+    <string name="hifi_audio_path_f6fa2a" formatted="false">"Аудиотракт"</string>
+    <string name="hifi_counterclockwise_f827dc" formatted="false">"Против часовой"</string>
+    <string name="hifi_clockwise_aea6e5" formatted="false">"По часовой"</string>
+    <string name="hifi_disabled_5a577d" formatted="false">"Выключен"</string>
+    <string name="hifi_clockwise_5f5705" formatted="false">"По часовой стрелке"</string>
+    <string name="hifi_counterclockwise_f7d4e0" formatted="false">"Против часовой стрелки"</string>
+    <string name="hifi_allow_root_for_hi_fi_control_in_magisk_to_change_hardware_setting_d583c3" formatted="false">"Для аппаратных параметров разрешите Root для Hi-Fi Launcher в Magisk"</string>
+    <string name="hifi_could_not_apply_parameter_58ee5b" formatted="false">"Не удалось применить параметр: "</string>
+    <string name="hifi_allow_changes_to_system_settings_c5ba4e" formatted="false">"Разрешите изменение системных настроек"</string>
+    <string name="hifi_allow_modifying_system_settings_c84fd5" formatted="false">"Разрешить изменение системных настроек"</string>
+    <string name="hifi_could_not_save_peq_band_79559c" formatted="false">"Не удалось сохранить полосу PEQ"</string>
+    <string name="hifi_exact_band_values_89483e" formatted="false">"Точные значения полосы"</string>
+    <string name="hifi_frequency_hz_30_20000_4aac10" formatted="false">"Частота, Гц · 30–20000"</string>
+    <string name="hifi_gain_db_9_9_d156b4" formatted="false">"Усиление, dB · −9…+9"</string>
+    <string name="hifi_filter_type_abf410" formatted="false">"Тип фильтра · "</string>
+    <string name="hifi_check_the_frequency_q_and_gain_ranges_ef18ae" formatted="false">"Проверьте диапазоны частоты, Q и усиления"</string>
+    <string name="hifi_could_not_open_this_settings_section_f948a0" formatted="false">"Не удалось открыть этот раздел настроек"</string>
+    <string name="hifi_close_search_28b28d" formatted="false">"Закрыть поиск"</string>
+    <string name="hifi_search_library_d844f2" formatted="false">"Поиск в медиатеке"</string>
+    <string name="hifi_open_357df1" formatted="false">"Открыть "</string>
+    <string name="hifi_seek_backward_d8cd4f" formatted="false">"Перемотать назад"</string>
+    <string name="hifi_playback_position_483ce8" formatted="false">"Позиция воспроизведения"</string>
+    <string name="hifi_playback_progress_3178ab" formatted="false">"Прогресс воспроизведения"</string>
+    <string name="hifi_shuffle_on_dbfc1e" formatted="false">"Случайный порядок включён"</string>
+    <string name="hifi_shuffle_off_baf3cc" formatted="false">"Случайный порядок выключен"</string>
+    <string name="hifi_last_track_a8fac9" formatted="false">"Последний трек"</string>
+    <string name="hifi_remaining_d92330" formatted="false">"Осталось "</string>
+    <string name="hifi_duration_7c1cce" formatted="false">"Длительность "</string>
+    <string name="hifi_folder_access_was_not_saved_deade4" formatted="false">"Доступ к папке не сохранён"</string>
+    <string name="hifi_could_not_read_folder_cfc33e" formatted="false">"Не удалось прочитать папку"</string>
+    <string name="hifi_could_not_switch_wi_fi_4e2cc5" formatted="false">"Не удалось переключить Wi-Fi"</string>
+    <string name="hifi_wi_fi_did_not_reach_the_requested_state_219592" formatted="false">"Wi-Fi не перешёл в нужное состояние"</string>
+    <string name="hifi_ac_adapter_11d3e8" formatted="false">"Сетевой адаптер"</string>
+    <string name="hifi_wireless_charging_e0f54c" formatted="false">"Беспроводная зарядка"</string>
+    <string name="hifi_on_battery_1b1b67" formatted="false">"От батареи"</string>
+    <string name="hifi_external_power_e9af00" formatted="false">"Внешнее питание"</string>
+    <string name="hifi_charging_f14ddc" formatted="false">"Заряжается"</string>
+    <string name="hifi_charged_51224f" formatted="false">"Заряжена"</string>
+    <string name="hifi_discharging_a36c90" formatted="false">"Разряжается"</string>
+    <string name="hifi_charging_paused_16c346" formatted="false">"Пауза зарядки"</string>
+    <string name="hifi_connection_ab71af" formatted="false">"Подключение"</string>
+    <string name="hifi_connect_to_cayin_from_hi_fi_control_on_a_paired_phone_51807c" formatted="false">"Подключитесь к Cayin из Hi-Fi Control на сопряжённом телефоне."</string>
+    <string name="hifi_this_device_does_not_support_dlna_volume_control_f2dbbf" formatted="false">"WiiM не поддерживает громкость DLNA"</string>
+    <string name="hifi_folder_contents_573729" formatted="false">"Содержимое папки · "</string>
+    <string name="hifi_music_folder_actions_2f792b" formatted="false">"Действия с музыкальной папкой"</string>
+    <string name="hifi_no_accessible_audio_files_in_this_folder_523de3" formatted="false">"В папке нет доступных аудиофайлов."</string>
+    <string name="hifi_show_more_2b95a0" formatted="false">"Показать ещё · "</string>
+    <string name="hifi_current_network_249f47" formatted="false">"Текущая сеть"</string>
+    <string name="hifi_available_networks_28b73a" formatted="false">"Доступные сети"</string>
+    <string name="hifi_searching_for_networks_7fa81c" formatted="false">"Поиск сетей…"</string>
+    <string name="hifi_refresh_network_list_384dca" formatted="false">"Обновить список сетей"</string>
+    <string name="hifi_queue_is_too_long_d0cebb" formatted="false">"Слишком длинная очередь"</string>
+    <string name="hifi_invalid_queue_format_0ed44e" formatted="false">"Неверный формат очереди"</string>
+    <string name="hifi_invalid_queue_size_6de399" formatted="false">"Неверный размер очереди"</string>
+    <string name="hifi_indicator_284bb3" formatted="false">"Индикатор"</string>
+    <string name="hifi_mode_3f53fb" formatted="false">"Режим"</string>
+    <string name="hifi_color_92ab62" formatted="false">"Цвет"</string>
+    <string name="hifi_the_color_follows_sample_rate_stock_charging_indication_takes_pri_0e57eb" formatted="false">"Цвет зависит от частоты дискретизации. При зарядке работает штатная индикация."</string>
+    <string name="hifi_connect_cayin_to_wi_fi_baa5d0" formatted="false">"Подключите Cayin к Wi-Fi"</string>
+    <string name="hifi_dlna_player_68730c" formatted="false">"DLNA-плеер"</string>
+    <string name="hifi_mini_player_source_c16871" formatted="false">"Источник мини-плеера"</string>
+    <string name="hifi_connections_b17160" formatted="false">"Связь"</string>
+    <string name="hifi_system_and_storage_eab948" formatted="false">"Система и память"</string>
+    <string name="hifi_about_player_8be333" formatted="false">"О плеере"</string>
+    <string name="hifi_permissions_fb3794" formatted="false">"Разрешения"</string>
+    <string name="hifi_all_android_settings_87b426" formatted="false">"Все настройки Android"</string>
+    <string name="hifi_source_actions_6e5dd0" formatted="false">"Действия с источником"</string>
+    <string name="hifi_swipe_up_ba4d5b" formatted="false">"↑  Смахните вверх"</string>
+    <string name="hifi_unlock_c57a3d" formatted="false">"Разблокировать"</string>
+    <string name="hifi_now_playing_a94943" formatted="false">"Сейчас играет"</string>
+    <string name="hifi_collapse_player_7eb633" formatted="false">"Свернуть плеер"</string>
+    <string name="hifi_playback_queue_af7b07" formatted="false">"Список воспроизведения"</string>
+    <string name="hifi_charge_1b4734" formatted="false">"Заряд"</string>
+    <string name="hifi_battery_level_569598" formatted="false">"Уровень заряда"</string>
+    <string name="hifi_power_9418b4" formatted="false">"Питание"</string>
+    <string name="hifi_status_ca285d" formatted="false">"Состояние"</string>
+    <string name="hifi_music_playback_5317cf" formatted="false">"Воспроизведение музыки"</string>
+    <string name="hifi_playback_error_b3ddb9" formatted="false">"Ошибка воспроизведения ("</string>
+    <string name="hifi_could_not_open_file_550957" formatted="false">"Не удалось открыть файл: "</string>
+    <string name="hifi_dlna_only_flac_is_currently_supported_d877b1" formatted="false">"DLNA: пока поддерживается только FLAC"</string>
+    <string name="hifi_play_0f8935" formatted="false">"Играть"</string>
+    <string name="hifi_next_ea58bb" formatted="false">"Дальше"</string>
+    <string name="hifi_another_player_is_using_the_audio_output_eb25f6" formatted="false">"Другой плеер удерживает аудиовыход"</string>
+    <string name="hifi_notification_1a3cc6" formatted="false">"Уведомление"</string>
+    <string name="hifi_usb_debugging_0abb3a" formatted="false">"Отладка по USB"</string>
+    <string name="hifi_enabled_4b043d" formatted="false">"Включена"</string>
+    <string name="hifi_disabled_1e4b68" formatted="false">"Выключена"</string>
+    <string name="hifi_turning_off_debugging_will_disconnect_adb_from_the_computer_you_c_0ff64f" formatted="false">"При выключении отладки соединение ADB с компьютером прервётся. Включить её снова можно здесь, на плеере."</string>
+    <string name="hifi_memory_card_over_usb_7f5b50" formatted="false">"Карта памяти через USB"</string>
+    <string name="hifi_recovery_required_4fa014" formatted="false">"Требуется восстановление"</string>
+    <string name="hifi_no_card_inserted_dcf6a4" formatted="false">"Карта не вставлена"</string>
+    <string name="hifi_card_not_mounted_aea771" formatted="false">"Карта не подключена"</string>
+    <string name="hifi_mac_access_51eeb0" formatted="false">"Доступ с Mac"</string>
+    <string name="hifi_read_and_write_e8cffe" formatted="false">"Чтение и запись"</string>
+    <string name="hifi_the_card_is_unavailable_to_the_player_and_music_apps_in_this_mode_25ca28" formatted="false">"В этом режиме карта недоступна плееру и музыкальным приложениям. Перед возвратом нажмите «Извлечь» на Mac. При обрыве USB потребуется вручную вернуть карту."</string>
+    <string name="hifi_please_wait_switching_usb_mode_0751d1" formatted="false">"Подождите, меняем режим USB"</string>
+    <string name="hifi_check_and_return_card_95ccf8" formatted="false">"Проверить и вернуть карту"</string>
+    <string name="hifi_after_usb_disconnect_668b90" formatted="false">"После обрыва USB"</string>
+    <string name="hifi_connect_card_to_mac_4a7001" formatted="false">"Подключить карту к Mac"</string>
+    <string name="hifi_after_copying_files_168e78" formatted="false">"После копирования файлов"</string>
+    <string name="hifi_other_mode_4645c3" formatted="false">"Другой режим"</string>
+    <string name="hifi_android_settings_apps_15a4d9" formatted="false">"Настройки Android → Приложения"</string>
+    <string name="hifi_permissions_and_installed_app_management_647545" formatted="false">"Разрешения и управление установленными приложениями"</string>
+    <string name="hifi_show_in_list_13f75d" formatted="false">"Показывать в списке"</string>
+    <string name="hifi_unknown_mode_a0f99d" formatted="false">"Неизвестный режим"</string>
+    <string name="hifi_open_a_playlist_958be0" formatted="false">"Откройте плейлист"</string>
+    <string name="hifi_unknown_action_a19ba9" formatted="false">"Неизвестное действие"</string>
+    <string name="hifi_could_not_perform_action_on_player_42d602" formatted="false">"Не удалось выполнить действие на плеере"</string>
+    <string name="hifi_section_unavailable_77e9bd" formatted="false">"Раздел недоступен"</string>
+    <string name="hifi_recent_f4edea" formatted="false">"Недавние"</string>
+    <string name="hifi_frequently_played_c5a7e8" formatted="false">"Часто слушаю"</string>
+    <string name="hifi_search_180f58" formatted="false">"Поиск"</string>
+    <string name="hifi_playlist_77f9db" formatted="false">"Плейлист"</string>
+    <string name="hifi_the_list_has_already_changed_768817" formatted="false">"Список уже изменился"</string>
+    <string name="hifi_item_no_longer_available_b8362c" formatted="false">"Элемент больше недоступен"</string>
+    <string name="hifi_choose_a_track_e1c1db" formatted="false">"Выберите трек"</string>
+    <string name="hifi_no_tracks_in_this_list_bc55fb" formatted="false">"В списке нет треков"</string>
+    <string name="hifi_playlist_no_longer_available_7a1859" formatted="false">"Плейлист больше недоступен"</string>
+    <string name="hifi_enter_a_name_of_up_to_80_characters_18fcb0" formatted="false">"Введите название до 80 символов"</string>
+    <string name="hifi_queue_already_changed_or_action_unavailable_130dd3" formatted="false">"Очередь уже изменилась или действие недоступно"</string>
+    <string name="hifi_connection_closed_f60fc9" formatted="false">"Соединение закрыто"</string>
+    <string name="hifi_untitled_f5db3a" formatted="false">"Без названия"</string>
+    <string name="hifi_track_actions_f37454" formatted="false">"Действия с треком"</string>
+    <string name="hifi_yellow_faf8c4" formatted="false">"Жёлтый"</string>
+    <string name="hifi_green_a4bb19" formatted="false">"Зелёный"</string>
+    <string name="hifi_blue_66d12f" formatted="false">"Синий"</string>
+    <string name="hifi_white_a024a9" formatted="false">"Белый"</string>
+    <string name="hifi_purple_4aed2c" formatted="false">"Фиолетовый"</string>
+    <string name="hifi_turquoise_1174a3" formatted="false">"Бирюзовый"</string>
+    <string name="hifi_albums_771f50" formatted="false">"Альбомы · "</string>
+    <string name="hifi_collapse_album_8ded5c" formatted="false">"Свернуть альбом "</string>
+    <string name="hifi_expand_album_82a62a" formatted="false">"Раскрыть альбом "</string>
+    <string name="hifi_current_track_actions_19559f" formatted="false">"Действия с текущим треком"</string>
+    <string name="hifi_open_artist_albums_and_current_album_tracks_5a3def" formatted="false">"Открыть альбомы исполнителя и треки альбома"</string>
+    <string name="hifi_audio_mode_b5f673" formatted="false">"Режим аудио"</string>
+    <string name="hifi_paired_devices_4955f4" formatted="false">"Сопряжённые устройства"</string>
+    <string name="hifi_paired_948d8b" formatted="false">"Сопряжено"</string>
+    <string name="hifi_available_devices_b336b9" formatted="false">"Доступные устройства"</string>
+    <string name="hifi_find_devices_cd9a40" formatted="false">"Найти устройства"</string>
+    <string name="hifi_available_460806" formatted="false">"Доступно"</string>
+    <string name="hifi_pinned_7dc4c6" formatted="false">"ЗАКРЕПЛЕНО"</string>
+    <string name="hifi_all_apps_62335c" formatted="false">"ВСЕ ПРИЛОЖЕНИЯ"</string>
+    <string name="hifi_touch_and_drag_an_icon_ba6e91" formatted="false">"Удерживайте и перетащите значок"</string>
+    <string name="hifi_the_list_is_empty_choose_apps_from_the_menu_a3863f" formatted="false">"Список пуст. Выберите приложения в меню."</string>
+    <string name="hifi_go_to_current_2317bc" formatted="false">"К текущему"</string>
+    <string name="hifi_repeat_off_ce1e64" formatted="false">"Повтор выключен"</string>
+    <string name="hifi_repeat_all_1ad951" formatted="false">"Повтор всех треков"</string>
+    <string name="hifi_repeat_one_a3a3a2" formatted="false">"Повтор одного трека"</string>
+    <string name="hifi_shuffle_8f88b9" formatted="false">"Случайный порядок"</string>
+    <string name="hifi_in_order_ffdf57" formatted="false">"По порядку"</string>
+    <string name="hifi_music_on_n6iii_ecbc55" formatted="false">"Музыка на N6iii"</string>
+    <string name="hifi_choose_a_track_from_the_library_0f1f5e" formatted="false">"Выберите трек в медиатеке"</string>
+    <string name="hifi_music_26d99d" formatted="false">"Музыка"</string>
+    <string name="hifi_player_and_library_8756b5" formatted="false">"Плеер и медиатека"</string>
+    <string name="hifi_all_apps_on_the_player_1db9f0" formatted="false">"Все приложения на плеере"</string>
+    <string name="hifi_current">текущий</string>
+    <string name="hifi_close_quote">»</string>
+</resources>

@@ -48,7 +48,7 @@ final class ExternalPlayerContent extends LinearLayout {
         more.setColorFilter(Palette.ICON);
         more.setBackground(PlaybackDeck.flatKey(palette, dp(10)));
         more.setImageResource(R.drawable.player_more);
-        more.setContentDescription("Действия с источником");
+        more.setContentDescription(UiText.get(R.string.hifi_source_actions_6e5dd0));
         more.setOnClickListener(v -> actions.more());
         buttons.addView(more, new LayoutParams(dp(44), -1));
 

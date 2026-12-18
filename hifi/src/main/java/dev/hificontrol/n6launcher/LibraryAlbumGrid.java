@@ -51,7 +51,7 @@ final class LibraryAlbumGrid {
                 title.setMaxLines(2);
                 title.setEllipsize(TextUtils.TruncateAt.END);
                 TextView detail = ui.addText(tile,
-                        parts.length > 1 && !parts[1].isEmpty() ? parts[1] : songs.size() + " треков",
+                        parts.length > 1 && !parts[1].isEmpty() ? parts[1] : UiText.tracks(songs.size()),
                         11, palette.muted, false, 3, 0);
                 detail.setMaxLines(1);
                 detail.setEllipsize(TextUtils.TruncateAt.END);

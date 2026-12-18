@@ -104,7 +104,7 @@ final class LibraryStore {
 
     static String fallbackTitle(Uri uri) {
         String filename = "file".equals(uri.getScheme()) ? uri.getLastPathSegment() : null;
-        return clean(filename, "Аудиофайл");
+        return clean(filename, UiText.get(R.string.hifi_audio_file_e5f035));
     }
 
     static String titleOrFallback(Uri uri, String value) {

@@ -71,7 +71,7 @@ final class NowPlayingContent extends LinearLayout {
         artwork = new RecordArtwork(context);
         artwork.setArtwork(state.cover);
         artwork.setOnClickListener(v -> callbacks.onLyrics());
-        artwork.setContentDescription("Текст песни");
+        artwork.setContentDescription(UiText.get(R.string.hifi_lyrics_94172b));
         int screenWidth = getResources().getDisplayMetrics().widthPixels - dp(40);
         int side = Math.min(dp(317), screenWidth);
         LayoutParams artworkParams = new LayoutParams(Math.min(dp(378), screenWidth), side);
@@ -85,7 +85,7 @@ final class NowPlayingContent extends LinearLayout {
         actionParams.topMargin = dp(8);
         addView(actions, actionParams);
         favorite = actionButton(actions, palette, R.drawable.player_heart_outline,
-                "Добавить в избранное", callbacks::onFavorite);
+                UiText.get(R.string.hifi_add_to_favorites_2a6b5f), callbacks::onFavorite);
         hiResBadge = text(state.hiRes ? "HR" : "SR", 10,
                 state.hiRes ? palette.background : palette.text, true);
         hiResBadge.setGravity(Gravity.CENTER);
@@ -102,7 +102,7 @@ final class NowPlayingContent extends LinearLayout {
         quality.setEllipsize(TextUtils.TruncateAt.END);
         format.addView(quality, new LayoutParams(-2, -2));
         ImageView more = actionButton(actions, palette, R.drawable.player_more,
-                "Действия с текущим треком", callbacks::onMore, 38);
+                UiText.get(R.string.hifi_current_track_actions_19559f), callbacks::onMore, 38);
 
         LinearLayout labels = new LinearLayout(context);
         labels.setOrientation(VERTICAL);
@@ -111,7 +111,7 @@ final class NowPlayingContent extends LinearLayout {
         title = metadata(labels, state.title, 26, palette.text, true, 0, 2);
         artist = metadata(labels, state.artist, 16, palette.text, false, 0, 2);
         album = metadata(labels, state.album, 12, palette.muted, false, 0, 0);
-        labels.setContentDescription("Открыть альбомы исполнителя и треки альбома");
+        labels.setContentDescription(UiText.get(R.string.hifi_open_artist_albums_and_current_album_tracks_5a3def));
         labels.setOnClickListener(v -> callbacks.onAlbum());
 
         LinearLayout heading = row();
@@ -226,7 +226,7 @@ final class NowPlayingContent extends LinearLayout {
 
     private TextView text(String value, int sp, int color, boolean bold) {
         TextView label = new TextView(getContext());
-        label.setText(value);
+        label.setText(UiText.metadataLabel(value));
         label.setTextSize(sp);
         label.setTextColor(color);
         if (bold) label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);

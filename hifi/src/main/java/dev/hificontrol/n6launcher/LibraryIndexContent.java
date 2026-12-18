@@ -35,7 +35,7 @@ final class LibraryIndexContent extends LinearLayout {
         button.setOnClickListener(v -> scan.run());
         if (!scanError.isEmpty()) ui.addText(this, scanError, 12, 0xffe38f85, false, 5, 0);
         if (artistCount > 0) {
-            ui.addText(this, "Исполнители · " + artistCount, 15,
+            ui.addText(this, UiText.get(R.string.hifi_artists_80071e) + artistCount, 15,
                     palette.text, true, 23, 8);
             artists = new LinearLayout(context);
             artists.setOrientation(VERTICAL);

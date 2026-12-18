@@ -31,7 +31,7 @@ final class AudioFormatInfo {
         }
         if (name == null || name.isEmpty()) name = uri.getLastPathSegment();
         if (name == null) name = "";
-        String format = "Аудио";
+        String format = UiText.get(R.string.hifi_audio_1718e9);
         int dot = name.lastIndexOf('.');
         if (dot >= 0) format = name.substring(dot + 1).toUpperCase(Locale.ROOT);
         int rate = 0, bits = 0;
@@ -100,10 +100,10 @@ final class AudioFormatInfo {
 
     String label() {
         StringBuilder text = new StringBuilder(format);
-        if (bitDepth > 0) text.append(" · ").append(bitDepth).append(" бит");
+        if (bitDepth > 0) text.append(" · ").append(bitDepth).append(UiText.get(R.string.hifi_bit_6c111c));
         if (sampleRate > 0) {
-            if (sampleRate % 1000 == 0) text.append(" / ").append(sampleRate / 1000).append(" кГц");
-            else text.append(" / ").append(String.format(Locale.forLanguageTag("ru"), "%.1f", sampleRate / 1000.0)).append(" кГц");
+            if (sampleRate % 1000 == 0) text.append(" / ").append(sampleRate / 1000).append(UiText.get(R.string.hifi_khz_9f79aa));
+            else text.append(" / ").append(String.format(Locale.getDefault(), "%.1f", sampleRate / 1000.0)).append(UiText.get(R.string.hifi_khz_9f79aa));
         }
         return text.toString();
     }

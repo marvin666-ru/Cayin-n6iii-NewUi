@@ -40,7 +40,7 @@ final class DlnaOutputController implements AutoCloseable {
             io.execute(() -> {
                 try {
                     if (!ownAddress.equals(DlnaDiscovery.wifiAddress(context)))
-                        throw new IOException("Нет связи: сеть Wi-Fi изменилась");
+                        throw new IOException(UiText.get(R.string.hifi_connection_lost_wi_fi_network_changed_4277b6));
                     String state = transport.state();
                     int remotePosition = transport.positionMs();
                     int remoteVolume = -1;
@@ -79,7 +79,7 @@ final class DlnaOutputController implements AutoCloseable {
     }
     boolean selected() { return renderer != null; }
     DlnaDiscovery.Renderer currentRenderer() { return renderer; }
-    String name() { return renderer == null ? "Этот плеер" : renderer.name; }
+    String name() { return renderer == null ? UiText.get(R.string.hifi_this_player_3fde8d) : renderer.name; }
     int position() { return position; }
     boolean playing() { return playing; }
     int volume() { return volume; }
@@ -116,7 +116,7 @@ final class DlnaOutputController implements AutoCloseable {
         initialVolumePending = initialVolume >= 0;
     }
     void open(Uri uri, TrackMetadataStore.Track metadata, boolean autoPlay, int startMs) {
-        if (transport == null) { listener.status(false, 0, "Нет подключения к Wi-Fi"); return; }
+        if (transport == null) { listener.status(false, 0, UiText.get(R.string.hifi_not_connected_to_wi_fi_401223)); return; }
         int ticket = ++generation; opening = true; playing = false; requestedStop = false;
         if (!cpuLock.isHeld()) cpuLock.acquire();
         if (!wifiLock.isHeld()) wifiLock.acquire();
@@ -125,7 +125,7 @@ final class DlnaOutputController implements AutoCloseable {
         io.execute(() -> {
             try {
                 if (!ownAddress.equals(DlnaDiscovery.wifiAddress(context)))
-                    throw new IOException("Нет связи: сеть Wi-Fi изменилась");
+                    throw new IOException(UiText.get(R.string.hifi_connection_lost_wi_fi_network_changed_4277b6));
                 if (server == null) server = new LocalTrackServer(context.getContentResolver(), ownAddress);
                 String url = server.serve(uri);
                 transport.open(url, metadata.title, metadata.artist, metadata.album, metadata.duration);
@@ -205,7 +205,7 @@ final class DlnaOutputController implements AutoCloseable {
             if (server != null) { server.close(); server = null; }
             if (cpuLock.isHeld()) cpuLock.release();
             if (wifiLock.isHeld()) wifiLock.release();
-            listener.status(false, position, "Нет связи: " + error.getMessage());
+            listener.status(false, position, UiText.get(R.string.hifi_connection_lost_eacc6f) + error.getMessage());
         });
     }
     @Override public void close() {

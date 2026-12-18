@@ -51,12 +51,12 @@ final class DlnaTransport {
     }
 
     int volume() throws Exception {
-        if (renderer.volumeControlUrl.isEmpty()) throw new java.io.IOException("WiiM не поддерживает громкость DLNA");
+        if (renderer.volumeControlUrl.isEmpty()) throw new java.io.IOException(UiText.get(R.string.hifi_this_device_does_not_support_dlna_volume_control_f2dbbf));
         return Integer.parseInt(value(call(renderer.volumeControlUrl, renderer.volumeServiceType,
                 "GetVolume", "<Channel>Master</Channel>"), "CurrentVolume"));
     }
     void setVolume(int level) throws Exception {
-        if (renderer.volumeControlUrl.isEmpty()) throw new java.io.IOException("WiiM не поддерживает громкость DLNA");
+        if (renderer.volumeControlUrl.isEmpty()) throw new java.io.IOException(UiText.get(R.string.hifi_this_device_does_not_support_dlna_volume_control_f2dbbf));
         call(renderer.volumeControlUrl, renderer.volumeServiceType,
                 "SetVolume", "<Channel>Master</Channel><DesiredVolume>" + Math.max(0, Math.min(100, level))
                 + "</DesiredVolume>");

@@ -10,6 +10,8 @@ The project combines a home screen, collection carousel, music library, queue, p
 
 Current release candidate: **1.0.0-rc.1** (versionCode 120006). The required Cayin firmware version remains **1.7**.
 
+**English UI:** available in the current 1.0.0-rc.2 source tree; the published RC1 APK predates it. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
+
 [Download RC 1.0.0-rc.1](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.1) · [Device verification](docs/en/DEVICE_CHECK_2026-12-18.md)
 
 ## Screenshots

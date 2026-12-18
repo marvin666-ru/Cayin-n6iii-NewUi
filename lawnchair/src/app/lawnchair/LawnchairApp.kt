@@ -44,6 +44,11 @@ class LawnchairApp : Application() {
     private val recentsEnabled by lazy { checkRecentsComponent() }
     internal var accessibilityService: LawnchairAccessibilityService? = null
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        dev.hificontrol.n6launcher.UiText.initialize(this)
+    }
+
     override fun onCreate() {
         super.onCreate()
         // The OEM framework marks Quickstep binder methods as hiddenapi BLOCKED.

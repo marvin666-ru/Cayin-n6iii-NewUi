@@ -14,11 +14,11 @@ final class WheelLightContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        LinearLayout styles = ui.group("Индикатор");
-        modeView = ui.row(styles, "Режим", modeLabel, LibraryIconView.WHEEL_LIGHT, chooseMode);
-        if (fixed) ui.row(styles, "Цвет", colorLabel, -1, chooseColor);
+        LinearLayout styles = ui.group(UiText.get(R.string.hifi_indicator_284bb3));
+        modeView = ui.row(styles, UiText.get(R.string.hifi_mode_3f53fb), modeLabel, LibraryIconView.WHEEL_LIGHT, chooseMode);
+        if (fixed) ui.row(styles, UiText.get(R.string.hifi_color_92ab62), colorLabel, -1, chooseColor);
         if (automatic) ui.addText(this,
-                "Цвет зависит от частоты дискретизации. При зарядке работает штатная индикация.",
+                UiText.get(R.string.hifi_the_color_follows_sample_rate_stock_charging_indication_takes_pri_0e57eb),
                 13, palette.muted, false, 12, 0);
     }
 }

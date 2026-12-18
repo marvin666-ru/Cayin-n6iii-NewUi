@@ -9,7 +9,7 @@ final class FileEntry {
     final Uri uri;
 
     FileEntry(String name, String mime, boolean folder, Uri uri) {
-        this.name = name == null ? "Без названия" : name;
+        this.name = name == null ? UiText.get(R.string.hifi_untitled_f5db3a) : name;
         this.mime = mime;
         this.folder = folder;
         this.uri = uri;

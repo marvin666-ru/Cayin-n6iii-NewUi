@@ -20,7 +20,7 @@ final class PlaybackQueueStore {
     private PlaybackQueueStore() { }
 
     static synchronized void save(Context context, List<String> uris) throws IOException {
-        if (uris.size() > MAX_TRACKS) throw new IOException("Слишком длинная очередь");
+        if (uris.size() > MAX_TRACKS) throw new IOException(UiText.get(R.string.hifi_queue_is_too_long_d0cebb));
         AtomicFile file = new AtomicFile(new File(context.getFilesDir(), "playback_queue.bin"));
         FileOutputStream output = null;
         try {
@@ -41,9 +41,9 @@ final class PlaybackQueueStore {
         AtomicFile file = new AtomicFile(new File(context.getFilesDir(), "playback_queue.bin"));
         ArrayList<String> uris = new ArrayList<>();
         try (DataInputStream data = new DataInputStream(new BufferedInputStream(file.openRead()))) {
-            if (data.readInt() != MAGIC) throw new IOException("Неверный формат очереди");
+            if (data.readInt() != MAGIC) throw new IOException(UiText.get(R.string.hifi_invalid_queue_format_0ed44e));
             int count = data.readInt();
-            if (count < 0 || count > MAX_TRACKS) throw new IOException("Неверный размер очереди");
+            if (count < 0 || count > MAX_TRACKS) throw new IOException(UiText.get(R.string.hifi_invalid_queue_size_6de399));
             uris.ensureCapacity(count);
             for (int i = 0; i < count; i++) uris.add(data.readUTF());
         }

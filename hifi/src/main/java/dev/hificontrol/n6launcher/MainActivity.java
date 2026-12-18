@@ -103,7 +103,8 @@ public final class MainActivity extends Activity {
     private static final int DISPLAY = 15, STORAGE = 16, BATTERY = 17, PHONE_CONTROL = 18, WHEEL_LIGHT = 19, USB_STORAGE = 20;
     private static final String DAC_KEY = "vendor.audio.hiby.hw.R2R_mode";
     private static final String GAIN_KEY = "vendor.audio.hiby.hw.gain";
-    private static final String[] DAC_VALUES = {"pcm", "dsd", "auto"}, DAC_LABELS = {"R-2R", "1 Bit", "Авто"};
+    private static final String[] DAC_VALUES = {"pcm", "dsd", "auto"};
+    private static String[] dacLabels() { return new String[] {"R-2R", "1 Bit", UiText.get(R.string.hifi_auto_8dca2f)}; }
     private static final String[] GAIN_VALUES = {"low", "middle", "high"}, GAIN_LABELS = {"LdB", "MdB", "HdB"};
     private static final int LIBRARY_FOLDERS = 3, LIBRARY_FAVORITES = 4, LIBRARY_PLAYLISTS = 5, LIBRARY_HI_RES = 6, LIBRARY_MY = 7;
     private boolean libraryHiResOnly;
@@ -168,7 +169,7 @@ public final class MainActivity extends Activity {
     private View playerQueueButton;
     private View queueEditButton;
     private TextView playerSourceTitle;
-    private static final String[] CATEGORY_NAMES = {"Треки", "Альбомы", "Исполнители", "Папки", "Избранное", "Плейлисты", "Hi-Res", "Моё"};
+    private static String[] categoryNames() { return new String[] {UiText.get(R.string.hifi_tracks_042185), UiText.get(R.string.hifi_albums_90c141), UiText.get(R.string.hifi_artists_edcf9d), UiText.get(R.string.hifi_folders_3005c1), UiText.get(R.string.hifi_favorites_e4c1d0), UiText.get(R.string.hifi_playlists_2efea0), "Hi-Res", UiText.get(R.string.hifi_my_music_2a3b5f)}; }
     private static final String CATEGORY_ORDER = "library_category_order";
     private static final String LIBRARY_SORT = "library_sort";
     private static final String APP_ORDER = "app_order";
@@ -357,12 +358,13 @@ public final class MainActivity extends Activity {
     private LibraryDatabase libraryDatabase;
     private ArtworkDatabase artworkDatabase;
     private TrackMetadataStore metadataStore;
-    private String trackTitle = "Ничего не играет", trackArtist = "", trackAlbum = "";
+    private String trackTitle = UiText.get(R.string.hifi_nothing_playing_449c4b), trackArtist = "", trackAlbum = "";
     private String trackUri = "", trackError = "";
-    private String fileQuality = "Файл не выбран";
+    private String fileQuality = UiText.get(R.string.hifi_no_file_selected_698489);
     private boolean playing;
-    private String selectedOutputName = "Этот плеер";
+    private String selectedOutputName = UiText.get(R.string.hifi_this_player_3fde8d);
     private int remoteOutputVolume = -1;
+    private boolean selectedOutputRemote;
     private TextView queuePositionView;
     private int position, duration, queueSize, queueIndex = -1;
     private int repeatMode, heldSeekDirection;
@@ -427,16 +429,17 @@ public final class MainActivity extends Activity {
             String previousTrackUri = trackUri;
             trackUri = intent.getStringExtra("uri");
             trackError = intent.getStringExtra("error");
-            fileQuality = intent.getStringExtra("quality");
+            fileQuality = UiText.qualityLabel(intent.getStringExtra("quality"));
+            selectedOutputRemote = intent.getBooleanExtra("output_remote", false);
             trackBitrate = intent.getIntExtra("bitrate", 0);
             playing = intent.getBooleanExtra("playing", false);
             int reportedVolume = intent.getIntExtra("output_volume", -1);
             if (reportedVolume >= 0) {
                 remoteOutputVolume = reportedVolume;
                 if (compactVolumeSlider != null && !compactVolumeSlider.isPressed()
-                        && !"Этот плеер".equals(selectedOutputName)) {
+                        && selectedOutputRemote) {
                     compactVolumeSlider.setProgress(reportedVolume);
-                    compactVolumeLabel.setText("Громкость выхода · " + reportedVolume + " / 100");
+                    compactVolumeLabel.setText(UiText.get(R.string.hifi_output_volume_0d7b5b) + reportedVolume + " / 100");
                 }
             }
             String output = intent.getStringExtra("output_name");
@@ -453,7 +456,7 @@ public final class MainActivity extends Activity {
             shuffleEnabled = intent.getBooleanExtra(PlayerService.SHUFFLE, false);
             if (trackUri == null) trackUri = "";
             if (trackUri.isEmpty()) {
-                trackTitle = "Ничего не играет";
+                trackTitle = UiText.get(R.string.hifi_nothing_playing_449c4b);
                 trackArtist = "";
             } else {
                 trackTitle = LibraryStore.titleOrFallback(Uri.parse(trackUri), trackTitle);
@@ -461,7 +464,7 @@ public final class MainActivity extends Activity {
             }
             if (trackAlbum == null) trackAlbum = "";
             if (trackError == null) trackError = "";
-            if (fileQuality == null || fileQuality.isEmpty()) fileQuality = "Формат файла не определён";
+            if (fileQuality == null || fileQuality.isEmpty()) fileQuality = UiText.get(R.string.hifi_file_format_unknown_229fa6);
             if (!trackUri.equals(previousTrackUri)) followedTrackUri = "";
             if (localStarting && (playing || !trackError.isEmpty())) {
                 localStarting = false;
@@ -602,7 +605,7 @@ public final class MainActivity extends Activity {
         if (key == KeyEvent.KEYCODE_VOLUME_UP || key == KeyEvent.KEYCODE_VOLUME_DOWN) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
-                if (!"Этот плеер".equals(selectedOutputName) && playerBinder != null) {
+                if (selectedOutputRemote && playerBinder != null) {
                     int current = Math.max(0, remoteOutputVolume);
                     int next = Math.max(0, Math.min(100, current +
                             (key == KeyEvent.KEYCODE_VOLUME_UP ? 2 : -2)));
@@ -999,7 +1002,7 @@ public final class MainActivity extends Activity {
 
     private void showLibraryCategories() {
         LibraryCategoryStrip strip = new LibraryCategoryStrip(this, palette, categoryOrder(),
-                CATEGORY_NAMES, libraryMode == LIBRARY_FAVORITES || libraryMode == LIBRARY_PLAYLISTS
+                categoryNames(), libraryMode == LIBRARY_FAVORITES || libraryMode == LIBRARY_PLAYLISTS
                         ? LIBRARY_MY : libraryMode == LIBRARY_HI_RES ? 0 : libraryMode,
                 libraryCategoryScrollX, this::openLibrary,
                 x -> libraryCategoryScrollX = x);
@@ -1099,21 +1102,21 @@ public final class MainActivity extends Activity {
         int drawerWidth = Math.min(dp(320), Math.round(available * 0.78f));
         overlay.addView(drawer, new FrameLayout.LayoutParams(drawerWidth, -1, Gravity.START));
 
-        LinearLayout music = drawer.section("МУЗЫКА");
-        drawer.item(music, "Приложения", "", LibraryIconView.APPS, false, () -> openMenuPage(APPS));
-        drawer.item(music, "Выход", selectedOutputName, LibraryIconView.OUTPUT, true,
+        LinearLayout music = drawer.section(UiText.get(R.string.hifi_music_a17b24));
+        drawer.item(music, UiText.get(R.string.hifi_apps_39c4b4), "", LibraryIconView.APPS, false, () -> openMenuPage(APPS));
+        drawer.item(music, UiText.get(R.string.hifi_output_75cd24), selectedOutputName, LibraryIconView.OUTPUT, true,
                 () -> { closeMainMenu(); showOutputPicker(); });
-        if (!"Этот плеер".equals(selectedOutputName))
-            drawer.item(music, "Громкость выхода", remoteOutputVolume < 0 ? "" : remoteOutputVolume + " / 100",
+        if (selectedOutputRemote)
+            drawer.item(music, UiText.get(R.string.hifi_output_volume_e3cb3d), remoteOutputVolume < 0 ? "" : remoteOutputVolume + " / 100",
                     LibraryIconView.VOLUME, false, () -> { closeMainMenu(); showCompactVolume(); });
-        drawer.item(music, "Сканировать медиатеку", "", LibraryIconView.LIBRARY,
+        drawer.item(music, UiText.get(R.string.hifi_scan_library_e78e7a), "", LibraryIconView.LIBRARY,
                 false, this::openLibraryScanDialog);
 
-        LinearLayout sound = drawer.section("ЗВУК И СВЯЗЬ");
-        drawerPeq = drawer.item(sound, "Эквалайзер", peqStatus(), LibraryIconView.EQUALIZER,
+        LinearLayout sound = drawer.section(UiText.get(R.string.hifi_sound_and_connections_5dfc41));
+        drawerPeq = drawer.item(sound, UiText.get(R.string.hifi_equalizer_352978), peqStatus(), LibraryIconView.EQUALIZER,
                 false, () -> openMenuPage(PEQ));
-        drawerDac = drawer.item(sound, "Режим ЦАП", dacLabel(), LibraryIconView.DAC, false, this::chooseDacMode);
-        drawer.item(sound, "Управление с телефона", phoneStatus(), LibraryIconView.PHONE,
+        drawerDac = drawer.item(sound, UiText.get(R.string.hifi_dac_mode_4c955c), dacLabel(), LibraryIconView.DAC, false, this::chooseDacMode);
+        drawer.item(sound, UiText.get(R.string.hifi_phone_control_d29960), phoneStatus(), LibraryIconView.PHONE,
                 false, () -> openMenuPage(PHONE_CONTROL));
     }
 
@@ -1217,9 +1220,9 @@ public final class MainActivity extends Activity {
         tabsParams.setMargins(-dp(5), 0, -dp(5), dp(8));
         content.addView(tabs, tabsParams);
         if (libraryIndex.songs.isEmpty()) {
-            addText(content, libraryLoading ? "Загружаем музыку…" : "Коллекция пока пуста",
+            addText(content, libraryLoading ? UiText.get(R.string.hifi_loading_music_fb4dc8) : UiText.get(R.string.hifi_your_collection_is_empty_0b50f5),
                     16, palette.muted, false, 24, 8);
-            if (!libraryLoading) action(content, "Добавить музыку", () -> openLibrary(LIBRARY_FOLDERS), true, -1, 0);
+            if (!libraryLoading) action(content, UiText.get(R.string.hifi_add_music_304859), () -> openLibrary(LIBRARY_FOLDERS), true, -1, 0);
         } else {
             showCollectionCarousel();
         }
@@ -1337,11 +1340,11 @@ public final class MainActivity extends Activity {
         }
         if (libraryMode == -1) { libraryMode = 0; }
         if (libraryMode == LIBRARY_MY) {
-            backHeader("Медиатека");
+            backHeader(UiText.get(R.string.hifi_library_0a20dd));
             showLibraryCategories();
-            addText(content, "СОХРАНЁННОЕ", 11, palette.muted, true, 16, 10);
-            settingsRow(content, "Избранное", "", LibraryIconView.HEART, () -> openLibrary(LIBRARY_FAVORITES));
-            settingsRow(content, "Плейлисты", "", LibraryIconView.PLAYLIST, () -> openLibrary(LIBRARY_PLAYLISTS));
+            addText(content, UiText.get(R.string.hifi_saved_5ca9e2), 11, palette.muted, true, 16, 10);
+            settingsRow(content, UiText.get(R.string.hifi_favorites_e4c1d0), "", LibraryIconView.HEART, () -> openLibrary(LIBRARY_FAVORITES));
+            settingsRow(content, UiText.get(R.string.hifi_playlists_2efea0), "", LibraryIconView.PLAYLIST, () -> openLibrary(LIBRARY_PLAYLISTS));
             return;
         }
         if (libraryMode == LIBRARY_FOLDERS) {
@@ -1352,15 +1355,15 @@ public final class MainActivity extends Activity {
             showSavedMusic();
             return;
         }
-        String label = CATEGORY_NAMES[libraryMode];
-        backHeader(selectedGroup == null ? "Медиатека" : selectedGroup.replace("\u001f", " · "));
+        String label = categoryNames()[libraryMode];
+        backHeader(selectedGroup == null ? UiText.get(R.string.hifi_library_0a20dd) : selectedGroup.replace("\u001f", " · "));
         if (selectedGroup == null) showLibraryCategories();
         if (!usingLocalLibrary() && !hasLibraryPermission()) {
-            action(content, "Разрешить медиатеку", this::requestLibraryPermission, true, -1, 15);
+            action(content, UiText.get(R.string.hifi_allow_library_access_41a57f), this::requestLibraryPermission, true, -1, 15);
             return;
         }
         if (libraryLoading) {
-            addText(content, "Ищем музыку…", 13, palette.muted, false, 16, 0);
+            addText(content, UiText.get(R.string.hifi_finding_music_124a84), 13, palette.muted, false, 16, 0);
             return;
         }
         if (selectedGroup == null && (libraryMode == 0 || libraryMode == LIBRARY_HI_RES)) {
@@ -1452,29 +1455,29 @@ public final class MainActivity extends Activity {
     private String librarySearchHeading() {
         if (selectedGroup != null) return selectedGroup.replace("\u001f", " · ");
         switch (libraryMode) {
-            case 0: return "Треки";
-            case 1: return "Альбомы";
-            case 2: return "Исполнители";
+            case 0: return UiText.get(R.string.hifi_tracks_042185);
+            case 1: return UiText.get(R.string.hifi_albums_90c141);
+            case 2: return UiText.get(R.string.hifi_artists_edcf9d);
             case LIBRARY_HI_RES: return "Hi-Res";
-            case LIBRARY_FOLDERS: return folderStack.isEmpty() ? "Папки" : subfolderName;
-            case LIBRARY_FAVORITES: return "Избранное";
+            case LIBRARY_FOLDERS: return folderStack.isEmpty() ? UiText.get(R.string.hifi_folders_3005c1) : subfolderName;
+            case LIBRARY_FAVORITES: return UiText.get(R.string.hifi_favorites_e4c1d0);
             case LIBRARY_PLAYLISTS:
                 SavedMusicStore.Playlist playlist = selectedLibraryPlaylist();
-                return playlist == null ? "Плейлисты" : playlist.name;
-            default: return "Медиатека";
+                return playlist == null ? UiText.get(R.string.hifi_playlists_2efea0) : playlist.name;
+            default: return UiText.get(R.string.hifi_library_0a20dd);
         }
     }
 
     private String librarySearchHint() {
-        if (libraryMode == LIBRARY_FOLDERS) return "Поиск в текущей папке";
-        if (selectedGroup != null || selectedPlaylist != SavedMusicStore.NO_PLAYLIST) return "Поиск по трекам";
+        if (libraryMode == LIBRARY_FOLDERS) return UiText.get(R.string.hifi_search_this_folder_779ed1);
+        if (selectedGroup != null || selectedPlaylist != SavedMusicStore.NO_PLAYLIST) return UiText.get(R.string.hifi_search_tracks_2f1cc4);
         switch (libraryMode) {
-            case 1: return "Поиск по альбомам";
-            case 2: return "Поиск по исполнителям";
-            case LIBRARY_PLAYLISTS: return "Поиск по плейлистам";
-            case LIBRARY_FAVORITES: return "Поиск в избранном";
-            case LIBRARY_HI_RES: return "Поиск по Hi-Res";
-            default: return "Поиск по трекам";
+            case 1: return UiText.get(R.string.hifi_search_albums_3cdca7);
+            case 2: return UiText.get(R.string.hifi_search_artists_91e4c4);
+            case LIBRARY_PLAYLISTS: return UiText.get(R.string.hifi_search_playlists_a27f85);
+            case LIBRARY_FAVORITES: return UiText.get(R.string.hifi_search_favorites_5f1545);
+            case LIBRARY_HI_RES: return UiText.get(R.string.hifi_search_hi_res_91025c);
+            default: return UiText.get(R.string.hifi_search_tracks_2f1cc4);
         }
     }
 
@@ -1609,12 +1612,12 @@ public final class MainActivity extends Activity {
     }
 
     private void addSearchCount(int count) {
-        addText(librarySearchResults, count == 0 ? "Ничего не найдено" : "Найдено · " + count,
+        addText(librarySearchResults, count == 0 ? UiText.get(R.string.hifi_no_results_480fae) : UiText.get(R.string.hifi_found_2a2f47) + count,
                 12, palette.muted, false, 12, 10);
     }
 
     private void showMoreSearchMatches(int count) {
-        if (count > librarySearchLimit) action(librarySearchResults, "Показать ещё", () -> {
+        if (count > librarySearchLimit) action(librarySearchResults, UiText.get(R.string.hifi_show_more_c6826c), () -> {
             librarySearchLimit += 30;
             int y = scrollView.getScrollY();
             updateLibrarySearchResults();
@@ -1638,17 +1641,17 @@ public final class MainActivity extends Activity {
 
     private void showLibraryOptions() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Действия медиатеки");
-        menuAction(body, "Выбрать треки", LibraryIconView.LIBRARY, () -> {
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_library_actions_d30dcc));
+        menuAction(body, UiText.get(R.string.hifi_select_tracks_78c6e8), LibraryIconView.LIBRARY, () -> {
             dialog.dismiss();
             selectingTracks = true;
             renderPreservingScroll();
         });
         if (libraryMode <= 0 || selectedGroup != null || librarySearchOpen) {
-            menuAction(body, "Сортировка треков", LibraryIconView.OPTIONS, () -> {
+            menuAction(body, UiText.get(R.string.hifi_sort_tracks_08759c), LibraryIconView.OPTIONS, () -> {
                 dialog.dismiss();
-                showMenuChoices("Сортировка треков",
-                        new String[]{"По названию", "По исполнителю", "По альбому", "По дате файла"},
+                showMenuChoices(UiText.get(R.string.hifi_sort_tracks_08759c),
+                        new String[]{UiText.get(R.string.hifi_by_title_ca87c2), UiText.get(R.string.hifi_by_artist_fde0d4), UiText.get(R.string.hifi_by_album_127fea), UiText.get(R.string.hifi_by_file_date_91771d)},
                         prefs.getInt(LIBRARY_SORT, 0), which -> {
                             prefs.edit().putInt(LIBRARY_SORT, which).apply();
                             renderPreservingScroll();
@@ -1664,7 +1667,7 @@ public final class MainActivity extends Activity {
             selectedTrackCount = addText(parent, selectionCount(), 14, palette.accent, true, 5, 5);
             LinearLayout actions = row();
             parent.addView(actions, new LinearLayout.LayoutParams(-1, -2));
-            for (String name : new String[]{"Все", "В очередь", "В плейлист", "Готово"}) {
+            for (String name : new String[]{UiText.get(R.string.hifi_all_215816), UiText.get(R.string.hifi_to_queue_4f8186), UiText.get(R.string.hifi_to_playlist_9a529d), UiText.get(R.string.hifi_done_ef05d5)}) {
                 TextView button = text(name, 12, palette.text, true);
                 button.setGravity(Gravity.CENTER);
                 button.setBackground(PlaybackDeck.flatKey(palette, dp(8)));
@@ -1672,14 +1675,14 @@ public final class MainActivity extends Activity {
                 button.setOnClickListener(v -> applySelectedTracks(name));
             }
             if (selectedPlaylist != SavedMusicStore.NO_PLAYLIST || libraryMode == LIBRARY_FAVORITES) {
-                action(parent, "Убрать из списка", this::removeSelectedSavedTracks, false, -1, 0);
+                action(parent, UiText.get(R.string.hifi_remove_from_list_328e74), this::removeSelectedSavedTracks, false, -1, 0);
             }
             return;
         }
         LinearLayout actions = row();
         actions.setGravity(Gravity.CENTER_VERTICAL);
         parent.addView(actions, new LinearLayout.LayoutParams(-1, dp(48)));
-        TextView play = text("Воспроизвести всё", 13, palette.text, true);
+        TextView play = text(UiText.get(R.string.hifi_play_all_a30052), 13, palette.text, true);
         play.setGravity(Gravity.CENTER);
         play.setBackground(rounded(palette.panel, 10));
         actions.addView(play, new LinearLayout.LayoutParams(0, dp(39), 1));
@@ -1702,10 +1705,10 @@ public final class MainActivity extends Activity {
                 render();
             });
         }
-        addHeaderIcon(actions, LibraryIconView.OPTIONS, "Действия медиатеки", this::showLibraryOptions);
+        addHeaderIcon(actions, LibraryIconView.OPTIONS, UiText.get(R.string.hifi_library_actions_d30dcc), this::showLibraryOptions);
     }
 
-    private String selectionCount() { return "Выбрано · " + chosenTracks.size(); }
+    private String selectionCount() { return UiText.get(R.string.hifi_selected_0a2e3c) + chosenTracks.size(); }
 
     private void leaveLibraryEdit() {
         selectingTracks = editingSaved = false;
@@ -1735,30 +1738,30 @@ public final class MainActivity extends Activity {
     }
 
     private void applySelectedTracks(String action) {
-        if ("Все".equals(action)) { selectAllTracks(); return; }
-        if ("Готово".equals(action)) {
+        if (UiText.get(R.string.hifi_all_215816).equals(action)) { selectAllTracks(); return; }
+        if (UiText.get(R.string.hifi_done_ef05d5).equals(action)) {
             leaveLibraryEdit();
             renderPreservingScroll();
             return;
         }
         if (chosenTracks.isEmpty()) return;
         ArrayList<SavedMusicStore.Track> tracks = new ArrayList<>(chosenTracks.values());
-        if ("В очередь".equals(action)) {
+        if (UiText.get(R.string.hifi_to_queue_4f8186).equals(action)) {
             ArrayList<String> uris = new ArrayList<>(chosenTracks.keySet());
-            if (playerBinder == null) message("Не удалось сохранить очередь");
+            if (playerBinder == null) message(UiText.get(R.string.hifi_could_not_save_queue_01b0f4));
             else playerBinder.enqueueAll(uris).thenAccept(saved ->
-                    showQueueEditResult(saved, "Добавлено в очередь · " + uris.size()));
+                    showQueueEditResult(saved, UiText.get(R.string.hifi_added_to_queue_76fa97) + uris.size()));
         } else {
             ArrayList<SavedMusicStore.Playlist> playlists = savedMusic.playlists();
-            if (playlists.isEmpty()) { message("Сначала создайте плейлист"); return; }
+            if (playlists.isEmpty()) { message(UiText.get(R.string.hifi_create_a_playlist_first_1f83f8)); return; }
             String[] labels = new String[playlists.size()];
             for (int i = 0; i < labels.length; i++) labels[i] = playlists.get(i).name;
-            showMenuChoices("Добавить в плейлист", labels, -1, i -> {
+            showMenuChoices(UiText.get(R.string.hifi_add_to_playlist_e94c4c), labels, -1, i -> {
                 try {
                     savedMusic.addAll(playlists.get(i).id, tracks);
                     leaveLibraryEdit();
                     renderPreservingScroll();
-                } catch (RuntimeException e) { message("Не удалось сохранить плейлист"); }
+                } catch (RuntimeException e) { message(UiText.get(R.string.hifi_could_not_save_playlist_0f4416)); }
             });
         }
     }
@@ -1792,7 +1795,7 @@ public final class MainActivity extends Activity {
         boolean checked = chosenTracks.containsKey(song.uri.toString());
         row.setBackground(checked ? rounded(palette.panel, 8) : dividerBackground());
         row.setSelected(checked);
-        row.setContentDescription(song.title + (checked ? ", выбран" : ", не выбран"));
+        row.setContentDescription(song.title + (checked ? UiText.get(R.string.hifi_selected_2f3af3) : UiText.get(R.string.hifi_not_selected_8ebc4c)));
         ((TextView) row.getChildAt(0)).setText(checked ? "✓" : "□");
     }
 
@@ -1814,7 +1817,7 @@ public final class MainActivity extends Activity {
         parent.addView(trackResultsContainer);
         if (!tracks.isEmpty()) showLibraryActions(trackResultsContainer,
                 () -> playSongs(tracks, 0, playbackMode));
-        addText(trackResultsContainer, tracks.size() + " треков", 12, palette.muted, false, 8, 10);
+        addText(trackResultsContainer, UiText.tracks(tracks.size()), 12, palette.muted, false, 8, 10);
         appendTrackSearchResults(visible);
     }
 
@@ -1842,13 +1845,13 @@ public final class MainActivity extends Activity {
     }
 
     private void showLibraryIndex() {
-        backHeader("Медиатека");
+        backHeader(UiText.get(R.string.hifi_library_0a20dd));
         showLibraryCategories();
         boolean folder = treeUri != null;
         boolean access = folder && hasFolderAccess();
-        String scanLabel = folder ? scanRunning ? "Сканирование · " + scanProgress + " файлов"
-                : access ? "Сканировать музыкальную папку"
-                : "Разрешить доступ к музыкальной папке" : "Обновить медиатеку";
+        String scanLabel = folder ? scanRunning ? UiText.get(R.string.hifi_scanning_0b7b69) + UiText.files(scanProgress)
+                : access ? UiText.get(R.string.hifi_scan_music_folder_fa6698)
+                : UiText.get(R.string.hifi_allow_music_folder_access_8888c5) : UiText.get(R.string.hifi_refresh_library_215294);
         Runnable scanAction = folder && !access ? this::pickFolder : this::startLibraryScan;
         LibraryIndexContent screen = new LibraryIndexContent(this, palette, librarySummary(),
                 scanLabel, folder ? scanError : "", scanAction, libraryIndex.artistKeys.size());
@@ -1884,9 +1887,9 @@ public final class MainActivity extends Activity {
     }
 
     private String librarySummary() {
-        String summary = (usingLocalLibrary() ? "Локальная база · " : "Музыка, найденная Android · ") +
-                libraryIndex.songs.size() + " треков";
-        if (qualityTotal > 0) summary += " · качество " + qualityDone + "/" + qualityTotal;
+        String summary = (usingLocalLibrary() ? UiText.get(R.string.hifi_local_database_677b7e) : UiText.get(R.string.hifi_music_found_by_android_deb28c)) +
+                UiText.tracks(libraryIndex.songs.size());
+        if (qualityTotal > 0) summary += UiText.get(R.string.hifi_quality_48d0ef) + qualityDone + "/" + qualityTotal;
         return summary;
     }
 
@@ -1973,7 +1976,7 @@ public final class MainActivity extends Activity {
         labels.setPadding(dp(12), 0, 0, 0);
         item.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
         addText(labels, artist, 14, palette.text, true, 0, 3).setMaxLines(2);
-        addText(labels, trackCount + " треков", 12, palette.muted, false, 0, 0).setMaxLines(1);
+        addText(labels, UiText.tracks(trackCount), 12, palette.muted, false, 0, 0).setMaxLines(1);
         addLibraryChevron(item, LibraryIconView.CHEVRON_RIGHT);
         return item;
     }
@@ -2015,7 +2018,7 @@ public final class MainActivity extends Activity {
             bindTrackRow(songRow(parent, song), song, () -> playSongs(tracks, index, 2));
         }
         if (end < tracks.size()) {
-            action(parent, "Показать ещё", () -> {
+            action(parent, UiText.get(R.string.hifi_show_more_c6826c), () -> {
                 parent.removeViewAt(parent.getChildCount() - 1);
                 appendArtistAlbumTracks(parent, tracks, end);
             }, false, -1, 4);
@@ -2378,7 +2381,7 @@ public final class MainActivity extends Activity {
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
         String subtitle = song.artist.isEmpty() ? song.album : song.album.isEmpty()
                 ? song.artist : song.artist + " · " + song.album;
-        TextView detail = addText(labels, subtitle.isEmpty() ? "Аудиофайл" : subtitle, 12, palette.muted, false, 0, 0);
+        TextView detail = addText(labels, subtitle.isEmpty() ? UiText.get(R.string.hifi_audio_file_e5f035) : subtitle, 12, palette.muted, false, 0, 0);
         detail.setMaxLines(1);
         detail.setEllipsize(android.text.TextUtils.TruncateAt.END);
         item.addView(trackQualityBadge(song), new LinearLayout.LayoutParams(dp(32), dp(22)));
@@ -2415,7 +2418,7 @@ public final class MainActivity extends Activity {
         if (quality != 2) shape.setStroke(dp(1), palette.line);
         badge.setBackground(shape);
         badge.setContentDescription(quality == 2 ? "Hi-Res" : quality == 1 ?
-                "Стандартное качество" : "Качество ещё не определено");
+                UiText.get(R.string.hifi_standard_quality_b27243) : UiText.get(R.string.hifi_quality_not_determined_yet_0d8105));
     }
 
     private void playSongs(List<LibraryStore.Song> selectedSongs, int index, int sourceMode) {
@@ -2427,7 +2430,7 @@ public final class MainActivity extends Activity {
     private void playQueue(ArrayList<String> queue, int index, int sourceMode) {
         if (queue.isEmpty() || index < 0 || index >= queue.size()) return;
         if (playerBinder == null) {
-            message("Подождите, плеер загружается");
+            message(UiText.get(R.string.hifi_please_wait_the_player_is_starting_c66e4e));
             return;
         }
         // All queue writes go through the service, including replacing an existing queue.
@@ -2484,7 +2487,7 @@ public final class MainActivity extends Activity {
             if (checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED
                     && checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
                 requestBluetoothDiscoverable(20);
-            } else message("Видимость Bluetooth требует разрешения на устройства поблизости");
+            } else message(UiText.get(R.string.hifi_bluetooth_visibility_requires_nearby_devices_permission_f91cac));
         } else if (requestCode == WIFI_SCAN_PERMISSION && page == WIFI) {
             loadWifiNetworks(true);
         }
@@ -2500,7 +2503,7 @@ public final class MainActivity extends Activity {
         if (!localIndex && !hasLibraryPermission()) {
             if (scanDialogAwaitingLibrary) {
                 scanDialogAwaitingLibrary = false;
-                updateScanDialog(scanDialogForMediaStore, 0, 0, true, "Нет доступа к медиатеке");
+                updateScanDialog(scanDialogForMediaStore, 0, 0, true, UiText.get(R.string.hifi_no_library_access_b7dfe1));
             }
             return;
         }
@@ -2518,7 +2521,7 @@ public final class MainActivity extends Activity {
                 uiHandler.post(() -> {
                     libraryLoading = false;
                     mediaScanRequested = scanDialogAwaitingLibrary = false;
-                    updateScanDialog(scanDialogForMediaStore, 0, 0, true, "Не удалось загрузить медиатеку");
+                    updateScanDialog(scanDialogForMediaStore, 0, 0, true, UiText.get(R.string.hifi_could_not_load_library_f7be0c));
                 });
                 return;
             }
@@ -2574,7 +2577,7 @@ public final class MainActivity extends Activity {
         mediaScanDone = 0;
         mediaScanTotal = snapshot.songs.size();
         if (snapshot.songs.isEmpty()) {
-            updateScanDialog(true, 0, 0, true, "Музыка пока не найдена");
+            updateScanDialog(true, 0, 0, true, UiText.get(R.string.hifi_no_music_found_yet_68b932));
             return;
         }
         updateScanDialog(true, 0, mediaScanTotal, false, "");
@@ -2680,15 +2683,15 @@ public final class MainActivity extends Activity {
                 || prefs.getInt(LIBRARY_SCAN_SETUP, SCAN_ENABLED) != SCAN_OFFER_PENDING) return;
         Dialog dialog = new Dialog(this);
         firstLibraryScanDialog = dialog;
-        LinearLayout body = menuSheetBody("Сканировать медиатеку?");
-        addText(body, "Hi-Fi Control подготовит теги, качество и обложки музыки из памяти плеера и с microSD.",
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_scan_the_library_885180));
+        addText(body, UiText.get(R.string.hifi_hi_fi_control_will_prepare_tags_quality_information_and_artwork_f_a44ff3),
                 15, palette.muted, false, 8, 12);
-        menuAction(body, "Сканировать", () -> {
+        menuAction(body, UiText.get(R.string.hifi_scan_75168b), () -> {
             prefs.edit().putInt(LIBRARY_SCAN_SETUP, SCAN_ENABLED).apply();
             dialog.dismiss();
             openLibraryScanDialog();
         });
-        menuAction(body, "Позже", dialog::dismiss);
+        menuAction(body, UiText.get(R.string.hifi_later_7996f7), dialog::dismiss);
         dialog.setOnDismissListener(ignored -> {
             if (firstLibraryScanDialog != dialog) return;
             firstLibraryScanDialog = null;
@@ -2715,14 +2718,14 @@ public final class MainActivity extends Activity {
         scanDialog = dialog;
         scanDialogForMediaStore = automatic;
         scanDialogFinished = false;
-        LinearLayout body = menuSheetBody("Сканирование медиатеки");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_library_scan_ad8b51));
         scanDialogStatus = addText(body, "", 15, palette.text, false, 8, 12);
         scanDialogStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         scanDialogProgress = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         scanDialogProgress.setProgressTintList(ColorStateList.valueOf(palette.accent));
         scanDialogProgress.setIndeterminateTintList(ColorStateList.valueOf(palette.accent));
         body.addView(scanDialogProgress, new LinearLayout.LayoutParams(-1, dp(12)));
-        scanDialogDone = menuOption(body, "Готово", -1, false, dialog::dismiss);
+        scanDialogDone = menuOption(body, UiText.get(R.string.hifi_done_ef05d5), -1, false, dialog::dismiss);
         scanDialogDone.setVisibility(View.GONE);
         dialog.setOnDismissListener(ignored -> {
             if (scanDialog != dialog) return;
@@ -2751,7 +2754,7 @@ public final class MainActivity extends Activity {
 
     private void awaitScannedLibrary() {
         scanDialogAwaitingLibrary = true;
-        setTextIfChanged(scanDialogStatus, "Обновляем медиатеку…");
+        setTextIfChanged(scanDialogStatus, UiText.get(R.string.hifi_updating_library_b6d2c8));
         scanDialogProgress.setIndeterminate(true);
         loadLibrary(false);
     }
@@ -2765,9 +2768,9 @@ public final class MainActivity extends Activity {
             scanDialogDone.setVisibility(View.VISIBLE);
             scanDialogDone.requestFocus();
         }
-        String heading = error.isEmpty() ? finished ? "Сканирование завершено" : "Идёт сканирование" : error;
-        String countLabel = total > 0 ? count + " из " + total : Integer.toString(count);
-        setTextIfChanged(scanDialogStatus, heading + "\nПросканировано треков: " + countLabel);
+        String heading = error.isEmpty() ? finished ? UiText.get(R.string.hifi_scan_complete_4c1810) : UiText.get(R.string.hifi_scanning_3839a1) : error;
+        String countLabel = total > 0 ? count + UiText.get(R.string.hifi_of_e029cc) + total : Integer.toString(count);
+        setTextIfChanged(scanDialogStatus, heading + UiText.get(R.string.hifi_tracks_scanned_575667) + countLabel);
         scanDialogProgress.setVisibility(finished ? View.GONE : View.VISIBLE);
         scanDialogProgress.setIndeterminate(total <= 0);
         if (total > 0) {
@@ -2820,7 +2823,7 @@ public final class MainActivity extends Activity {
                         loadLibrary();
                         return;
                     }
-                    scanError = "Сканирование не завершено: " + e.getMessage();
+                    scanError = UiText.get(R.string.hifi_scan_incomplete_23612f) + e.getMessage();
                     updateScanDialog(false, scanProgress, 0, true, scanError);
                     render();
                 });
@@ -2830,18 +2833,18 @@ public final class MainActivity extends Activity {
 
     private void showOutputPicker() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Выход");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_output_75cd24));
         DlnaDiscovery.Renderer connected = playerBinder == null ? null : playerBinder.currentOutput();
-        menuOption(body, "Этот плеер", -1, connected == null, () -> {
+        menuOption(body, UiText.get(R.string.hifi_this_player_3fde8d), -1, connected == null, () -> {
             dialog.dismiss();
             if (playerBinder != null) playerBinder.selectOutput(null);
         });
         if (connected != null) {
             menuOption(body, connected.name, -1, true, dialog::dismiss);
-            menuOption(body, "Громкость выхода · " + connected.name, LibraryIconView.VOLUME,
+            menuOption(body, UiText.get(R.string.hifi_output_volume_0d7b5b) + connected.name, LibraryIconView.VOLUME,
                     false, () -> { dialog.dismiss(); showCompactVolume(); });
             final View[] refresh = new View[1];
-            refresh[0] = menuOption(body, "Обновить список", LibraryIconView.SEARCH,
+            refresh[0] = menuOption(body, UiText.get(R.string.hifi_refresh_list_163a01), LibraryIconView.SEARCH,
                     false, () -> {
                         body.removeView(refresh[0]);
                         searchOutputsInMenu(dialog, body, connected.udn);
@@ -2855,14 +2858,14 @@ public final class MainActivity extends Activity {
 
     private String dlnaDefaultVolumeLabel() {
         int level = prefs.getInt("dlna_default_volume", -1);
-        return level < 0 ? "Не задавать" : level + " / 100";
+        return level < 0 ? UiText.get(R.string.hifi_do_not_set_6058dd) : level + " / 100";
     }
 
     private void showDlnaDefaultVolume() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Начальная громкость DLNA");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_initial_dlna_volume_001490));
         TextView hint = addText(body,
-                "Применяется перед первым воспроизведением на новом выходе, если устройство поддерживает регулировку громкости.",
+                UiText.get(R.string.hifi_applied_before_the_first_playback_on_a_new_output_if_the_device_s_a552dc),
                 14, palette.muted, false, 4, 12);
         hint.setPadding(dp(10), 0, dp(10), 0);
         int saved = prefs.getInt("dlna_default_volume", -1);
@@ -2880,12 +2883,12 @@ public final class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
         body.addView(slider, new LinearLayout.LayoutParams(-1, dp(45)));
-        menuOption(body, "Сохранить", LibraryIconView.CHECK, false, () -> {
+        menuOption(body, UiText.get(R.string.hifi_save_b4d30c), LibraryIconView.CHECK, false, () -> {
             prefs.edit().putInt("dlna_default_volume", slider.getProgress()).apply();
             dialog.dismiss();
             if (page == AUDIO) renderPreservingScroll();
         });
-        menuOption(body, "Не задавать", -1, saved < 0, () -> {
+        menuOption(body, UiText.get(R.string.hifi_do_not_set_6058dd), -1, saved < 0, () -> {
             prefs.edit().remove("dlna_default_volume").apply();
             dialog.dismiss();
             if (page == AUDIO) renderPreservingScroll();
@@ -2901,14 +2904,14 @@ public final class MainActivity extends Activity {
         android.widget.ProgressBar spinner = new android.widget.ProgressBar(this, null,
                 android.R.attr.progressBarStyleSmall);
         searching.addView(spinner, new LinearLayout.LayoutParams(dp(22), dp(22)));
-        TextView searchLabel = text("Поиск устройств…", 15, palette.muted, false);
+        TextView searchLabel = text(UiText.get(R.string.hifi_searching_for_devices_0e6462), 15, palette.muted, false);
         LinearLayout.LayoutParams labelSize = new LinearLayout.LayoutParams(-2, -2);
         labelSize.leftMargin = dp(12);
         searching.addView(searchLabel, labelSize);
         body.addView(searching, new LinearLayout.LayoutParams(-1, -2));
         if (playerBinder == null) {
             spinner.setVisibility(View.GONE);
-            searchLabel.setText("Плеер ещё запускается");
+            searchLabel.setText(UiText.get(R.string.hifi_the_player_is_still_starting_911557));
             return;
         }
         playerBinder.discoverOutputs(found -> {
@@ -2924,12 +2927,12 @@ public final class MainActivity extends Activity {
                 });
             }
             if (added == 0) menuOption(body,
-                    shownUdn.isEmpty() ? "Устройства не найдены" : "Других устройств нет",
+                    shownUdn.isEmpty() ? UiText.get(R.string.hifi_no_devices_found_84854d) : UiText.get(R.string.hifi_no_other_devices_d1ae00),
                     -1, false, null);
         }, failure -> {
             if (isFinishing() || !dialog.isShowing()) return;
             spinner.setVisibility(View.GONE);
-            searchLabel.setText("Поиск не удался: " + failure);
+            searchLabel.setText(UiText.get(R.string.hifi_search_failed_4d688f) + failure);
         });
     }
 
@@ -2959,10 +2962,10 @@ public final class MainActivity extends Activity {
         CharSequence[] titles = new CharSequence[queue.size()];
         for (int i = 0; i < queue.size(); i++) {
             CharSequence title = queue.get(i).getDescription().getTitle();
-            titles[i] = title == null ? "Трек " + (i + 1) : title;
+            titles[i] = title == null ? UiText.get(R.string.hifi_track_1592e7) + (i + 1) : title;
         }
         boolean selectable = session.supports(PlaybackState.ACTION_SKIP_TO_QUEUE_ITEM);
-        showMenuChoices("Очередь · " + session.appLabel, titles, -1, selectable ? i -> {
+        showMenuChoices(UiText.get(R.string.hifi_queue_dc2332) + session.appLabel, titles, -1, selectable ? i -> {
             if (session == externalSession) session.skipTo(queue.get(i).getQueueId());
         } : null);
     }
@@ -3079,9 +3082,9 @@ public final class MainActivity extends Activity {
 
     private void showExternalActions() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody(externalSession == null ? "Источник" : externalSession.appLabel);
-        menuAction(body, "Открыть приложение-источник", () -> { dialog.dismiss(); openExternalApp(); });
-        menuAction(body, "Аудиотракт Cayin", LibraryIconView.SETTINGS, () -> { dialog.dismiss(); openPlayerAudioSettings(); });
+        LinearLayout body = menuSheetBody(externalSession == null ? UiText.get(R.string.hifi_source_56e469) : externalSession.appLabel);
+        menuAction(body, UiText.get(R.string.hifi_open_source_app_37920a), () -> { dialog.dismiss(); openExternalApp(); });
+        menuAction(body, UiText.get(R.string.hifi_cayin_audio_path_597450), LibraryIconView.SETTINGS, () -> { dialog.dismiss(); openPlayerAudioSettings(); });
 
         showMenuSheet(dialog, body);
     }
@@ -3098,12 +3101,12 @@ public final class MainActivity extends Activity {
         String packageName = externalSession == null ? preferredMiniPlayer : externalSession.controller.getPackageName();
         Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
         if (launch == null) {
-            message("Не удалось открыть плеер");
+            message(UiText.get(R.string.hifi_could_not_open_player_e42fac));
             return;
         }
         try { startActivity(launch); }
         catch (android.content.ActivityNotFoundException | SecurityException ignored) {
-            message("Не удалось открыть плеер");
+            message(UiText.get(R.string.hifi_could_not_open_player_e42fac));
         }
     }
 
@@ -3113,9 +3116,9 @@ public final class MainActivity extends Activity {
         Uri tree = treeUri;
         String folder = trackFolderId(uri);
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Текст песни");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_lyrics_94172b));
         addText(body, trackTitle, 14, palette.accent, true, 0, 8);
-        TextView lyrics = addText(body, "Читаем текст…", 15, palette.text, false, 4, 8);
+        TextView lyrics = addText(body, UiText.get(R.string.hifi_reading_lyrics_ce5057), 15, palette.text, false, 4, 8);
         lyrics.setLineSpacing(dp(5), 1);
         lyrics.setTextIsSelectable(true);
 
@@ -3124,7 +3127,7 @@ public final class MainActivity extends Activity {
             String found = TrackLyrics.read(this, uri, tree, folder);
             uiHandler.post(() -> {
                 if (dialog.isShowing()) lyrics.setText(found.isEmpty()
-                        ? "Для этого трека нет встроенного текста или файла .lrc рядом с ним." : found);
+                        ? UiText.get(R.string.hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6) : found);
             });
         });
     }
@@ -3132,7 +3135,7 @@ public final class MainActivity extends Activity {
     private void showCurrentAlbum() {
         LibraryStore.Song current = libraryIndex.trackByUri.get(trackUri);
         if (current == null) {
-            message(libraryLoaded ? "Трек не найден в медиатеке" : "Медиатека ещё загружается");
+            message(libraryLoaded ? UiText.get(R.string.hifi_track_not_found_in_library_d29bbe) : UiText.get(R.string.hifi_library_is_still_loading_61de83));
             return;
         }
         String artist = current.artist;
@@ -3141,7 +3144,7 @@ public final class MainActivity extends Activity {
 
         Dialog dialog = new Dialog(this);
         LinearLayout body = menuSheetBody(artist);
-        addText(body, "Альбомы исполнителя", 14, palette.accent, true, 8, 8);
+        addText(body, UiText.get(R.string.hifi_artist_albums_77cad9), 14, palette.accent, true, 8, 8);
         HorizontalScrollView albumScroll = new HorizontalScrollView(this);
         albumScroll.setHorizontalScrollBarEnabled(false);
         body.addView(albumScroll);
@@ -3193,7 +3196,7 @@ public final class MainActivity extends Activity {
         ArrayList<LibraryStore.Song> albumSongs = libraryIndex.albums.get(albumKey);
         if (albumSongs == null) return;
         String albumName = albumKey.split("\u001f", 2)[0];
-        heading.setText("Треки · " + albumName);
+        heading.setText(UiText.get(R.string.hifi_tracks_fa2c44) + albumName);
         parent.removeAllViews();
         for (int i = 0; i < albumSongs.size(); i++) {
             int selected = i;
@@ -3223,15 +3226,15 @@ public final class MainActivity extends Activity {
 
     private boolean hasKnownTrackQuality() {
         return !trackUri.isEmpty() && fileQuality != null
-                && !fileQuality.contains("не определён") && !fileQuality.equals("Файл не выбран");
+                && !fileQuality.contains("не определён") && !fileQuality.toLowerCase(Locale.ROOT).contains("unknown") && !fileQuality.equals(UiText.get(R.string.hifi_no_file_selected_698489));
     }
 
     private boolean isHiResQuality(String quality) {
         if (quality == null) return false;
         if (quality.startsWith("DSF") || quality.startsWith("DFF") || quality.startsWith("DSD")) return true;
-        java.util.regex.Matcher bits = java.util.regex.Pattern.compile("(\\d+) бит").matcher(quality);
+        java.util.regex.Matcher bits = java.util.regex.Pattern.compile("(\\d+) (?:бит|bit)").matcher(quality);
         if (bits.find() && Integer.parseInt(bits.group(1)) > 16) return true;
-        java.util.regex.Matcher rate = java.util.regex.Pattern.compile("/ (\\d+(?:[,.]\\d+)?) кГц").matcher(quality);
+        java.util.regex.Matcher rate = java.util.regex.Pattern.compile("/ (\\d+(?:[,.]\\d+)?) (?:кГц|kHz)").matcher(quality);
         return rate.find() && Double.parseDouble(rate.group(1).replace(',', '.')) > 48;
     }
 
@@ -3278,7 +3281,7 @@ public final class MainActivity extends Activity {
     private void attachReorder(LinearLayout row, int index, java.util.function.BiConsumer<Integer, Integer> move) {
         TextView handle = text("≡", 23, Palette.ICON, false);
         handle.setGravity(Gravity.CENTER);
-        handle.setContentDescription("Переместить");
+        handle.setContentDescription(UiText.get(R.string.hifi_move_af45ec));
         row.addView(handle, new LinearLayout.LayoutParams(dp(38), dp(46)));
         attachReorderTarget(row, handle, index, move);
     }
@@ -3304,7 +3307,7 @@ public final class MainActivity extends Activity {
         editingQueue = !editingQueue;
         if (queueEditButton != null) {
             queueEditButton.setSelected(editingQueue);
-            queueEditButton.setContentDescription(editingQueue ? "Завершить редактирование" : "Редактировать очередь");
+            queueEditButton.setContentDescription(editingQueue ? UiText.get(R.string.hifi_finish_editing_fcd769) : UiText.get(R.string.hifi_edit_queue_9e0b19));
             queueEditButton.setBackground(editingQueue ? PlaybackDeck.selectedKey(palette, dp(10))
                     : PlaybackDeck.flatKey(palette, dp(10)));
         }
@@ -3324,22 +3327,22 @@ public final class MainActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(20), 0, dp(20), dp(12));
         root.addView(content);
-        backHeader("Очередь");
+        backHeader(UiText.get(R.string.hifi_queue_cb297d));
         LinearLayout queueToolbar = (LinearLayout) root.getChildAt(0);
         queueToolbar.removeViewAt(queueToolbar.getChildCount() - 1);
         queueEditButton = addHeaderIcon(queueToolbar, LibraryIconView.EDIT,
-                editingQueue ? "Завершить редактирование" : "Редактировать очередь", this::toggleQueueEditing);
+                editingQueue ? UiText.get(R.string.hifi_finish_editing_fcd769) : UiText.get(R.string.hifi_edit_queue_9e0b19), this::toggleQueueEditing);
         queueEditButton.setSelected(editingQueue);
         if (editingQueue) queueEditButton.setBackground(PlaybackDeck.selectedKey(palette, dp(10)));
         if (playerBinder == null) {
-            addText(content, "Загружаем список…", 13, palette.muted, false, 4, 0);
+            addText(content, UiText.get(R.string.hifi_loading_list_f77d38), 13, palette.muted, false, 4, 0);
             return;
         }
         ArrayList<String> items = playerBinder.queueSnapshot();
         long revision = playerBinder.queueRevision();
         if (items.isEmpty()) {
-            addText(content, "Список пуст. Выберите музыку в медиатеке.", 13, palette.muted, false, 4, 12);
-            action(content, "Открыть медиатеку", () -> { page = LIBRARY; libraryMode = -1; render(); }, false, -1, 0);
+            addText(content, UiText.get(R.string.hifi_the_list_is_empty_choose_music_from_the_library_56a3e7), 13, palette.muted, false, 4, 12);
+            action(content, UiText.get(R.string.hifi_open_library_7b792d), () -> { page = LIBRARY; libraryMode = -1; render(); }, false, -1, 0);
             return;
         }
         queueHeader = new QueueHeaderContent(this, palette, () -> {
@@ -3435,7 +3438,7 @@ public final class MainActivity extends Activity {
 
     private void addTrackMenu(LinearLayout row, String uri, String title, int index, int size, long revision) {
         Runnable open = () -> showTrackMenu(uri, title, index, size, revision);
-        TextView menu = headerButton(row, "⋮", "Действия с треком " + title, open);
+        TextView menu = headerButton(row, "⋮", UiText.get(R.string.hifi_track_actions_f1af62) + title, open);
         menu.setFocusable(false);
         menu.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(44)));
         row.setOnLongClickListener(v -> { open.run(); return true; });
@@ -3444,40 +3447,40 @@ public final class MainActivity extends Activity {
     private void showTrackMenu(String uri, String title, int index, int size, long revision) {
         Dialog dialog = new Dialog(this);
         LinearLayout body = menuSheetBody(title);
-        menuAction(body, "Играть следующим", LibraryIconView.NEXT_QUEUE, () -> {
+        menuAction(body, UiText.get(R.string.hifi_play_next_9b682e), LibraryIconView.NEXT_QUEUE, () -> {
             dialog.dismiss();
             enqueueTrack(uri, true);
         });
-        menuAction(body, "Добавить в конец", LibraryIconView.END_QUEUE, () -> {
+        menuAction(body, UiText.get(R.string.hifi_add_to_end_7af741), LibraryIconView.END_QUEUE, () -> {
             dialog.dismiss();
             enqueueTrack(uri, false);
         });
-        menuAction(body, "Добавить в плейлист", LibraryIconView.PLAYLIST, () -> {
+        menuAction(body, UiText.get(R.string.hifi_add_to_playlist_e94c4c), LibraryIconView.PLAYLIST, () -> {
             dialog.dismiss();
             choosePlaylist(new SavedMusicStore.Track(uri, title));
         });
         if (page == LIBRARY && (libraryMode == LIBRARY_FAVORITES
                 || (libraryMode == LIBRARY_PLAYLISTS && selectedPlaylist != SavedMusicStore.NO_PLAYLIST))) {
             long playlistId = libraryMode == LIBRARY_FAVORITES ? SavedMusicStore.FAVORITES : selectedPlaylist;
-            menuAction(body, libraryMode == LIBRARY_FAVORITES ? "Убрать из избранного" : "Убрать из плейлиста", () -> {
+            menuAction(body, libraryMode == LIBRARY_FAVORITES ? UiText.get(R.string.hifi_remove_from_favorites_334c32) : UiText.get(R.string.hifi_remove_from_playlist_8e7a26), () -> {
                 dialog.dismiss();
                 changeSavedMusic(() -> savedMusic.remove(playlistId, uri));
             });
         }
         if (index >= 0) {
-            if (index > 0) menuAction(body, "На одну позицию выше", LibraryIconView.MOVE_UP, () -> {
+            if (index > 0) menuAction(body, UiText.get(R.string.hifi_move_up_one_position_65872a), LibraryIconView.MOVE_UP, () -> {
                 dialog.dismiss();
                 moveQueueTrack(index, index - 1, revision);
             });
-            if (index + 1 < size) menuAction(body, "На одну позицию ниже", LibraryIconView.CHEVRON_DOWN, () -> {
+            if (index + 1 < size) menuAction(body, UiText.get(R.string.hifi_move_down_one_position_4f5077), LibraryIconView.CHEVRON_DOWN, () -> {
                 dialog.dismiss();
                 moveQueueTrack(index, index + 1, revision);
             });
-            if (size > 2) menuAction(body, "Переместить на позицию…", () -> {
+            if (size > 2) menuAction(body, UiText.get(R.string.hifi_move_to_position_d82310), () -> {
                 dialog.dismiss();
                 chooseQueuePosition(index, size, revision);
             });
-            menuAction(body, "Убрать из очереди", LibraryIconView.TRASH, () -> {
+            menuAction(body, UiText.get(R.string.hifi_remove_from_queue_1063db), LibraryIconView.TRASH, () -> {
                 dialog.dismiss();
                 if (queueRevisionMatches(revision)) {
                     playerBinder.remove(index, revision).thenAccept(saved -> showQueueEditResult(saved, null));
@@ -3486,27 +3489,27 @@ public final class MainActivity extends Activity {
         }
         LibraryStore.Song indexedTrack = libraryIndex.trackByUri.get(uri);
         if (indexedTrack != null) {
-            menuAction(body, "Открыть альбом", LibraryIconView.ALBUM, () -> {
+            menuAction(body, UiText.get(R.string.hifi_open_album_a041aa), LibraryIconView.ALBUM, () -> {
                 dialog.dismiss();
                 openTrackLocation(uri, 1, indexedTrack, null);
             });
-            menuAction(body, "Открыть артиста", LibraryIconView.ARTIST, () -> {
+            menuAction(body, UiText.get(R.string.hifi_open_artist_dec019), LibraryIconView.ARTIST, () -> {
                 dialog.dismiss();
                 openTrackLocation(uri, 2, indexedTrack, null);
             });
         }
         String folderId = trackFolderId(Uri.parse(uri));
         if (folderId != null) {
-            menuAction(body, "Открыть папку", LibraryIconView.FOLDER, () -> {
+            menuAction(body, UiText.get(R.string.hifi_open_folder_cfbf34), LibraryIconView.FOLDER, () -> {
                 dialog.dismiss();
                 openTrackLocation(uri, LIBRARY_FOLDERS, indexedTrack, folderId);
             });
         }
-        menuAction(body, "Сведения о файле", LibraryIconView.INFO, () -> {
+        menuAction(body, UiText.get(R.string.hifi_file_information_b36b5b), LibraryIconView.INFO, () -> {
             dialog.dismiss();
             showTrackFileInfo(Uri.parse(uri), title);
         });
-        if (page == HOME) menuAction(body, "Аудиотракт Cayin", LibraryIconView.SETTINGS, () -> {
+        if (page == HOME) menuAction(body, UiText.get(R.string.hifi_cayin_audio_path_597450), LibraryIconView.SETTINGS, () -> {
             dialog.dismiss();
             openPlayerAudioSettings();
         });
@@ -3574,7 +3577,7 @@ public final class MainActivity extends Activity {
 
     private String documentFolderName(String folderId) {
         int split = Math.max(folderId.lastIndexOf('/'), folderId.lastIndexOf(':'));
-        return split + 1 == folderId.length() ? "Папки" : folderId.substring(split + 1);
+        return split + 1 == folderId.length() ? UiText.get(R.string.hifi_folders_3005c1) : folderId.substring(split + 1);
     }
 
     private final class TrackLocationReturn {
@@ -3627,7 +3630,7 @@ public final class MainActivity extends Activity {
             favoriteButton.setImageResource(icon);
             favoriteButton.setTag(icon);
         }
-        favoriteButton.setContentDescription(currentFavorite ? "Убрать из избранного" : "Добавить в избранное");
+        favoriteButton.setContentDescription(currentFavorite ? UiText.get(R.string.hifi_remove_from_favorites_334c32) : UiText.get(R.string.hifi_add_to_favorites_2a6b5f));
         favoriteButton.setSelected(currentFavorite);
         favoriteButton.setEnabled(!trackUri.isEmpty());
     }
@@ -3654,7 +3657,7 @@ public final class MainActivity extends Activity {
                 if (updated != null) updated.post(() -> updated.scrollTo(0, y));
             }
         } catch (RuntimeException e) {
-            message("Не удалось сохранить изменения");
+            message(UiText.get(R.string.hifi_could_not_save_changes_9225d5));
         }
     }
 
@@ -3668,8 +3671,8 @@ public final class MainActivity extends Activity {
 
     private void choosePlaylist(SavedMusicStore.Track track) {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Добавить в плейлист");
-        menuAction(body, "Создать плейлист…", LibraryIconView.PLAYLIST, () -> {
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_add_to_playlist_e94c4c));
+        menuAction(body, UiText.get(R.string.hifi_create_playlist_7a0943), LibraryIconView.PLAYLIST, () -> {
             dialog.dismiss();
             editPlaylistName(null, track);
         });
@@ -3677,7 +3680,7 @@ public final class MainActivity extends Activity {
             menuAction(body, playlist.name, () -> {
                 dialog.dismiss();
                 changeSavedMusic(() -> message(savedMusic.add(playlist.id, track.uri, track.title)
-                        ? "Добавлено в «" + playlist.name + "»" : "Трек уже есть в «" + playlist.name + "»"));
+                        ? UiText.get(R.string.hifi_added_to_2152aa) + playlist.name + UiText.get(R.string.hifi_close_quote) : UiText.get(R.string.hifi_track_already_in_241086) + playlist.name + UiText.get(R.string.hifi_close_quote)));
             });
         }
 
@@ -3686,19 +3689,19 @@ public final class MainActivity extends Activity {
 
     private void editPlaylistName(SavedMusicStore.Playlist playlist, SavedMusicStore.Track firstTrack) {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody(playlist == null ? "Новый плейлист" : "Переименовать плейлист");
+        LinearLayout body = menuSheetBody(playlist == null ? UiText.get(R.string.hifi_new_playlist_38aa13) : UiText.get(R.string.hifi_rename_playlist_c26218));
         EditText name = new EditText(this);
         name.setSingleLine(true);
         name.setTextColor(palette.text);
         name.setHintTextColor(palette.muted);
-        name.setHint("Название плейлиста");
+        name.setHint(UiText.get(R.string.hifi_playlist_name_717012));
         name.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(80)});
         if (playlist != null) name.setText(playlist.name);
         addMenuInput(body, name);
-        menuAction(body, "Сохранить", () -> {
+        menuAction(body, UiText.get(R.string.hifi_save_b4d30c), () -> {
             String entered = name.getText().toString().trim();
             if (entered.isEmpty()) {
-                name.setError("Введите название");
+                name.setError(UiText.get(R.string.hifi_enter_a_name_bce24a));
                 return;
             }
             try {
@@ -3706,11 +3709,11 @@ public final class MainActivity extends Activity {
                 else savedMusic.rename(playlist.id, entered);
                 dialog.dismiss();
                 if (page == LIBRARY && libraryMode == LIBRARY_PLAYLISTS) render();
-                if (firstTrack != null) message("Добавлено в «" + entered + "»");
+                if (firstTrack != null) message(UiText.get(R.string.hifi_added_to_2152aa) + entered + UiText.get(R.string.hifi_close_quote));
             } catch (android.database.sqlite.SQLiteConstraintException e) {
-                name.setError("Плейлист с таким названием уже есть");
+                name.setError(UiText.get(R.string.hifi_a_playlist_with_this_name_already_exists_541f8f));
             } catch (RuntimeException e) {
-                message("Не удалось сохранить плейлист");
+                message(UiText.get(R.string.hifi_could_not_save_playlist_0f4416));
             }
         });
 
@@ -3726,13 +3729,13 @@ public final class MainActivity extends Activity {
                 if (item.id == selectedPlaylist) { current = item; break; }
             }
         }
-        backHeader(favorites ? "Избранное" : current == null ? "Плейлисты" : current.name);
+        backHeader(favorites ? UiText.get(R.string.hifi_favorites_e4c1d0) : current == null ? UiText.get(R.string.hifi_playlists_2efea0) : current.name);
         if (favorites || current == null) showLibraryCategories();
         if (favorites) {
             showSavedTracks(SavedMusicStore.FAVORITES);
         } else if (current != null) {
             SavedMusicStore.Playlist playlist = current;
-            action(content, "Действия с плейлистом", () -> showPlaylistActions(playlist), false, -1, 0);
+            action(content, UiText.get(R.string.hifi_playlist_actions_bac405), () -> showPlaylistActions(playlist), false, -1, 0);
             showSavedTracks(playlist.id);
         } else {
             PlaylistListContent list = new PlaylistListContent(this, palette, playlists,
@@ -3752,14 +3755,14 @@ public final class MainActivity extends Activity {
     private void showPlaylistActions(SavedMusicStore.Playlist playlist) {
         Dialog dialog = new Dialog(this);
         LinearLayout body = menuSheetBody(playlist.name);
-        menuAction(body, "Переименовать", LibraryIconView.EDIT, () -> {
+        menuAction(body, UiText.get(R.string.hifi_rename_194306), LibraryIconView.EDIT, () -> {
             dialog.dismiss();
             editPlaylistName(playlist, null);
         });
-        menuAction(body, "Удалить плейлист", LibraryIconView.TRASH, () -> {
+        menuAction(body, UiText.get(R.string.hifi_delete_playlist_1dd775), LibraryIconView.TRASH, () -> {
             dialog.dismiss();
-            confirmMenuAction("Удалить «" + playlist.name + "»?", "Музыкальные файлы сохранятся.",
-                    "Удалить", () -> changeSavedMusic(() -> {
+            confirmMenuAction(UiText.get(R.string.hifi_delete_e5e1e8) + playlist.name + UiText.get(R.string.hifi_close_quote) + "?", UiText.get(R.string.hifi_music_files_will_be_kept_29a886),
+                    UiText.get(R.string.hifi_delete_be99b1), () -> changeSavedMusic(() -> {
                         savedMusic.delete(playlist.id);
                         selectedPlaylist = SavedMusicStore.NO_PLAYLIST;
                     }));
@@ -3772,7 +3775,7 @@ public final class MainActivity extends Activity {
         ArrayList<SavedMusicStore.Track> tracks = savedMusic.tracks(playlistId);
         if (tracks.isEmpty()) {
             addText(content, playlistId == SavedMusicStore.FAVORITES
-                            ? "Нажмите сердечко на экране «Сейчас играет»" : "Добавьте трек через меню ⋮",
+                            ? UiText.get(R.string.hifi_tap_the_heart_on_the_now_playing_screen_f4d56a) : UiText.get(R.string.hifi_add_a_track_using_the_menu_fbe40c),
                     13, palette.muted, false, 14, 0);
             return;
         }
@@ -3780,7 +3783,7 @@ public final class MainActivity extends Activity {
         for (SavedMusicStore.Track track : tracks) queue.add(track.uri);
         showLibraryActions(content, () -> playQueue(queue, 0, 0));
         if (playlistId != SavedMusicStore.FAVORITES && !selectingTracks) {
-            action(content, editingSaved ? "Готово" : "Изменить порядок", () -> {
+            action(content, editingSaved ? UiText.get(R.string.hifi_done_ef05d5) : UiText.get(R.string.hifi_change_order_93f7d7), () -> {
                 editingSaved = !editingSaved;
                 renderPreservingScroll();
             }, false, -1, 0);
@@ -3796,9 +3799,9 @@ public final class MainActivity extends Activity {
                     @Override public void reorder(LinearLayout row, int index) {
                         attachReorder(row, index, (from, to) -> {
                             try {
-                                if (!savedMusic.move(playlistId, tracks, from, to)) message("Список изменился");
+                                if (!savedMusic.move(playlistId, tracks, from, to)) message(UiText.get(R.string.hifi_the_list_has_changed_abfc98));
                                 renderPreservingScroll();
-                            } catch (RuntimeException e) { message("Не удалось сохранить порядок"); }
+                            } catch (RuntimeException e) { message(UiText.get(R.string.hifi_could_not_save_order_4aa9e3)); }
                         });
                     }
                     @Override public void play(int index) { playQueue(queue, index, 0); }
@@ -3878,7 +3881,7 @@ public final class MainActivity extends Activity {
         heading.setAccessibilityHeading(true);
         header.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
         if (dismissible) {
-            addHeaderIcon(header, LibraryIconView.CLOSE, "Закрыть", isSettingsMenu(), dialog::dismiss);
+            addHeaderIcon(header, LibraryIconView.CLOSE, UiText.get(R.string.hifi_close_a7a403), isSettingsMenu(), dialog::dismiss);
         }
 
         ScrollView scroll = new ScrollView(this) {
@@ -3949,23 +3952,23 @@ public final class MainActivity extends Activity {
 
     private void enqueueTrack(String uri, boolean next) {
         if (playerBinder == null) {
-            message("Подождите, плеер загружается");
+            message(UiText.get(R.string.hifi_please_wait_the_player_is_starting_c66e4e));
             return;
         }
         startService(new Intent(this, PlayerService.class));
         playerBinder.enqueue(uri, next).thenAccept(saved ->
-                showQueueEditResult(saved, next ? "Добавлено следующим" : "Добавлено в конец очереди"));
+                showQueueEditResult(saved, next ? UiText.get(R.string.hifi_added_to_play_next_4f5d66) : UiText.get(R.string.hifi_added_to_end_of_queue_faead3)));
     }
 
     private void showQueueEditResult(boolean saved, String confirmation) {
         if (isFinishing() || isDestroyed()) return;
-        if (!saved) message("Не удалось сохранить очередь");
+        if (!saved) message(UiText.get(R.string.hifi_could_not_save_queue_01b0f4));
         else if (confirmation != null) message(confirmation);
     }
 
     private boolean queueRevisionMatches(long revision) {
         if (playerBinder != null && playerBinder.queueRevision() == revision) return true;
-        message("Очередь изменилась. Откройте меню трека ещё раз");
+        message(UiText.get(R.string.hifi_queue_changed_open_the_track_menu_again_49b647));
         return false;
     }
 
@@ -3979,20 +3982,20 @@ public final class MainActivity extends Activity {
         EditText position = new EditText(this);
         position.setInputType(InputType.TYPE_CLASS_NUMBER);
         position.setSingleLine(true);
-        position.setHint("От 1 до " + size);
+        position.setHint(UiText.get(R.string.hifi_from_1_to_32cf10) + size);
         position.setText(Integer.toString(index + 1));
         position.selectAll();
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Позиция в очереди");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_queue_position_672c7b));
         addMenuInput(body, position);
-        menuAction(body, "Переместить", () -> {
+        menuAction(body, UiText.get(R.string.hifi_move_af45ec), () -> {
             try {
                 int target = Integer.parseInt(position.getText().toString());
                 if (target < 1 || target > size) throw new NumberFormatException();
                 moveQueueTrack(index, target - 1, revision);
                 dialog.dismiss();
             } catch (NumberFormatException e) {
-                position.setError("Введите число от 1 до " + size);
+                position.setError(UiText.get(R.string.hifi_enter_a_number_from_1_to_ac86ee) + size);
             }
         });
         showMenuSheet(dialog, body);
@@ -4000,8 +4003,8 @@ public final class MainActivity extends Activity {
 
     private void showTrackFileInfo(Uri uri, String fallbackTitle) {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Сведения о файле");
-        TextView details = addText(body, "Чтение метаданных…", 13, palette.text, false, 0, 8);
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_file_information_b36b5b));
+        TextView details = addText(body, UiText.get(R.string.hifi_reading_metadata_238120), 13, palette.text, false, 0, 8);
 
         showMenuSheet(dialog, body);
         helperExecutor.execute(() -> {
@@ -4010,24 +4013,24 @@ public final class MainActivity extends Activity {
             if (DocumentsContract.isDocumentUri(this, uri)) path = DocumentsContract.getDocumentId(uri);
             else if (!"file".equals(uri.getScheme())) path = uri.toString();
             StringBuilder result = new StringBuilder();
-            fileInfoLine(result, "Название", track.title.isEmpty() ? fallbackTitle : track.title);
-            fileInfoLine(result, "Артист", track.artist);
-            fileInfoLine(result, "Альбом", track.album);
-            fileInfoLine(result, "Артист альбома", track.albumArtist);
-            fileInfoLine(result, "Композитор", track.composer);
-            fileInfoLine(result, "Жанр", track.genre);
-            fileInfoLine(result, "Год", track.year);
-            fileInfoLine(result, "Номер трека", track.trackNumber);
-            fileInfoLine(result, "Диск", track.discNumber);
-            fileInfoLine(result, "Файл", track.filename);
-            fileInfoLine(result, "Формат", track.format.label());
-            fileInfoLine(result, "Тип", track.mime);
-            if (track.duration > 0) fileInfoLine(result, "Длительность",
+            fileInfoLine(result, UiText.get(R.string.hifi_title_0918b4), track.title.isEmpty() ? fallbackTitle : track.title);
+            fileInfoLine(result, UiText.get(R.string.hifi_artist_e639ea), track.artist);
+            fileInfoLine(result, UiText.get(R.string.hifi_album_0928b8), track.album);
+            fileInfoLine(result, UiText.get(R.string.hifi_album_artist_96731d), track.albumArtist);
+            fileInfoLine(result, UiText.get(R.string.hifi_composer_83eca7), track.composer);
+            fileInfoLine(result, UiText.get(R.string.hifi_genre_d33df1), track.genre);
+            fileInfoLine(result, UiText.get(R.string.hifi_year_d3b043), track.year);
+            fileInfoLine(result, UiText.get(R.string.hifi_track_number_a33f3e), track.trackNumber);
+            fileInfoLine(result, UiText.get(R.string.hifi_disc_cd9bad), track.discNumber);
+            fileInfoLine(result, UiText.get(R.string.hifi_file_f24245), track.filename);
+            fileInfoLine(result, UiText.get(R.string.hifi_format_63fdd9), track.format.label());
+            fileInfoLine(result, UiText.get(R.string.hifi_type_d4a679), track.mime);
+            if (track.duration > 0) fileInfoLine(result, UiText.get(R.string.hifi_duration_2a3260),
                     formatTime((int) Math.min(track.duration, Integer.MAX_VALUE)));
-            if (track.bitrate > 0) fileInfoLine(result, "Битрейт", (track.bitrate / 1000) + " кбит/с");
-            if (track.size >= 0) fileInfoLine(result, "Размер",
+            if (track.bitrate > 0) fileInfoLine(result, UiText.get(R.string.hifi_bitrate_2d4b7f), (track.bitrate / 1000) + UiText.get(R.string.hifi_kbps_a662c5));
+            if (track.size >= 0) fileInfoLine(result, UiText.get(R.string.hifi_size_572095),
                     android.text.format.Formatter.formatFileSize(this, track.size));
-            fileInfoLine(result, "Расположение", path);
+            fileInfoLine(result, UiText.get(R.string.hifi_location_a70a9f), path);
             uiHandler.post(() -> { if (dialog.isShowing()) details.setText(result.toString()); });
         });
     }
@@ -4040,7 +4043,7 @@ public final class MainActivity extends Activity {
 
     private void playQueueIndex(int index, long revision) {
         if (playerBinder == null || !playerBinder.playQueueIndex(index, revision)) {
-            message("Очередь изменилась. Откройте список треков ещё раз");
+            message(UiText.get(R.string.hifi_queue_changed_open_the_track_list_again_76d14a));
             return;
         }
         startService(new Intent(this, PlayerService.class));
@@ -4050,12 +4053,12 @@ public final class MainActivity extends Activity {
 
     private void showFolders() {
         boolean atRoot = folderStack.isEmpty() && subfolderName.isEmpty();
-        backHeader(atRoot ? "Медиатека" : subfolderName);
+        backHeader(atRoot ? UiText.get(R.string.hifi_library_0a20dd) : subfolderName);
         if (atRoot) showLibraryCategories();
         if (treeUri == null || !hasFolderAccess()) {
-            addText(content, "Выберите папку с музыкой во внутренней памяти или на microSD.",
+            addText(content, UiText.get(R.string.hifi_choose_a_music_folder_in_internal_storage_or_on_microsd_d91441),
                     13, palette.muted, false, 12, 8);
-            action(content, "Выбрать папку", this::pickFolder, true, -1, 4);
+            action(content, UiText.get(R.string.hifi_choose_folder_88d4b0), this::pickFolder, true, -1, 4);
             return;
         }
         loadEntries();
@@ -4088,12 +4091,12 @@ public final class MainActivity extends Activity {
 
     private void showFolderActions() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Музыкальная папка");
-        menuAction(body, "Сменить папку", () -> {
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_music_folder_963432));
+        menuAction(body, UiText.get(R.string.hifi_change_folder_ca85f0), () -> {
             dialog.dismiss();
             pickFolder();
         });
-        menuAction(body, scanRunning ? "Идёт сканирование" : "Обновить медиатеку", () -> {
+        menuAction(body, scanRunning ? UiText.get(R.string.hifi_scanning_3839a1) : UiText.get(R.string.hifi_refresh_library_215294), () -> {
             dialog.dismiss();
             openLibraryScanDialog(false);
         });
@@ -4186,26 +4189,26 @@ public final class MainActivity extends Activity {
 
     private void showAppsOptions() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Приложения");
-        menuAction(body, "Изменить порядок", () -> {
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_apps_39c4b4));
+        menuAction(body, UiText.get(R.string.hifi_change_order_93f7d7), () -> {
             dialog.dismiss();
             editingApps = true;
             renderPreservingScroll();
         });
-        menuAction(body, "Настроить список приложений", () -> {
+        menuAction(body, UiText.get(R.string.hifi_configure_app_list_5ccd94), () -> {
             dialog.dismiss();
             openPage(APP_SETTINGS);
         });
         List<ResolveInfo> available = launcherApps(getPackageManager());
         ResolveInfo pinned = available.stream().filter(this::isPinnedApp).findFirst().orElse(null);
-        if (pinned != null) menuAction(body, "Открепить " + pinned.loadLabel(getPackageManager()), () -> {
+        if (pinned != null) menuAction(body, UiText.get(R.string.hifi_unpin_fa230b) + pinned.loadLabel(getPackageManager()), () -> {
             setPinnedApp(null);
             dialog.dismiss();
             renderPreservingScroll();
         });
         ResolveInfo store = available.stream()
                 .filter(app -> PLAY_STORE.equals(app.activityInfo.packageName)).findFirst().orElse(null);
-        if (store != null && !isPinnedApp(store)) menuAction(body, "Закрепить Play Маркет", () -> {
+        if (store != null && !isPinnedApp(store)) menuAction(body, UiText.get(R.string.hifi_pin_play_store_6ff1c5), () -> {
             setPinnedApp(store);
             dialog.dismiss();
             renderPreservingScroll();
@@ -4233,17 +4236,17 @@ public final class MainActivity extends Activity {
         Dialog dialog = new Dialog(this);
         LinearLayout body = menuSheetBody(app.loadLabel(manager).toString());
         boolean pinned = isPinnedApp(app);
-        menuAction(body, pinned ? "Открепить" : "Закрепить", () -> {
+        menuAction(body, pinned ? UiText.get(R.string.hifi_unpin_9fb423) : UiText.get(R.string.hifi_pin_340e3c), () -> {
             setPinnedApp(pinned ? null : app);
             dialog.dismiss();
             renderPreservingScroll();
         });
-        menuAction(body, "О приложении", () -> {
+        menuAction(body, UiText.get(R.string.hifi_app_info_eca626), () -> {
             dialog.dismiss();
             openAppManagement(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri));
         });
         if ((app.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) == 0) {
-            menuAction(body, "Удалить приложение…", () -> {
+            menuAction(body, UiText.get(R.string.hifi_uninstall_app_24f01b), () -> {
                 dialog.dismiss();
                 openAppManagement(new Intent(Intent.ACTION_DELETE, packageUri));
             });
@@ -4255,15 +4258,15 @@ public final class MainActivity extends Activity {
     private void openAppManagement(Intent intent) {
         try { startActivity(intent); }
         catch (android.content.ActivityNotFoundException | SecurityException e) {
-            message("Android не открыл управление приложением");
+            message(UiText.get(R.string.hifi_android_could_not_open_app_management_d2b840));
         }
     }
 
     private void showExternalPlayers() {
-        backHeader("Воспроизведение");
-        LinearLayout playerOptions = settingsGroup("Плеер");
-        settingsRow(playerOptions, "Время воспроизведения", remainingTime ? "Оставшееся" : "Прошедшее", -1, () ->
-                showMenuChoices("Время воспроизведения", new String[]{"Прошедшее", "Оставшееся"}, remainingTime ? 1 : 0, choice -> {
+        backHeader(UiText.get(R.string.hifi_playback_5c7cfc));
+        LinearLayout playerOptions = settingsGroup(UiText.get(R.string.hifi_player_dff16f));
+        settingsRow(playerOptions, UiText.get(R.string.hifi_playback_time_ec5d22), remainingTime ? UiText.get(R.string.hifi_remaining_3ea454) : UiText.get(R.string.hifi_elapsed_10a391), -1, () ->
+                showMenuChoices(UiText.get(R.string.hifi_playback_time_ec5d22), new String[]{UiText.get(R.string.hifi_elapsed_10a391), UiText.get(R.string.hifi_remaining_3ea454)}, remainingTime ? 1 : 0, choice -> {
                     remainingTime = choice == 1;
                     prefs.edit().putBoolean("remaining_time", remainingTime).apply();
                     renderPreservingScroll();
@@ -4271,16 +4274,16 @@ public final class MainActivity extends Activity {
         if (!externalMedia.hasAccess()) {
             content.addView(new PlaybackSourcesContent(this, palette, preferredMiniPlayer,
                     getPackageName(), this::chooseMiniPlayer), new LinearLayout.LayoutParams(-1, -2));
-            addText(content, "Разрешите Hi‑Fi Control доступ к уведомлениям Android, "
-                            + "чтобы видеть текущий трек и управлять воспроизведением из оболочки.",
+            addText(content, UiText.get(R.string.hifi_allow_hi_fi_control_to_access_android_notifications_d9f806)
+                            + UiText.get(R.string.hifi_to_see_the_current_track_and_control_playback_from_the_launcher_675e96),
                     14, palette.muted, false, 0, 14);
-            action(content, "Открыть настройки доступа", this::openExternalMediaSettings, true, -1, 0);
+            action(content, UiText.get(R.string.hifi_open_access_settings_bb773c), this::openExternalMediaSettings, true, -1, 0);
             return;
         }
         externalPlayerList = new PlaybackSourcesContent(this, palette, preferredMiniPlayer,
                 getPackageName(), this::chooseMiniPlayer);
         content.addView(externalPlayerList, new LinearLayout.LayoutParams(-1, -2));
-        deviceRow("Доступ к уведомлениям", "Включён", this::openExternalMediaSettings);
+        deviceRow(UiText.get(R.string.hifi_notification_access_46aaf3), UiText.get(R.string.hifi_enabled_0b8162), this::openExternalMediaSettings);
         loadExternalPlayerApps();
     }
 
@@ -4316,9 +4319,9 @@ public final class MainActivity extends Activity {
             String name = app.activityInfo.packageName;
             if (name.equals(getPackageName())) continue;
             if (declaredPlayerPackages.contains(name) || sessions.contains(name) || name.equals(preferredMiniPlayer)) {
-                String status = name.equals(current) ? "В мини‑плеере"
-                        : name.equals(preferredMiniPlayer) ? "Ожидает воспроизведения"
-                        : sessions.contains(name) ? "Медиасессия активна" : "Установлен";
+                String status = name.equals(current) ? UiText.get(R.string.hifi_in_mini_player_e1a21e)
+                        : name.equals(preferredMiniPlayer) ? UiText.get(R.string.hifi_waiting_for_playback_19f47a)
+                        : sessions.contains(name) ? UiText.get(R.string.hifi_media_session_active_c6f14b) : UiText.get(R.string.hifi_installed_0a7f05);
                 rows.putIfAbsent(name, status);
             }
         }
@@ -4363,7 +4366,7 @@ public final class MainActivity extends Activity {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { startActivity(intent); }
         catch (android.content.ActivityNotFoundException | SecurityException ignored) {
-            message("Не удалось открыть приложение");
+            message(UiText.get(R.string.hifi_could_not_open_app_61f147));
         }
     }
 
@@ -4379,7 +4382,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showAppsSettings() {
-        backHeader("Приложения на экране");
+        backHeader(UiText.get(R.string.hifi_visible_apps_a8fec8));
         AppVisibilityContent apps = new AppVisibilityContent(this, palette,
                 launcherApps(getPackageManager()), getPackageManager(),
                 app -> prefs.getBoolean(appVisibilityKey(app), true),
@@ -4409,31 +4412,31 @@ public final class MainActivity extends Activity {
     }
 
     private String wifiStatus() {
-        if (!isWifiEnabled()) return "Выкл.";
-        return wifiConnected.isEmpty() ? "Вкл." : wifiConnected;
+        if (!isWifiEnabled()) return UiText.get(R.string.hifi_off_3c151f);
+        return wifiConnected.isEmpty() ? UiText.get(R.string.hifi_on_e27b7a) : wifiConnected;
     }
 
     private String bluetoothStatus() {
-        if (!hasBluetoothPermission()) return "Нет доступа";
-        if (!isBluetoothEnabled()) return "Выкл.";
-        return bluetoothSinkMode ? "Приём звука" : "Передача звука";
+        if (!hasBluetoothPermission()) return UiText.get(R.string.hifi_no_access_28e033);
+        if (!isBluetoothEnabled()) return UiText.get(R.string.hifi_off_3c151f);
+        return bluetoothSinkMode ? UiText.get(R.string.hifi_audio_receiver_214cf9) : UiText.get(R.string.hifi_audio_transmitter_0992b8);
     }
 
-    private String peqStatus() { return CayinPeq.enabled(this) ? "Вкл." : "Выкл."; }
+    private String peqStatus() { return CayinPeq.enabled(this) ? UiText.get(R.string.hifi_on_e27b7a) : UiText.get(R.string.hifi_off_3c151f); }
 
     private String phoneStatus() {
-        if (!RemoteBluetooth.enabled(this)) return "Выкл.";
-        return isBluetoothEnabled() ? "Вкл." : "Ожидает Bluetooth";
+        if (!RemoteBluetooth.enabled(this)) return UiText.get(R.string.hifi_off_3c151f);
+        return isBluetoothEnabled() ? UiText.get(R.string.hifi_on_e27b7a) : UiText.get(R.string.hifi_waiting_for_bluetooth_99cf3f);
     }
 
-    private String dacLabel() { return audioChoice(audioGlobal(DAC_KEY, "auto"), DAC_VALUES, DAC_LABELS); }
+    private String dacLabel() { return audioChoice(audioGlobal(DAC_KEY, "auto"), DAC_VALUES, dacLabels()); }
 
     private String audioStatus() {
         return dacLabel() + " · " + audioChoice(audioGlobal(GAIN_KEY, "middle"), GAIN_VALUES, GAIN_LABELS);
     }
 
     private void chooseDacMode() {
-        selectAudio("Режим ЦАП", "dac", audioGlobal(DAC_KEY, "auto"), DAC_VALUES, DAC_LABELS);
+        selectAudio(UiText.get(R.string.hifi_dac_mode_4c955c), "dac", audioGlobal(DAC_KEY, "auto"), DAC_VALUES, dacLabels());
     }
 
     private void refreshNetworkSummary() {
@@ -4450,12 +4453,12 @@ public final class MainActivity extends Activity {
     }
 
     private void showQuick() {
-        backHeader("Настройки");
+        backHeader(UiText.get(R.string.hifi_settings_985b5e));
         SettingsHomeContent.State state = new SettingsHomeContent.State();
         state.audio = audioStatus();
         state.peq = peqStatus();
-        state.source = preferredMiniPlayer.isEmpty() ? "Автоматически"
-                : getPackageName().equals(preferredMiniPlayer) ? "Встроенный" : preferredMiniPlayerLabel;
+        state.source = preferredMiniPlayer.isEmpty() ? UiText.get(R.string.hifi_automatic_353cf5)
+                : getPackageName().equals(preferredMiniPlayer) ? UiText.get(R.string.hifi_built_in_a6a384) : preferredMiniPlayerLabel;
         state.usbStorage = usbStorageLabel();
         state.wifi = wifiStatus();
         state.bluetooth = bluetoothStatus();
@@ -4494,7 +4497,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showDisplaySettings() {
-        backHeader("Экран");
+        backHeader(UiText.get(R.string.hifi_screen_c06234));
         int brightness = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
         DisplaySettingsContent display = new DisplaySettingsContent(this, palette, brightness,
                 hasWheelIndicator(), MusicLockActivity.enabled(this), value -> {
@@ -4515,10 +4518,10 @@ public final class MainActivity extends Activity {
 
     private String wheelModeLabel() {
         return switch (wheelMode()) {
-            case WheelIndicator.AUTO -> "Авто по частоте";
-            case WheelIndicator.FIXED -> "Фиксированный цвет";
-            case WheelIndicator.OFF -> "Выкл.";
-            default -> "Нет данных";
+            case WheelIndicator.AUTO -> UiText.get(R.string.hifi_auto_by_sample_rate_c56294);
+            case WheelIndicator.FIXED -> UiText.get(R.string.hifi_fixed_color_64f880);
+            case WheelIndicator.OFF -> UiText.get(R.string.hifi_off_3c151f);
+            default -> UiText.get(R.string.hifi_no_data_768485);
         };
     }
 
@@ -4552,7 +4555,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showWheelLight() {
-        backHeader("Подсветка колеса");
+        backHeader(UiText.get(R.string.hifi_volume_wheel_light_29cb04));
         WheelLightContent wheel = new WheelLightContent(this, palette, wheelModeLabel(),
                 wheelMode() == WheelIndicator.FIXED,
                 WheelIndicator.colorLabel(wheelColor(), wheelRgb()),
@@ -4567,7 +4570,7 @@ public final class MainActivity extends Activity {
         int[] modes = {WheelIndicator.AUTO, WheelIndicator.FIXED, WheelIndicator.OFF};
         int selected = -1;
         for (int i = 0; i < modes.length; i++) if (modes[i] == wheelMode()) selected = i;
-        showMenuChoices("Режим подсветки", new String[]{"Авто по частоте", "Фиксированный цвет", "Выкл."},
+        showMenuChoices(UiText.get(R.string.hifi_light_mode_0bf899), new String[]{UiText.get(R.string.hifi_auto_by_sample_rate_c56294), UiText.get(R.string.hifi_fixed_color_64f880), UiText.get(R.string.hifi_off_3c151f)},
                 selected, which -> {
                     int mode = modes[which];
                     if (mode == WheelIndicator.FIXED) chooseWheelColor();
@@ -4577,10 +4580,10 @@ public final class MainActivity extends Activity {
 
     private void chooseWheelColor() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Цвет подсветки");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_light_color_06984c));
         for (int i = 0; i < WheelIndicator.PRESETS.length; i++) {
             int preset = WheelIndicator.PRESETS[i];
-            LinearLayout option = menuOption(body, WheelIndicator.NAMES[i], -1,
+            LinearLayout option = menuOption(body, WheelIndicator.names()[i], -1,
                     wheelMode() == WheelIndicator.FIXED && wheelColor() == preset, () -> {
                         dialog.dismiss();
                         applyWheelMode(WheelIndicator.FIXED, preset, wheelRgb());
@@ -4592,7 +4595,7 @@ public final class MainActivity extends Activity {
             size.rightMargin = dp(12);
             option.addView(swatch, 0, size);
         }
-        String custom = wheelColor() == WheelIndicator.CUSTOM ? "Свой RGB · " + WheelIndicator.hex(wheelRgb()) : "Свой RGB…";
+        String custom = wheelColor() == WheelIndicator.CUSTOM ? UiText.get(R.string.hifi_custom_rgb_da0249) + WheelIndicator.hex(wheelRgb()) : UiText.get(R.string.hifi_custom_rgb_683a71);
         menuOption(body, custom, LibraryIconView.SETTINGS,
                 wheelMode() == WheelIndicator.FIXED && wheelColor() == WheelIndicator.CUSTOM, () -> {
                     dialog.dismiss();
@@ -4603,7 +4606,7 @@ public final class MainActivity extends Activity {
 
     private void chooseCustomWheelColor() {
         Dialog dialog = new Dialog(this);
-        LinearLayout body = menuSheetBody("Свой цвет RGB");
+        LinearLayout body = menuSheetBody(UiText.get(R.string.hifi_custom_rgb_color_c95671));
         EditText hex = new EditText(this);
         hex.setSingleLine(true);
         hex.setHint("#RRGGBB");
@@ -4625,10 +4628,10 @@ public final class MainActivity extends Activity {
             }
             @Override public void afterTextChanged(android.text.Editable editable) {}
         });
-        menuAction(body, "Применить", () -> {
+        menuAction(body, UiText.get(R.string.hifi_apply_e15f96), () -> {
             int rgb = parseWheelRgb(hex.getText().toString());
             if (rgb <= 0) {
-                hex.setError(rgb == 0 ? "Для чёрного выберите режим «Выкл.»" : "Введите шесть цифр HEX");
+                hex.setError(rgb == 0 ? UiText.get(R.string.hifi_for_black_select_off_e000ab) : UiText.get(R.string.hifi_enter_six_hex_digits_775853));
                 return;
             }
             dialog.dismiss();
@@ -4660,14 +4663,14 @@ public final class MainActivity extends Activity {
                 wheelBusy = false;
                 if (isDestroyed()) return;
                 if (!"ok".equals(result)) {
-                    message("Не удалось изменить подсветку. Проверьте доступ Root в Magisk.");
+                    message(UiText.get(R.string.hifi_could_not_change_wheel_light_check_root_access_in_magisk_d1bb06));
                 } else if (page == WHEEL_LIGHT || page == DISPLAY) renderPreservingScroll();
             });
         });
     }
 
     private void showPhoneControl() {
-        backHeader("Управление с телефона");
+        backHeader(UiText.get(R.string.hifi_phone_control_d29960));
         PhoneControlContent phone = new PhoneControlContent(this, palette,
                 RemoteBluetooth.enabled(this), bluetoothStatus(), enabled -> {
                     prefs.edit().putBoolean(RemoteBluetooth.ENABLED, enabled).apply();
@@ -4684,7 +4687,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showStorageSettings() {
-        backHeader("Хранилище");
+        backHeader(UiText.get(R.string.hifi_storage_f8f371));
         StorageSettingsContent storage = new StorageSettingsContent(this, palette,
                 DeviceStatus.internal(this), DeviceStatus.removable(this),
                 () -> openDeviceSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
@@ -4693,34 +4696,34 @@ public final class MainActivity extends Activity {
     }
 
     private String usbStorageLabel() {
-        if (usbStorageBusy) return "Переключение…";
+        if (usbStorageBusy) return UiText.get(R.string.hifi_switching_1cdccb);
         return switch (usbStorageState) {
-            case "active" -> "Подключена к Mac";
-            case "idle" -> "Доступна плееру";
-            case "recovery" -> "Нужно восстановить";
-            case "no_card" -> "Нет карты";
-            case "unmounted" -> "Не подключена";
-            default -> "Проверка…";
+            case "active" -> UiText.get(R.string.hifi_connected_to_mac_d74f5d);
+            case "idle" -> UiText.get(R.string.hifi_available_to_player_ef28f5);
+            case "recovery" -> UiText.get(R.string.hifi_recovery_needed_3051c8);
+            case "no_card" -> UiText.get(R.string.hifi_no_card_3f6285);
+            case "unmounted" -> UiText.get(R.string.hifi_not_mounted_8a83e7);
+            default -> UiText.get(R.string.hifi_checking_638f80);
         };
     }
 
     private String usbStorageError(String code) {
         return switch (code) {
-            case "root_required", "root_unavailable" -> "Для этого режима разрешите Root для Hi-Fi Control в Magisk";
-            case "usb_disconnected" -> "Подключите плеер к Mac по USB";
-            case "card_busy" -> "Не удалось отключить карту от плеера. Закройте приложения, использующие microSD";
-            case "card_unavailable", "no_card" -> "Карта microSD недоступна";
-            case "needs_recovery" -> "Сначала проверьте и верните карту плееру";
-            case "unsupported" -> "USB Mass Storage недоступен на этом устройстве или прошивке";
-            case "usb_mode" -> "Не удалось выбрать режим USB";
-            case "card_usb_mode" -> "Сначала выйдите из режима USB-ЦАП";
-            case "card_active" -> "Сначала верните карту памяти плееру";
-            case "usb_port" -> "Не удалось выбрать режим USB-порта";
-            case "usb_debug" -> "Не удалось переключить отладку по USB";
-            case "usb_switch" -> "Плеер не смог применить режим USB";
-            case "card_mount" -> "Android не смог подключить карту. Проверьте её состояние";
-            case "timeout" -> "Переключение затянулось. Проверьте состояние USB";
-            default -> "Не удалось переключить режим USB (" + code + ")";
+            case "root_required", "root_unavailable" -> UiText.get(R.string.hifi_allow_root_for_hi_fi_control_in_magisk_to_use_this_mode_30c53f);
+            case "usb_disconnected" -> UiText.get(R.string.hifi_connect_the_player_to_your_mac_over_usb_dc61d9);
+            case "card_busy" -> UiText.get(R.string.hifi_could_not_unmount_the_card_close_apps_using_microsd_a00ba9);
+            case "card_unavailable", "no_card" -> UiText.get(R.string.hifi_microsd_unavailable_3ff87c);
+            case "needs_recovery" -> UiText.get(R.string.hifi_check_and_return_the_card_to_the_player_first_37b109);
+            case "unsupported" -> UiText.get(R.string.hifi_usb_mass_storage_is_unavailable_on_this_device_or_firmware_d8bcfc);
+            case "usb_mode" -> UiText.get(R.string.hifi_could_not_select_usb_mode_fb5495);
+            case "card_usb_mode" -> UiText.get(R.string.hifi_exit_usb_dac_mode_first_d71dd5);
+            case "card_active" -> UiText.get(R.string.hifi_return_the_memory_card_to_the_player_first_a3b57c);
+            case "usb_port" -> UiText.get(R.string.hifi_could_not_select_usb_port_mode_0ce4d3);
+            case "usb_debug" -> UiText.get(R.string.hifi_could_not_switch_usb_debugging_c29a09);
+            case "usb_switch" -> UiText.get(R.string.hifi_the_player_could_not_apply_usb_mode_d13945);
+            case "card_mount" -> UiText.get(R.string.hifi_android_could_not_mount_the_card_check_its_state_481636);
+            case "timeout" -> UiText.get(R.string.hifi_switching_is_taking_too_long_check_usb_status_a3d9c1);
+            default -> UiText.get(R.string.hifi_could_not_switch_usb_mode_2a70d4) + code + ")";
         };
     }
 
@@ -4772,7 +4775,7 @@ public final class MainActivity extends Activity {
     private void applyUsbControlState(String code) {
         String[] values = code.split("\\|", -1);
         if (values.length != 3) {
-            usbControlError = "Не удалось прочитать состояние USB";
+            usbControlError = UiText.get(R.string.hifi_could_not_read_usb_state_5fd2e8);
             return;
         }
         usbMode = values[0];
@@ -4816,20 +4819,20 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseUsbMode() {
-        String[] labels = {"Передача файлов", "USB-ЦАП с зарядкой", "USB-ЦАП без зарядки", "Без передачи данных"};
+        String[] labels = {UiText.get(R.string.hifi_file_transfer_11a848), UiText.get(R.string.hifi_usb_dac_with_charging_ed0e96), UiText.get(R.string.hifi_usb_dac_without_charging_55b0f8), UiText.get(R.string.hifi_no_data_transfer_91bc79)};
         String[] actions = {"usb_mode_mtp", "usb_mode_audio", "usb_mode_audio_nopower", "usb_mode_charging"};
         String[] modes = {"mtp", "audio", "audio_nopower", "charging"};
         int selected = java.util.Arrays.asList(modes).indexOf(usbMode);
-        showMenuChoices("Режим USB", labels, selected,
+        showMenuChoices(UiText.get(R.string.hifi_usb_mode_68ff4b), labels, selected,
                 choice -> startUsbControlAction(actions[choice]));
     }
 
     private void chooseUsbPort() {
-        String[] labels = {"Автоматически", "OTG", "Устройство"};
+        String[] labels = {UiText.get(R.string.hifi_automatic_353cf5), "OTG", UiText.get(R.string.hifi_device_dba20a)};
         String[] actions = {"usb_port_dual", "usb_port_source", "usb_port_sink"};
         String[] ports = {"dual", "source", "sink"};
         int selected = java.util.Arrays.asList(ports).indexOf(usbPort);
-        showMenuChoices("Работа USB-порта", labels, selected,
+        showMenuChoices(UiText.get(R.string.hifi_usb_port_mode_d5e9a8), labels, selected,
                 choice -> startUsbControlAction(actions[choice]));
     }
 
@@ -4846,9 +4849,9 @@ public final class MainActivity extends Activity {
                     }
                     @Override public void enable() { startUsbStorageAction("enable"); }
                     @Override public void disable() {
-                        confirmMenuAction("Вернуть карту плееру",
-                                "Сначала извлеките MusicCard в Finder на Mac, чтобы завершить запись файлов.",
-                                "Карта извлечена — вернуть", () -> startUsbStorageAction("disable"));
+                        confirmMenuAction(UiText.get(R.string.hifi_return_card_to_player_666e5b),
+                                UiText.get(R.string.hifi_eject_musiccard_in_finder_on_your_mac_first_to_finish_writing_fil_1cb814),
+                                UiText.get(R.string.hifi_card_ejected_return_c2c151), () -> startUsbStorageAction("disable"));
                     }
                     @Override public void recover() { startUsbStorageAction("recover"); }
                     @Override public void scanLibrary() { openLibraryScanDialog(); }
@@ -4857,7 +4860,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showBatterySettings() {
-        backHeader("Батарея");
+        backHeader(UiText.get(R.string.hifi_battery_4ce398));
         batteryContent = new BatterySettingsContent(this, palette, batteryStatus);
         content.addView(batteryContent, new LinearLayout.LayoutParams(-1, -2));
     }
@@ -4888,7 +4891,7 @@ public final class MainActivity extends Activity {
 
     private void showCompactVolume() {
         AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
-        boolean remote = !"Этот плеер".equals(selectedOutputName) && playerBinder != null;
+        boolean remote = selectedOutputRemote && playerBinder != null;
         int maximum = remote ? 100 : audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int current = remote ? Math.max(0, remoteOutputVolume)
                 : audio.getStreamVolume(AudioManager.STREAM_MUSIC);
@@ -4909,7 +4912,7 @@ public final class MainActivity extends Activity {
                             audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
                             updateVolumeControls();
                         }
-                        compactVolumeLabel.setText((remote ? "Громкость выхода" : "Громкость")
+                        compactVolumeLabel.setText((remote ? UiText.get(R.string.hifi_output_volume_e3cb3d) : UiText.get(R.string.hifi_volume_77e13b))
                                 + " · " + value + " / " + maximum);
                     }
                 }
@@ -4934,7 +4937,7 @@ public final class MainActivity extends Activity {
         }
         compactVolumeSlider.setMax(maximum);
         compactVolumeSlider.setProgress(current);
-        compactVolumeLabel.setText((remote ? "Громкость выхода" : "Громкость")
+        compactVolumeLabel.setText((remote ? UiText.get(R.string.hifi_output_volume_e3cb3d) : UiText.get(R.string.hifi_volume_77e13b))
                 + " · " + current + " / " + maximum);
         if (!compactVolumePopup.isShowing())
             compactVolumePopup.showAtLocation(root, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(48));
@@ -4976,23 +4979,23 @@ public final class MainActivity extends Activity {
 
     private void chooseWifi(WifiBridge.Network network) {
         if (network.security.equals("unsupported")) {
-            message("Этот тип защиты Wi-Fi пока не поддерживается");
+            message(UiText.get(R.string.hifi_this_wi_fi_security_type_is_not_supported_yet_cac689));
             return;
         }
         if (network.security.equals("open") || network.security.equals("owe")) {
-            confirmMenuAction(network.ssid, "Подключиться к этой сети?", "Подключить",
+            confirmMenuAction(network.ssid, UiText.get(R.string.hifi_connect_to_this_network_06c237), UiText.get(R.string.hifi_connect_3af435),
                     () -> connectWifi(network, ""));
             return;
         }
         EditText password = new EditText(this);
         password.setSingleLine(true);
-        password.setHint("Пароль Wi-Fi");
+        password.setHint(UiText.get(R.string.hifi_wi_fi_password_f0eada));
         password.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
                 android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         Dialog dialog = new Dialog(this);
         LinearLayout body = menuSheetBody(network.ssid);
         addMenuInput(body, password);
-        menuAction(body, "Подключить", () -> {
+        menuAction(body, UiText.get(R.string.hifi_connect_3af435), () -> {
             dialog.dismiss();
             connectWifi(network, password.getText().toString());
         });
@@ -5001,7 +5004,7 @@ public final class MainActivity extends Activity {
 
     private void connectWifi(WifiBridge.Network network, String password) {
         if ((network.security.equals("wpa2") || network.security.equals("wpa3")) && password.length() < 8) {
-            message("Пароль должен содержать не меньше 8 символов");
+            message(UiText.get(R.string.hifi_password_must_contain_at_least_8_characters_1ecabc));
             return;
         }
         helperExecutor.execute(() -> {
@@ -5022,7 +5025,7 @@ public final class MainActivity extends Activity {
                     wifiError = finalSnapshot.error;
                     if (page == WIFI) render();
                 }
-                if (!network.ssid.equals(wifiConnected)) message("Не удалось подключиться к сети");
+                if (!network.ssid.equals(wifiConnected)) message(UiText.get(R.string.hifi_could_not_connect_to_network_e01b58));
             });
         });
     }
@@ -5046,11 +5049,11 @@ public final class MainActivity extends Activity {
     private void showBluetooth() {
         backHeader("Bluetooth");
         if (BluetoothAdapter.getDefaultAdapter() == null) {
-            addText(content, "Bluetooth недоступен на этом устройстве", 13, palette.muted, false, 8, 0);
+            addText(content, UiText.get(R.string.hifi_bluetooth_is_unavailable_on_this_device_6b5a76), 13, palette.muted, false, 8, 0);
             return;
         }
         if (!hasBluetoothPermission()) {
-            action(content, "Разрешить доступ к Bluetooth", () -> requestPermissions(
+            action(content, UiText.get(R.string.hifi_allow_bluetooth_access_8e811d), () -> requestPermissions(
                     new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN},
                     BLUETOOTH_PERMISSION), true, -1, 8);
             return;
@@ -5079,8 +5082,8 @@ public final class MainActivity extends Activity {
         refreshBluetoothDevices();
         try {
             bluetoothScanning = adapter.startDiscovery();
-            if (!bluetoothScanning) message("Не удалось начать поиск Bluetooth");
-        } catch (SecurityException e) { message("Не разрешён поиск Bluetooth"); }
+            if (!bluetoothScanning) message(UiText.get(R.string.hifi_could_not_start_bluetooth_discovery_9a75ec));
+        } catch (SecurityException e) { message(UiText.get(R.string.hifi_bluetooth_discovery_is_not_permitted_81f92e)); }
         if (page == BLUETOOTH) render();
     }
 
@@ -5090,15 +5093,15 @@ public final class MainActivity extends Activity {
             String name = device.getName() == null ? device.getAddress() : device.getName();
             if (device.getBondState() == BluetoothDevice.BOND_BONDED) {
                 confirmMenuAction(name,
-                        "Устройство сопряжено. Подключение аудиопрофиля из лаунчера пока не поддерживается.", null, null);
+                        UiText.get(R.string.hifi_device_paired_connecting_its_audio_profile_from_the_launcher_is_n_a6e18e), null, null);
             } else {
-                confirmMenuAction(name, "Начать сопряжение?", "Сопрячь", () -> {
+                confirmMenuAction(name, UiText.get(R.string.hifi_start_pairing_accac4), UiText.get(R.string.hifi_pair_a16229), () -> {
                     try {
-                        if (!device.createBond()) message("Не удалось начать сопряжение");
-                    } catch (SecurityException e) { message("Нет доступа к сопряжению"); }
+                        if (!device.createBond()) message(UiText.get(R.string.hifi_could_not_start_pairing_7c1b2f));
+                    } catch (SecurityException e) { message(UiText.get(R.string.hifi_no_pairing_permission_2cfd42)); }
                 });
             }
-        } catch (SecurityException e) { message("Нет доступа к устройству Bluetooth"); }
+        } catch (SecurityException e) { message(UiText.get(R.string.hifi_cannot_access_bluetooth_device_ff417d)); }
     }
 
     private void loadBluetoothMode() {
@@ -5113,12 +5116,12 @@ public final class MainActivity extends Activity {
     }
 
     private void chooseBluetoothMode() {
-        String[] modes = {"Передача звука", "Приём звука"};
-        showMenuChoices("Режим Bluetooth", modes, bluetoothSinkMode ? 1 : 0, choice -> {
+        String[] modes = {UiText.get(R.string.hifi_audio_transmitter_0992b8), UiText.get(R.string.hifi_audio_receiver_214cf9)};
+        showMenuChoices(UiText.get(R.string.hifi_bluetooth_mode_305e05), modes, bluetoothSinkMode ? 1 : 0, choice -> {
             boolean sink = choice == 1;
             if (sink == bluetoothSinkMode) return;
-            confirmMenuAction("Перезапустить Bluetooth?",
-                    "Текущие соединения прервутся на время переключения режима.", "Переключить",
+            confirmMenuAction(UiText.get(R.string.hifi_restart_bluetooth_c91222),
+                    UiText.get(R.string.hifi_current_connections_will_be_interrupted_while_switching_modes_0b32c7), UiText.get(R.string.hifi_switch_6c5a2b),
                     () -> switchBluetoothMode(sink));
         });
     }
@@ -5130,7 +5133,7 @@ public final class MainActivity extends Activity {
             boolean success = BluetoothBridge.sinkMode(sink, wasEnabled);
             uiHandler.post(() -> {
                 if (success) bluetoothSinkMode = sink;
-                if (!success) message("Не удалось изменить режим Bluetooth");
+                if (!success) message(UiText.get(R.string.hifi_could_not_change_bluetooth_mode_08e0d0));
                 if (page == BLUETOOTH) render();
                 if (success && sink) requestBluetoothDiscoverable(20);
             });
@@ -5150,7 +5153,7 @@ public final class MainActivity extends Activity {
             request.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 0);
             try { startActivity(request); }
             catch (RuntimeException e) {
-                message("Не удалось включить видимость Bluetooth");
+                message(UiText.get(R.string.hifi_could_not_enable_bluetooth_visibility_376656));
             }
         } else if (attemptsLeft > 0) {
             uiHandler.postDelayed(() -> requestBluetoothDiscoverable(attemptsLeft - 1), 250);
@@ -5161,7 +5164,7 @@ public final class MainActivity extends Activity {
         helperExecutor.execute(() -> {
             boolean success = BluetoothBridge.enabled(enabled);
             uiHandler.post(() -> {
-                if (!success) message("Не удалось переключить Bluetooth");
+                if (!success) message(UiText.get(R.string.hifi_could_not_switch_bluetooth_c3060b));
                 else awaitBluetoothState(enabled, 20);
             });
         });
@@ -5175,13 +5178,13 @@ public final class MainActivity extends Activity {
         } else if (attemptsLeft > 0) {
             uiHandler.postDelayed(() -> awaitBluetoothState(enabled, attemptsLeft - 1), 250);
         } else {
-            message("Bluetooth не перешёл в нужное состояние");
+            message(UiText.get(R.string.hifi_bluetooth_did_not_reach_the_requested_state_e72a90));
             if (page == BLUETOOTH) render();
         }
     }
 
     private void showAudioSettings() {
-        backHeader("Аудиотракт");
+        backHeader(UiText.get(R.string.hifi_audio_path_f6fa2a));
         String gain = audioGlobal(GAIN_KEY, "middle");
         String dsd = audioGlobal("vendor.audio.hiby.hw.dsd_filter", "dsd_high");
         String[] filters = {"dsd_low", "dsd_middle", "dsd_high"};
@@ -5200,8 +5203,8 @@ public final class MainActivity extends Activity {
         state.dlnaVolume = dlnaDefaultVolumeLabel();
         state.showWheel = hasWheelIndicator();
         state.wheel = wheelSummary();
-        state.knob = "on".equals(knob) ? "Против часовой" : "По часовой";
-        state.mqa = "on".equals(mqa) ? "Включён" : "Выключен";
+        state.knob = "on".equals(knob) ? UiText.get(R.string.hifi_counterclockwise_f827dc) : UiText.get(R.string.hifi_clockwise_aea6e5);
+        state.mqa = "on".equals(mqa) ? UiText.get(R.string.hifi_enabled_0b8162) : UiText.get(R.string.hifi_disabled_5a577d);
         state.peq = peqStatus();
         AudioSettingsContent audio = new AudioSettingsContent(this, palette, state,
                 new AudioSettingsContent.Actions() {
@@ -5210,7 +5213,7 @@ public final class MainActivity extends Activity {
                         selectAudio("Gain", "gain", gain, GAIN_VALUES, GAIN_LABELS);
                     }
                     @Override public void selectDsd() {
-                        selectAudio("Фильтр DSD", "dsd_filter", dsd, filters, filterLabels);
+                        selectAudio(UiText.get(R.string.hifi_dsd_filter_022fb5), "dsd_filter", dsd, filters, filterLabels);
                     }
                     @Override public void setBalance(int value) {
                         applyAudio("balance", String.valueOf(value));
@@ -5224,13 +5227,13 @@ public final class MainActivity extends Activity {
                     }
                     @Override public void selectDlnaVolume() { showDlnaDefaultVolume(); }
                     @Override public void selectKnob() {
-                        selectAudio("Направление ручки", "knob", knob,
+                        selectAudio(UiText.get(R.string.hifi_wheel_direction_ea05e9), "knob", knob,
                                 new String[]{"off", "on"},
-                                new String[]{"По часовой стрелке", "Против часовой стрелки"});
+                                new String[]{UiText.get(R.string.hifi_clockwise_5f5705), UiText.get(R.string.hifi_counterclockwise_f7d4e0)});
                     }
                     @Override public void selectMqa() {
-                        selectAudio("Декодер MQA", "mqa", mqa,
-                                new String[]{"off", "on"}, new String[]{"Выключен", "Включён"});
+                        selectAudio(UiText.get(R.string.hifi_mqa_decoder_956863), "mqa", mqa,
+                                new String[]{"off", "on"}, new String[]{UiText.get(R.string.hifi_disabled_5a577d), UiText.get(R.string.hifi_enabled_0b8162)});
                     }
                     @Override public void openWheelLight() { openSettingsPage(WHEEL_LIGHT); }
                     @Override public void openPeq() { openSettingsPage(PEQ); }
@@ -5270,8 +5273,8 @@ public final class MainActivity extends Activity {
                     if (page == AUDIO) renderPreservingScroll();
                     else refreshQuickControls();
                 } else if ("error=magisk_permission_required".equals(result)) {
-                    message("Для аппаратных параметров разрешите Root для Hi-Fi Launcher в Magisk");
-                } else message("Не удалось применить параметр: " + result);
+                    message(UiText.get(R.string.hifi_allow_root_for_hi_fi_control_in_magisk_to_change_hardware_setting_d583c3));
+                } else message(UiText.get(R.string.hifi_could_not_apply_parameter_58ee5b) + result);
             });
         });
     }
@@ -5279,15 +5282,15 @@ public final class MainActivity extends Activity {
     private boolean requireSystemWrite() {
         if (Settings.System.canWrite(this)) return true;
         startActivity(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())));
-        message("Разрешите изменение системных настроек");
+        message(UiText.get(R.string.hifi_allow_changes_to_system_settings_c5ba4e));
         return false;
     }
 
     private void showPeqSettings() {
-        backHeader("Эквалайзер");
+        backHeader(UiText.get(R.string.hifi_equalizer_352978));
         JSONObject data = CayinPeq.load(this);
         if (!CayinPeq.canEdit(this)) {
-            action(content, "Разрешить изменение системных настроек", this::requireSystemWrite, true, -1, 8);
+            action(content, UiText.get(R.string.hifi_allow_modifying_system_settings_c84fd5), this::requireSystemWrite, true, -1, 8);
             return;
         }
         PeqSettingsContent peq = new PeqSettingsContent(this, palette, data, selectedPeqBand,
@@ -5296,7 +5299,7 @@ public final class MainActivity extends Activity {
                         selectedPeqBand = index;
                         if (moved) {
                             try { CayinPeq.saveBand(MainActivity.this, changed, index); }
-                            catch (Exception e) { message("Не удалось сохранить полосу PEQ"); }
+                            catch (Exception e) { message(UiText.get(R.string.hifi_could_not_save_peq_band_79559c)); }
                         }
                         render();
                     }
@@ -5309,12 +5312,12 @@ public final class MainActivity extends Activity {
                     }
                     @Override public void chooseFilter(JSONObject current, JSONObject band, PeqGraphView graph) {
                         String[] filters = {"Low Shelf", "Peaking", "High Shelf"};
-                        showMenuChoices("Тип фильтра", filters, band.optInt("filter", 1), which -> {
+                        showMenuChoices(UiText.get(R.string.hifi_filter_type_5f6151), filters, band.optInt("filter", 1), which -> {
                             try {
                                 band.put("filter", which);
                                 CayinPeq.saveBand(MainActivity.this, current, selectedPeqBand);
                                 graph.invalidate();
-                            } catch (Exception e) { message("Не удалось сохранить параметр PEQ"); }
+                            } catch (Exception e) { message(UiText.get(R.string.hifi_could_not_save_peq_parameter_bb97d9)); }
                             render();
                         });
                     }
@@ -5324,36 +5327,36 @@ public final class MainActivity extends Activity {
         content.addView(peq, new LinearLayout.LayoutParams(-1, -2));
         JSONArray bands = data.optJSONArray("bands");
         if (bands != null && bands.length() > 0 && bands.optJSONObject(selectedPeqBand) != null)
-            action(content, "Точные значения полосы", () -> editPeqBand(data, selectedPeqBand), false, -1, 7);
+            action(content, UiText.get(R.string.hifi_exact_band_values_89483e), () -> editPeqBand(data, selectedPeqBand), false, -1, 7);
     }
 
     private void editPeqBand(JSONObject data, int index) {
         JSONObject band = data.optJSONArray("bands").optJSONObject(index);
         if (band == null) return;
         Dialog dialog = new Dialog(this);
-        LinearLayout form = menuSheetBody("Полоса " + (index + 1));
-        EditText freq = peqInput(form, "Частота, Гц · 30–20000", String.valueOf(band.optInt("freq", 1000)));
+        LinearLayout form = menuSheetBody(UiText.get(R.string.hifi_band_78ed8a) + (index + 1));
+        EditText freq = peqInput(form, UiText.get(R.string.hifi_frequency_hz_30_20000_4aac10), String.valueOf(band.optInt("freq", 1000)));
         EditText q = peqInput(form, "Q · 0,2–20", String.valueOf(band.optDouble("q", 0.2)));
-        EditText gain = peqInput(form, "Усиление, dB · −9…+9", String.valueOf(band.optDouble("gain", 0)));
+        EditText gain = peqInput(form, UiText.get(R.string.hifi_gain_db_9_9_d156b4), String.valueOf(band.optDouble("gain", 0)));
         String[] filters = {"Low Shelf", "Peaking", "High Shelf"};
         int[] filter = {Math.max(0, Math.min(2, band.optInt("filter", 1)))};
-        TextView filterLabel = text("Тип фильтра · " + filters[filter[0]], 15, palette.text, false);
+        TextView filterLabel = text(UiText.get(R.string.hifi_filter_type_abf410) + filters[filter[0]], 15, palette.text, false);
         filterLabel.setPadding(dp(10), 0, dp(10), 0);
         filterLabel.setGravity(Gravity.CENTER_VERTICAL);
         filterLabel.setBackground(PlaybackDeck.flatKey(palette, dp(10)));
         form.addView(filterLabel, new LinearLayout.LayoutParams(-1, dp(48)));
-        filterLabel.setOnClickListener(view -> showMenuChoices("Тип фильтра", filters, filter[0], choice -> {
+        filterLabel.setOnClickListener(view -> showMenuChoices(UiText.get(R.string.hifi_filter_type_5f6151), filters, filter[0], choice -> {
             filter[0] = choice;
-            filterLabel.setText("Тип фильтра · " + filters[choice]);
+            filterLabel.setText(UiText.get(R.string.hifi_filter_type_abf410) + filters[choice]);
         }));
         CheckBox active = new CheckBox(this);
-        active.setText("Полоса включена");
+        active.setText(UiText.get(R.string.hifi_band_enabled_f6a993));
         active.setTextColor(palette.text);
         active.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{palette.accent, palette.muted}));
         active.setChecked(band.optInt("enable", 0) == 1);
         form.addView(active);
-        menuAction(form, "Сохранить", () -> {
+        menuAction(form, UiText.get(R.string.hifi_save_b4d30c), () -> {
             try {
                 double f = Double.parseDouble(freq.getText().toString().replace(',', '.'));
                 double quality = Double.parseDouble(q.getText().toString().replace(',', '.'));
@@ -5368,7 +5371,7 @@ public final class MainActivity extends Activity {
                 CayinPeq.saveBand(this, data, index);
                 dialog.dismiss();
                 render();
-            } catch (Exception e) { message("Проверьте диапазоны частоты, Q и усиления"); }
+            } catch (Exception e) { message(UiText.get(R.string.hifi_check_the_frequency_q_and_gain_ranges_ef18ae)); }
         });
         showMenuSheet(dialog, form);
     }
@@ -5428,7 +5431,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(new Intent(action).setPackage("com.android.settings"));
         } catch (Exception e) {
-            message("Не удалось открыть этот раздел настроек");
+            message(UiText.get(R.string.hifi_could_not_open_this_settings_section_f948a0));
         }
     }
 
@@ -5463,12 +5466,12 @@ public final class MainActivity extends Activity {
         GradientDrawable pill = rounded(palette.panel, 7);
         pill.setStroke(dp(1), palette.line);
         shortcut.setBackground(pill);
-        shortcut.setContentDescription("Приложения");
+        shortcut.setContentDescription(UiText.get(R.string.hifi_apps_39c4b4));
         shortcut.setFocusable(true);
         shortcut.setOnClickListener(v -> openPage(APPS));
         LibraryIconView icon = new LibraryIconView(this, LibraryIconView.APPS, Palette.ICON);
         shortcut.addView(icon, new LinearLayout.LayoutParams(dp(20), dp(20)));
-        TextView label = text("Приложения", 12, palette.text, true);
+        TextView label = text(UiText.get(R.string.hifi_apps_39c4b4), 12, palette.text, true);
         label.setPadding(dp(5), 0, 0, 0);
         label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         shortcut.addView(label);
@@ -5578,7 +5581,7 @@ public final class MainActivity extends Activity {
         rowLp.bottomMargin = dp(libraryHeader ? 4 : 10);
         root.addView(row, 0, rowLp);
         boolean settings = isSettingsPage();
-        addHeaderIcon(row, LibraryIconView.CHEVRON_LEFT, "Назад", this::onBackPressed);
+        addHeaderIcon(row, LibraryIconView.CHEVRON_LEFT, UiText.get(R.string.hifi_back_1a9fb1), this::onBackPressed);
         TextView title = text(heading, 20, palette.text, true);
         title.setMaxLines(2);
         title.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -5589,7 +5592,7 @@ public final class MainActivity extends Activity {
         row.addView(title, titleLp);
         if (libraryHeader) {
             View search = addHeaderIcon(row, librarySearchOpen ? LibraryIconView.CLOSE : LibraryIconView.SEARCH,
-                    librarySearchOpen ? "Закрыть поиск" : "Поиск в медиатеке", this::toggleLibrarySearch);
+                    librarySearchOpen ? UiText.get(R.string.hifi_close_search_28b28d) : UiText.get(R.string.hifi_search_library_d844f2), this::toggleLibrarySearch);
             search.setSelected(librarySearchOpen);
         } else {
             row.addView(new View(this), new LinearLayout.LayoutParams(dp(HEADER_BUTTON_SIZE_DP), dp(HEADER_BUTTON_SIZE_DP)));
@@ -5663,12 +5666,13 @@ public final class MainActivity extends Activity {
     }
 
     private void setTextIfChanged(TextView view, String value) {
+        value = UiText.metadataLabel(value);
         if (view != null && !value.contentEquals(view.getText())) view.setText(value);
     }
 
     private TextView text(String value, int sp, int color, boolean bold) {
         TextView view = new TextView(this);
-        view.setText(value);
+        view.setText(UiText.metadataLabel(value));
         view.setTextSize(sp);
         view.setTextColor(color);
         if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
@@ -5719,7 +5723,7 @@ public final class MainActivity extends Activity {
         updateExternalArtwork(session);
         String app = session == null ? preferredMiniPlayerLabel : session.appLabel;
         String title = session == null ? app : session.title();
-        String subtitle = session == null ? "Ожидает воспроизведения" : session.subtitle();
+        String subtitle = session == null ? UiText.get(R.string.hifi_waiting_for_playback_19f47a) : session.subtitle();
         setTextIfChanged(miniTitle, title);
         setTextIfChanged(miniArtist, subtitle);
         setTextIfChanged(titleView, title);
@@ -5727,7 +5731,7 @@ public final class MainActivity extends Activity {
         setTextIfChanged(albumView, session == null ? "" : session.album());
         setTextIfChanged(playerSourceTitle, app);
         if (externalSource != null) setExternalQueueEnabled();
-        setTextIfChanged(externalSource, "Открыть " + app);
+        setTextIfChanged(externalSource, UiText.get(R.string.hifi_open_357df1) + app);
 
         int symbol = session != null && session.showsPause() ? TransportButton.PAUSE : TransportButton.PLAY;
         if (miniPlayButton != null) miniPlayButton.setSymbol(symbol);
@@ -5740,7 +5744,7 @@ public final class MainActivity extends Activity {
         boolean canGoBack = session != null && session.supports(PlaybackState.ACTION_SKIP_TO_PREVIOUS);
         setTransportEnabled(miniPreviousButton, canGoBack || canSeekExternal(session));
         if (miniPreviousButton != null) {
-            miniPreviousButton.setContentDescription(canGoBack ? "Предыдущий трек" : "Перемотать назад");
+            miniPreviousButton.setContentDescription(canGoBack ? UiText.get(R.string.hifi_previous_track_3fbf9e) : UiText.get(R.string.hifi_seek_backward_d8cd4f));
         }
         setTransportEnabled(externalNext, canSkip || canSeekExternal(session));
         setTransportEnabled(externalPrevious, (session != null && session.supports(PlaybackState.ACTION_SKIP_TO_PREVIOUS))
@@ -5748,7 +5752,7 @@ public final class MainActivity extends Activity {
         if (progressView != null) {
             boolean seekable = session != null && session.duration() > 0 && session.supports(PlaybackState.ACTION_SEEK_TO);
             progressView.setEnabled(seekable);
-            progressView.setContentDescription(seekable ? "Позиция воспроизведения" : "Прогресс воспроизведения");
+            progressView.setContentDescription(seekable ? UiText.get(R.string.hifi_playback_position_483ce8) : UiText.get(R.string.hifi_playback_progress_3178ab));
         }
         updateExternalProgress();
     }
@@ -5854,20 +5858,20 @@ public final class MainActivity extends Activity {
         PlaybackDeck.styleModeButton(repeatButton, playerPalette, repeatMode != PlayerService.MODE_NORMAL);
         PlaybackDeck.styleModeButton(shuffleButton, playerPalette, shuffleEnabled);
         if (shuffleButton != null) shuffleButton.setContentDescription(
-                shuffleEnabled ? "Случайный порядок включён" : "Случайный порядок выключен");
+                shuffleEnabled ? UiText.get(R.string.hifi_shuffle_on_dbfc1e) : UiText.get(R.string.hifi_shuffle_off_baf3cc));
         if (playButton != null) playButton.setSymbol(playing ? TransportButton.PAUSE : TransportButton.PLAY);
         if (miniPlayButton != null) miniPlayButton.setSymbol(playing ? TransportButton.PAUSE : TransportButton.PLAY);
         setTransportEnabled(miniPlayButton, true);
         setTransportEnabled(miniNextButton, true);
         setTransportEnabled(miniPreviousButton, !trackUri.isEmpty());
-        if (miniPreviousButton != null && !"Предыдущий трек".equals(miniPreviousButton.getContentDescription())) {
-            miniPreviousButton.setContentDescription("Предыдущий трек");
+        if (miniPreviousButton != null && !UiText.get(R.string.hifi_previous_track_3fbf9e).equals(miniPreviousButton.getContentDescription())) {
+            miniPreviousButton.setContentDescription(UiText.get(R.string.hifi_previous_track_3fbf9e));
         }
         if (progressView != null && !scrubbing) progressView.setMax(Math.max(1, duration));
         updateLocalProgress();
         if (!scrubbing && !remainingTime) updateDuration(position);
         setTextIfChanged(queuePositionView, queueIndex >= 0 && queueIndex < queueSize
-                ? (queueIndex + 1) + " из " + queueSize : "");
+                ? (queueIndex + 1) + UiText.get(R.string.hifi_of_e029cc) + queueSize : "");
     }
 
     private void updateLocalProgress() {
@@ -5880,7 +5884,7 @@ public final class MainActivity extends Activity {
 
     private String localTrackTitle() {
         LibraryStore.Song indexed = libraryIndex.trackByUri.get(trackUri);
-        if (indexed != null && ("Аудиофайл".equals(trackTitle) || "Последний трек".equals(trackTitle))) {
+        if (indexed != null && (UiText.get(R.string.hifi_audio_file_e5f035).equals(trackTitle) || UiText.get(R.string.hifi_last_track_a8fac9).equals(trackTitle))) {
             return indexed.title;
         }
         return trackTitle;
@@ -5893,14 +5897,14 @@ public final class MainActivity extends Activity {
     }
 
     private String playerFileQuality() {
-        return trackBitrate > 0 ? fileQuality + " · " + (trackBitrate / 1000) + " кбит/с" : fileQuality;
+        return trackBitrate > 0 ? fileQuality + " · " + (trackBitrate / 1000) + UiText.get(R.string.hifi_kbps_a662c5) : fileQuality;
     }
 
     private void updateDuration(int elapsed) {
         if (durationView == null) return;
         String time = formatTime(remainingTime ? duration - elapsed : duration);
         setTextIfChanged(durationView, remainingTime ? "−" + time : time);
-        String description = (remainingTime ? "Осталось " : "Длительность ") + time;
+        String description = (remainingTime ? UiText.get(R.string.hifi_remaining_d92330) : UiText.get(R.string.hifi_duration_7c1cce)) + time;
         if (!description.contentEquals(durationView.getContentDescription() == null
                 ? "" : durationView.getContentDescription())) durationView.setContentDescription(description);
     }
@@ -5956,7 +5960,7 @@ public final class MainActivity extends Activity {
             if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
             treeUri = data.getData();
             try { getContentResolver().takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION); }
-            catch (Exception e) { message("Доступ к папке не сохранён"); }
+            catch (Exception e) { message(UiText.get(R.string.hifi_folder_access_was_not_saved_deade4)); }
             prefs.edit().putString("tree", treeUri.toString()).apply();
             currentFolder = DocumentsContract.buildDocumentUriUsingTree(treeUri,
                     DocumentsContract.getTreeDocumentId(treeUri));
@@ -5992,7 +5996,7 @@ public final class MainActivity extends Activity {
                 if (a.folder != b.folder) return a.folder ? -1 : 1;
                 return a.name.compareToIgnoreCase(b.name);
             });
-        } catch (Exception e) { message("Не удалось прочитать папку"); }
+        } catch (Exception e) { message(UiText.get(R.string.hifi_could_not_read_folder_cfc33e)); }
     }
 
     private boolean isAudio(String name, String mime) {
@@ -6021,7 +6025,7 @@ public final class MainActivity extends Activity {
             uiHandler.post(() -> {
                 if (isFinishing()) return;
                 if (success) awaitWifiState(enable, 20);
-                else message("Не удалось переключить Wi-Fi");
+                else message(UiText.get(R.string.hifi_could_not_switch_wi_fi_4e2cc5));
             });
         });
     }
@@ -6034,7 +6038,7 @@ public final class MainActivity extends Activity {
         } else if (attemptsLeft > 0) {
             uiHandler.postDelayed(() -> awaitWifiState(enabled, attemptsLeft - 1), 250);
         } else {
-            message("Wi-Fi не перешёл в нужное состояние");
+            message(UiText.get(R.string.hifi_wi_fi_did_not_reach_the_requested_state_219592));
             if (page == QUICK || page == WIFI) render();
         }
     }

@@ -38,7 +38,7 @@ final class PlaybackSourcesContent extends LinearLayout {
         addBaseChoices();
         if (rows.isEmpty()) {
             ui.addText(this,
-                    "Музыкальные приложения не найдены. Запустите воспроизведение в своём плеере и вернитесь сюда.",
+                    UiText.get(R.string.hifi_no_music_apps_found_start_playback_in_your_music_app_then_return_64f5fc),
                     14, palette.muted, false, 0, 14);
             return;
         }
@@ -53,16 +53,16 @@ final class PlaybackSourcesContent extends LinearLayout {
     }
 
     private void addBaseChoices() {
-        ui.addText(this, "Источник мини‑плеера", 14, palette.text, true, 20, 10);
-        ui.deviceRow(this, "Автоматически", "Следовать за воспроизведением", null,
-                sourceChoice("", "Автоматически"), () -> choose(""), true);
-        ui.deviceRow(this, "Встроенный плеер", "Медиатека Hi‑Fi Control", null,
-                sourceChoice(localPackage, "Встроенный плеер"), () -> choose(localPackage), true);
+        ui.addText(this, UiText.get(R.string.hifi_mini_player_source_3aaadd), 14, palette.text, true, 20, 10);
+        ui.deviceRow(this, UiText.get(R.string.hifi_automatic_353cf5), UiText.get(R.string.hifi_follow_playback_075ccd), null,
+                sourceChoice("", UiText.get(R.string.hifi_automatic_353cf5)), () -> choose(""), true);
+        ui.deviceRow(this, UiText.get(R.string.hifi_built_in_player_5a1467), UiText.get(R.string.hifi_hi_fi_control_library_845a8c), null,
+                sourceChoice(localPackage, UiText.get(R.string.hifi_built_in_player_5a1467)), () -> choose(localPackage), true);
     }
 
     private RadioButton sourceChoice(String packageName, String label) {
         RadioButton choice = new RadioButton(getContext());
-        choice.setContentDescription("Источник мини‑плеера: " + label);
+        choice.setContentDescription(UiText.get(R.string.hifi_mini_player_source_08f2c1) + label);
         choice.setButtonTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{palette.accent, palette.muted}));
         int size = dp(48);

@@ -1,5 +1,8 @@
 package app.lawnchair.n6iii
 
+import dev.hificontrol.n6launcher.UiText
+import dev.hificontrol.n6launcher.R
+
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -27,8 +30,8 @@ class HiFiHomeLayer(private val launcher: LawnchairLauncher) : LinearLayout(laun
     private val copper = Color.rgb(215, 173, 121)
     private val primaryTextColor = Color.rgb(244, 240, 233)
     private val secondary = Color.rgb(152, 160, 165)
-    private val trackTitle = label("Музыка на N6iii", 19, primaryTextColor, true)
-    private val trackArtist = label("Выберите трек в медиатеке", 14, secondary, false)
+    private val trackTitle = label(UiText.get(R.string.hifi_music_on_n6iii_ecbc55), 19, primaryTextColor, true)
+    private val trackArtist = label(UiText.get(R.string.hifi_choose_a_track_from_the_library_0f1f5e), 14, secondary, false)
     private val trackQuality = label("", 12, copper, true)
     private val playPause = TransportButton(context, TransportButton.PLAY, copper)
     private var serviceBound = false
@@ -44,8 +47,8 @@ class HiFiHomeLayer(private val launcher: LawnchairLauncher) : LinearLayout(laun
             val title = intent.getStringExtra("title").orEmpty()
             val artist = intent.getStringExtra("artist").orEmpty()
             val quality = intent.getStringExtra("quality").orEmpty()
-            trackTitle.text = title.ifBlank { "Музыка на N6iii" }
-            trackArtist.text = artist.ifBlank { "Выберите трек в медиатеке" }
+            trackTitle.text = title.ifBlank { UiText.get(R.string.hifi_music_on_n6iii_ecbc55) }
+            trackArtist.text = artist.ifBlank { UiText.get(R.string.hifi_choose_a_track_from_the_library_0f1f5e) }
             trackQuality.text = if (intent.getStringExtra("uri").isNullOrEmpty()) "" else quality
             playPause.setSymbol(if (intent.getBooleanExtra("playing", false))
                 TransportButton.PAUSE else TransportButton.PLAY)
@@ -58,7 +61,7 @@ class HiFiHomeLayer(private val launcher: LawnchairLauncher) : LinearLayout(laun
         setPadding(dp(20), dp(44), dp(20), dp(28))
 
         addView(label("HI-FI CONTROL", 14, copper, true))
-        addView(label("Сейчас играет", 25, primaryTextColor, true).apply {
+        addView(label(UiText.get(R.string.hifi_now_playing_a94943), 25, primaryTextColor, true).apply {
             setPadding(0, dp(36), 0, dp(16))
         })
 
@@ -90,11 +93,11 @@ class HiFiHomeLayer(private val launcher: LawnchairLauncher) : LinearLayout(laun
         addView(playerCard, LayoutParams(LayoutParams.MATCH_PARENT, dp(190)))
 
         addView(View(context), LayoutParams(1, 0, 1f))
-        addView(label("Устройство", 20, primaryTextColor, true).apply {
+        addView(label(UiText.get(R.string.hifi_device_dba20a), 20, primaryTextColor, true).apply {
             setPadding(0, 0, 0, dp(14))
         })
-        action("Музыка", "Плеер и медиатека") { openCurrentPlayer() }
-        action("Приложения", "Все приложения на плеере") {
+        action(UiText.get(R.string.hifi_music_26d99d), UiText.get(R.string.hifi_player_and_library_8756b5)) { openCurrentPlayer() }
+        action(UiText.get(R.string.hifi_apps_39c4b4), UiText.get(R.string.hifi_all_apps_on_the_player_1db9f0)) {
             launcher.startActivity(Intent(launcher, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_START_PAGE, MainActivity.START_APPS))
         }

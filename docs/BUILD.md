@@ -29,9 +29,9 @@ Kotlin в проекте — 1.9.25, Compose compiler — 1.5.15. Приложе
 
 Первому запуску нужен интернет для зависимостей. `--offline` применим только при заполненном локальном кэше. Debug для выпуска не нужен.
 
-Результат: `build/outputs/apk/hifiWithQuickstep/release/Hi-Fi-Control-1.0.0-rc.1.apk`. Имя и версия больше не зависят от Git/CI. Источник версии — корневой `release.properties`: versionName 1.0.0-rc.1, versionCode 120006. Проверяйте также `output-metadata.json`. Это версия Hi-Fi Control, **не версия прошивки Cayin**.
+Результат: `build/outputs/apk/hifiWithQuickstep/release/Hi-Fi-Control-1.0.0-rc.2.apk`. Имя и версия больше не зависят от Git/CI. Источник версии — корневой `release.properties`: versionName 1.0.0-rc.2, versionCode 120007. Проверяйте также `output-metadata.json`. Это версия Hi-Fi Control, **не версия прошивки Cayin**.
 
-versionCode продолжает старую последовательность после 120005 и увеличивается при каждом распространяемом обновлении, включая RC и финальный релиз. Для следующего выпуска — не менее 120007. versionName использует собственную схему приложения: 1.0.0-rc.1 → 1.0.0-rc.2 / 1.0.0. См. [правила Android](https://developer.android.com/studio/publish/versioning).
+versionCode продолжает старую последовательность после 120005 и увеличивается при каждом распространяемом обновлении, включая RC и финальный релиз. Для следующего выпуска — не менее 120008. versionName использует собственную схему приложения: 1.0.0-rc.1 → 1.0.0-rc.2 / 1.0.0. См. [правила Android](https://developer.android.com/studio/publish/versioning).
 
 ## Подпись
 

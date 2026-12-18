@@ -25,15 +25,15 @@ final class WifiBridge {
         }
         String detail(boolean connected) {
             String protection = switch (security) {
-                case "open" -> "Открытая";
-                case "owe" -> "Защищённая без пароля";
+                case "open" -> UiText.get(R.string.hifi_open_1df09d);
+                case "owe" -> UiText.get(R.string.hifi_secured_without_a_password_68886d);
                 case "wpa3" -> "WPA3";
-                case "wpa2" -> "Защищённая";
-                default -> "Неподдерживаемая защита";
+                case "wpa2" -> UiText.get(R.string.hifi_secured_22fffa);
+                default -> UiText.get(R.string.hifi_unsupported_security_476982);
             };
-            String band = frequency >= 4900 ? "5 ГГц" : "2,4 ГГц";
+            String band = frequency >= 4900 ? UiText.get(R.string.hifi_5_ghz_b3073d) : UiText.get(R.string.hifi_2_4_ghz_e58254);
             int quality = Math.max(0, Math.min(100, 2 * (rssi + 100)));
-            return (connected ? "Подключено · " : "") + protection + " · " + band + " · " + quality + "%";
+            return (connected ? UiText.get(R.string.hifi_connected_2aa307) : "") + protection + " · " + band + " · " + quality + "%";
         }
     }
 
@@ -69,7 +69,7 @@ final class WifiBridge {
 
     static Snapshot load(Context context, boolean refresh) {
         WifiManager wifi = context.getSystemService(WifiManager.class);
-        if (wifi == null) return new Snapshot("", "Wi-Fi недоступен", new ArrayList<>());
+        if (wifi == null) return new Snapshot("", UiText.get(R.string.hifi_wi_fi_unavailable_709a6d), new ArrayList<>());
         String connected = connectedNetwork(context);
         HashMap<String, Network> strongest = new HashMap<>();
         try {
@@ -99,7 +99,7 @@ final class WifiBridge {
                 }
             }
         } catch (SecurityException error) {
-            return new Snapshot(connected, "Нет доступа к списку Wi-Fi. Проверьте доступ к местоположению", new ArrayList<>());
+            return new Snapshot(connected, UiText.get(R.string.hifi_cannot_access_wi_fi_networks_check_location_permission_f6e358), new ArrayList<>());
         }
         ArrayList<Network> networks = new ArrayList<>(strongest.values());
         networks.sort((a, b) -> Integer.compare(b.rssi, a.rssi));

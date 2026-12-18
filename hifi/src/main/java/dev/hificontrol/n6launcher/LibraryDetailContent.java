@@ -28,7 +28,7 @@ final class LibraryDetailContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        ui.addText(this, tracks.size() + " треков", 12, palette.muted, false, 8, 12);
+        ui.addText(this, UiText.tracks(tracks.size()), 12, palette.muted, false, 8, 12);
         if (albumCover != null && !tracks.isEmpty()) {
             addView(albumCover.get(), new LayoutParams(dp(136), dp(136)));
             actions.playAll(this);
@@ -42,7 +42,7 @@ final class LibraryDetailContent extends LinearLayout {
         }
         if (visible < tracks.size()) {
             TextView more = new TextView(context);
-            more.setText("Показать ещё · " + (tracks.size() - visible));
+            more.setText(UiText.get(R.string.hifi_show_more_2b95a0) + (tracks.size() - visible));
             more.setTextSize(13);
             more.setTextColor(palette.text);
             more.setTypeface(null, android.graphics.Typeface.BOLD);

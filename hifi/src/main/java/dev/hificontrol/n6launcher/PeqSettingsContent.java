@@ -58,16 +58,16 @@ final class PeqSettingsContent extends LinearLayout {
         row.setOrientation(HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         panel.addView(row);
-        TextView title = ui.addText(row, "Включить PEQ", 15, palette.text, true, 0, 0);
+        TextView title = ui.addText(row, UiText.get(R.string.hifi_enable_peq_f62b01), 15, palette.text, true, 0, 0);
         title.setLayoutParams(new LayoutParams(0, -2, 1));
         Switch enabled = new Switch(getContext());
         enabled.setChecked(CayinPeq.enabled(getContext()));
-        enabled.setContentDescription("Включить PEQ");
+        enabled.setContentDescription(UiText.get(R.string.hifi_enable_peq_f62b01));
         row.addView(enabled);
         enabled.setOnCheckedChangeListener((button, checked) -> {
             try { CayinPeq.setEnabled(getContext(), data, checked); }
             catch (Exception e) {
-                actions.error("Не удалось переключить PEQ");
+                actions.error(UiText.get(R.string.hifi_could_not_switch_peq_699bf9));
                 button.setChecked(!checked);
             }
         });
@@ -75,34 +75,34 @@ final class PeqSettingsContent extends LinearLayout {
 
     private void addGraph() {
         LinearLayout panel = ui.devicePanel();
-        ui.addText(panel, "РАСЧЁТНАЯ КРИВАЯ · 30 Гц — 20 кГц", 10, palette.muted, true, 0, 3);
+        ui.addText(panel, UiText.get(R.string.hifi_calculated_response_30_hz_20_khz_78c3ff), 10, palette.muted, true, 0, 3);
         graph = new PeqGraphView(getContext(), data, palette, selectedBand,
                 (index, changed, moved) -> actions.graphChanged(index, changed, moved));
         panel.addView(graph, new LayoutParams(-1, dp(185)));
-        ui.addText(panel, "Перетащите точку: частота — по горизонтали, усиление — по вертикали",
+        ui.addText(panel, UiText.get(R.string.hifi_drag_a_point_frequency_horizontally_gain_vertically_14bce0),
                 10, palette.muted, false, 4, 0);
     }
 
     private void addPreamp() {
         LinearLayout panel = ui.devicePanel();
         TextView label = ui.devicePanelTitle(panel,
-                String.format(Locale.ROOT, "Предусиление · %+.1f dB", data.optDouble("preamp", 0)));
-        SeekBar bar = slider("Предусиление", 140,
+                String.format(Locale.ROOT, UiText.get(R.string.hifi_preamp_1f_db_26ebf2), data.optDouble("preamp", 0)));
+        SeekBar bar = slider(UiText.get(R.string.hifi_preamp_337970), 140,
                 Math.max(0, Math.min(140, (int) Math.round((data.optDouble("preamp", 0) + 12) * 10))),
-                value -> label.setText(String.format(Locale.ROOT, "Предусиление · %+.1f dB", (value - 120) / 10.0)),
+                value -> label.setText(String.format(Locale.ROOT, UiText.get(R.string.hifi_preamp_1f_db_26ebf2), (value - 120) / 10.0)),
                 value -> {
                     try {
                         data.put("preamp", (value - 120) / 10.0);
                         CayinPeq.savePreamp(getContext(), data);
                         graph.invalidate();
-                    } catch (Exception e) { actions.error("Не удалось сохранить предусиление"); }
+                    } catch (Exception e) { actions.error(UiText.get(R.string.hifi_could_not_save_preamp_5bba25)); }
                 });
         panel.addView(bar, new LayoutParams(-1, dp(36)));
     }
 
     private void addSelector(int count) {
         LinearLayout panel = ui.devicePanel();
-        ui.devicePanelTitle(panel, "Полосы");
+        ui.devicePanelTitle(panel, UiText.get(R.string.hifi_bands_7dc115));
         for (int start = 0; start < count; start += 5) {
             LinearLayout buttons = new LinearLayout(getContext());
             buttons.setOrientation(HORIZONTAL);
@@ -116,7 +116,7 @@ final class PeqSettingsContent extends LinearLayout {
                 button.setTypeface(null, android.graphics.Typeface.BOLD);
                 button.setTextColor(selected ? palette.accent : palette.text);
                 button.setGravity(Gravity.CENTER);
-                button.setContentDescription("Полоса " + (index + 1));
+                button.setContentDescription(UiText.get(R.string.hifi_band_78ed8a) + (index + 1));
                 button.setSelected(selected);
                 button.setFocusable(true);
                 if (selected) button.setBackground(PlaybackDeck.selectedKey(palette, dp(8)));
@@ -131,25 +131,25 @@ final class PeqSettingsContent extends LinearLayout {
     private void addBandControls(JSONObject band) {
         LinearLayout panel = ui.devicePanel();
         Switch enabled = new Switch(getContext());
-        enabled.setText("Полоса включена");
+        enabled.setText(UiText.get(R.string.hifi_band_enabled_f6a993));
         enabled.setTextColor(palette.text);
         enabled.setChecked(band.optInt("enable", 0) == 1);
         panel.addView(enabled);
         enabled.setOnCheckedChangeListener((button, checked) -> saveBand(band, "enable", checked ? 1 : 0));
 
         TextView frequencyLabel = ui.devicePanelTitle(panel,
-                "Частота · " + band.optInt("freq", 1000) + " Гц");
-        SeekBar frequency = slider("Частота", 1000,
+                UiText.get(R.string.hifi_frequency_8d30a2) + band.optInt("freq", 1000) + UiText.get(R.string.hifi_hz_b35779));
+        SeekBar frequency = slider(UiText.get(R.string.hifi_frequency_913df4), 1000,
                 (int) Math.round(1000 * Math.log(band.optDouble("freq", 1000) / 30) / Math.log(20000.0 / 30)),
-                value -> frequencyLabel.setText("Частота · " + Math.round(30 * Math.pow(20000.0 / 30, value / 1000.0)) + " Гц"),
+                value -> frequencyLabel.setText(UiText.get(R.string.hifi_frequency_8d30a2) + Math.round(30 * Math.pow(20000.0 / 30, value / 1000.0)) + UiText.get(R.string.hifi_hz_b35779)),
                 value -> saveBand(band, "freq", Math.round(30 * Math.pow(20000.0 / 30, value / 1000.0))));
         panel.addView(frequency, new LayoutParams(-1, dp(36)));
 
         TextView gainLabel = ui.devicePanelTitle(panel,
-                String.format(Locale.ROOT, "Усиление · %+.1f dB", band.optDouble("gain", 0)));
-        SeekBar gain = slider("Усиление", 180,
+                String.format(Locale.ROOT, UiText.get(R.string.hifi_gain_1f_db_30c676), band.optDouble("gain", 0)));
+        SeekBar gain = slider(UiText.get(R.string.hifi_gain_ef9389), 180,
                 (int) Math.round((band.optDouble("gain", 0) + 9) * 10),
-                value -> gainLabel.setText(String.format(Locale.ROOT, "Усиление · %+.1f dB", (value - 90) / 10.0)),
+                value -> gainLabel.setText(String.format(Locale.ROOT, UiText.get(R.string.hifi_gain_1f_db_30c676), (value - 90) / 10.0)),
                 value -> saveBand(band, "gain", (value - 90) / 10.0));
         panel.addView(gain, new LayoutParams(-1, dp(36)));
 
@@ -162,7 +162,7 @@ final class PeqSettingsContent extends LinearLayout {
         panel.addView(q, new LayoutParams(-1, dp(36)));
         int filter = band.optInt("filter", 1);
         String filterName = filter == 0 ? "Low Shelf" : filter == 2 ? "High Shelf" : "Peaking";
-        ui.deviceRow(this, "Тип фильтра", filterName, null, null,
+        ui.deviceRow(this, UiText.get(R.string.hifi_filter_type_5f6151), filterName, null, null,
                 () -> actions.chooseFilter(data, band, graph), true);
     }
 
@@ -191,7 +191,7 @@ final class PeqSettingsContent extends LinearLayout {
             band.put(key, value);
             CayinPeq.saveBand(getContext(), data, selectedBand);
             graph.invalidate();
-        } catch (Exception e) { actions.error("Не удалось сохранить параметр PEQ"); }
+        } catch (Exception e) { actions.error(UiText.get(R.string.hifi_could_not_save_peq_parameter_bb97d9)); }
     }
 
     private int dp(float value) {

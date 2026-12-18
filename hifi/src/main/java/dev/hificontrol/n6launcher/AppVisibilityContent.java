@@ -25,10 +25,10 @@ final class AppVisibilityContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        ui.deviceRow(this, "Настройки Android → Приложения",
-                "Разрешения и управление установленными приложениями", null, null,
+        ui.deviceRow(this, UiText.get(R.string.hifi_android_settings_apps_15a4d9),
+                UiText.get(R.string.hifi_permissions_and_installed_app_management_647545), null, null,
                 openAndroidApps, true);
-        ui.addText(this, "Показывать в списке", 15, palette.text, true, 18, 10);
+        ui.addText(this, UiText.get(R.string.hifi_show_in_list_13f75d), 15, palette.text, true, 18, 10);
         for (ResolveInfo app : apps) {
             if (app.activityInfo.packageName.equals(context.getPackageName())) continue;
             LinearLayout item = new LinearLayout(context);

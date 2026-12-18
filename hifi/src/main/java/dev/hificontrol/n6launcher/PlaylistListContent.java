@@ -22,7 +22,7 @@ final class PlaylistListContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         TextView button = new TextView(context);
-        button.setText("Создать плейлист");
+        button.setText(UiText.get(R.string.hifi_create_playlist_3315af));
         button.setTextSize(13);
         button.setTextColor(palette.background);
         button.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -39,7 +39,7 @@ final class PlaylistListContent extends LinearLayout {
         for (SavedMusicStore.Playlist item : playlists)
             addRow(this, palette, item, () -> open.accept(item));
         if (playlists.isEmpty()) new SettingsUi(context, palette, this)
-                .addText(this, "Плейлистов пока нет", 13, palette.muted, false, 14, 0);
+                .addText(this, UiText.get(R.string.hifi_no_playlists_yet_4ab31c), 13, palette.muted, false, 14, 0);
     }
 
     static void addRow(LinearLayout parent, Palette palette,
@@ -72,7 +72,7 @@ final class PlaylistListContent extends LinearLayout {
         TextView name = ui.addText(labels, playlist.name, 14, palette.text, true, 0, 3);
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
-        ui.addText(labels, playlist.trackCount + " треков", 12, palette.muted, false, 0, 0);
+        ui.addText(labels, UiText.tracks(playlist.trackCount), 12, palette.muted, false, 0, 0);
         item.addView(new LibraryIconView(context, LibraryIconView.CHEVRON_RIGHT, Palette.ICON),
                 new LayoutParams(dp(context, 20), dp(context, 20)));
         item.setOnClickListener(v -> open.run());

@@ -161,7 +161,7 @@ final class LockNotificationsView extends ScrollView {
     private String appLabel(String name) {
         PackageManager manager = getContext().getPackageManager();
         try { return manager.getApplicationLabel(manager.getApplicationInfo(name, 0)).toString(); }
-        catch (PackageManager.NameNotFoundException hidden) { return "Уведомление"; }
+        catch (PackageManager.NameNotFoundException hidden) { return UiText.get(R.string.hifi_notification_1a3cc6); }
     }
 
     private static String text(Notification notification, String key) {

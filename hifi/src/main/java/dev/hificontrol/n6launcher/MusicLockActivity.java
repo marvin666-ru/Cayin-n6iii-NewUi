@@ -280,7 +280,7 @@ public final class MusicLockActivity extends Activity {
         artist.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         labels.addView(artist, new LinearLayout.LayoutParams(-1, dp(22)));
         progress = new SeekBar(this);
-        progress.setContentDescription("Позиция воспроизведения");
+        progress.setContentDescription(UiText.get(R.string.hifi_playback_position_483ce8));
         progress.setThumbTintList(ColorStateList.valueOf(PALETTE.accent));
         progress.setProgressTintList(ColorStateList.valueOf(PALETTE.accent));
         progress.setProgressBackgroundTintList(ColorStateList.valueOf(PALETTE.line));
@@ -318,8 +318,8 @@ public final class MusicLockActivity extends Activity {
         surface.addView(notifications, new LinearLayout.LayoutParams(-1, 0, 1));
 
         TextView unlock = label(13, PALETTE.muted, false);
-        unlock.setText("↑  Смахните вверх");
-        unlock.setContentDescription("Разблокировать");
+        unlock.setText(UiText.get(R.string.hifi_swipe_up_ba4d5b));
+        unlock.setContentDescription(UiText.get(R.string.hifi_unlock_c57a3d));
         unlock.setFocusable(true);
         unlock.setOnClickListener(v -> requestUnlock());
         surface.addView(unlock, new LinearLayout.LayoutParams(-1, dp(48)));
@@ -359,7 +359,7 @@ public final class MusicLockActivity extends Activity {
                 && (other.isPlaying() || localMetadata == null) ? other : null;
         MediaMetadata metadata = selectedExternal == null ? localMetadata : selectedExternal.metadata();
         CharSequence song = metadata == null ? "" : metadata.getDescription().getTitle();
-        setLabel(title, TextUtils.isEmpty(song) ? "Сейчас играет" : song);
+        setLabel(title, TextUtils.isEmpty(song) ? UiText.get(R.string.hifi_now_playing_a94943) : song);
         CharSequence byline = metadata == null ? "" : metadata.getText(MediaMetadata.METADATA_KEY_ARTIST);
         setLabel(artist, TextUtils.isEmpty(byline) && metadata != null ? metadata.getDescription().getSubtitle() : byline);
         Bitmap cover = metadata == null ? null : metadata.getDescription().getIconBitmap();
@@ -396,6 +396,7 @@ public final class MusicLockActivity extends Activity {
     }
 
     private static void setLabel(TextView view, CharSequence label) {
+        if (label instanceof String) label = UiText.metadataLabel((String) label);
         if (!TextUtils.equals(view.getText(), label)) view.setText(label);
     }
 
@@ -508,7 +509,7 @@ public final class MusicLockActivity extends Activity {
     }
 
     private void showNotificationOpenError() {
-        Toast.makeText(this, "Не удалось открыть приложение", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, UiText.get(R.string.hifi_could_not_open_app_61f147), Toast.LENGTH_SHORT).show();
     }
 
     private void requestUnlock() {

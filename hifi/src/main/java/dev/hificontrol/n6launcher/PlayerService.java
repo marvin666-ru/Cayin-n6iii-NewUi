@@ -165,7 +165,7 @@ public final class PlayerService extends Service {
     private boolean playWhenReady;
     private boolean historyRecorded;
     private String title = "", artist = "", album = "", currentUri = "", error = "";
-    private String fileQuality = "Формат файла не определён";
+    private String fileQuality = UiText.get(R.string.hifi_file_format_unknown_229fa6);
 
     @Override public void onCreate() {
         super.onCreate();
@@ -197,7 +197,7 @@ public final class PlayerService extends Service {
             }
         });
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(
-                new NotificationChannel(CHANNEL, "Воспроизведение музыки", NotificationManager.IMPORTANCE_LOW));
+                new NotificationChannel(CHANNEL, UiText.get(R.string.hifi_music_playback_5317cf), NotificationManager.IMPORTANCE_LOW));
         session = new MediaSession(this, "HiFiLauncherPlayer");
         Intent playerScreen = new Intent(this, MainActivity.class)
                 .putExtra(MainActivity.EXTRA_START_PAGE, MainActivity.START_PLAYER);
@@ -490,7 +490,7 @@ public final class PlayerService extends Service {
                 else skip(1);
             });
             player.setOnErrorListener((mp, what, extra) -> {
-                error = "Ошибка воспроизведения (" + what + ")";
+                error = UiText.get(R.string.hifi_playback_error_b3ddb9) + what + ")";
                 prepared = false;
                 openingTrack = false;
                 session.setActive(false);
@@ -500,7 +500,7 @@ public final class PlayerService extends Service {
             });
             player.prepareAsync();
         } catch (Exception e) {
-            error = "Не удалось открыть файл: " + e.getClass().getSimpleName();
+            error = UiText.get(R.string.hifi_could_not_open_file_550957) + e.getClass().getSimpleName();
             releasePlayer();
             session.setActive(false);
             publish();
@@ -513,7 +513,7 @@ public final class PlayerService extends Service {
                 && !"audio/flac".equalsIgnoreCase(trackDetails.mime)
                 && !"audio/x-flac".equalsIgnoreCase(trackDetails.mime)) {
             openingTrack = false;
-            error = "DLNA: пока поддерживается только FLAC";
+            error = UiText.get(R.string.hifi_dlna_only_flac_is_currently_supported_d877b1);
             publish(); return;
         }
         restoredDuration = (int) Math.max(0, trackDetails.duration);
@@ -727,7 +727,7 @@ public final class PlayerService extends Service {
         state.putExtra("album", album);
         state.putExtra("uri", currentUri);
         state.putExtra("error", error);
-        state.putExtra("quality", fileQuality);
+        state.putExtra("quality", UiText.qualityLabel(fileQuality));
         state.putExtra("bitrate", bitrate);
         state.putExtra("playing", playing);
         state.putExtra("output_name", snapshot.outputName());
@@ -809,7 +809,7 @@ public final class PlayerService extends Service {
 
     private void loadTrack() {
         if (currentUri.equals(artworkUri)
-                && (trackDetails == null || !"Аудиофайл".equals(trackDetails.title))) return;
+                && (trackDetails == null || !UiText.get(R.string.hifi_audio_file_e5f035).equals(trackDetails.title))) return;
         if (metadataRequest != null) metadataRequest.cancel(true);
         if (coverCancellation != null) coverCancellation.cancel();
         if (artworkRequest != null) artworkRequest.cancel(true);
@@ -825,7 +825,7 @@ public final class PlayerService extends Service {
         if (openingTrack) {
             title = LibraryStore.fallbackTitle(uri);
             artist = album = "";
-            fileQuality = "Формат файла не определён";
+            fileQuality = UiText.get(R.string.hifi_file_format_unknown_229fa6);
         }
         metadataRequest = metadataExecutor.submit(() -> {
             TrackMetadataStore.Track details = metadataStore.load(uri);
@@ -880,11 +880,11 @@ public final class PlayerService extends Service {
                 .setContentTitle(title).setContentText(artist)
                 .setContentIntent(openPlayer).setOngoing(playing).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous,
-                        "Назад", command(PREVIOUS, 1)).build())
+                        UiText.get(R.string.hifi_back_1a9fb1), command(PREVIOUS, 1)).build())
                 .addAction(new Notification.Action.Builder(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-                        playing ? "Пауза" : "Играть", command(TOGGLE, 2)).build())
+                        playing ? UiText.get(R.string.hifi_pause_65530f) : UiText.get(R.string.hifi_play_0f8935), command(TOGGLE, 2)).build())
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next,
-                        "Дальше", command(NEXT, 3)).build())
+                        UiText.get(R.string.hifi_next_ea58bb), command(NEXT, 3)).build())
                 .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         if (artwork != null) builder.setLargeIcon(artwork);
         Notification notification = builder.build();
@@ -978,7 +978,7 @@ public final class PlayerService extends Service {
 
     private boolean requestFocus() {
         if (audioManager.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return true;
-        error = "Другой плеер удерживает аудиовыход";
+        error = UiText.get(R.string.hifi_another_player_is_using_the_audio_output_eb25f6);
         playWhenReady = false;
         publish();
         return false;

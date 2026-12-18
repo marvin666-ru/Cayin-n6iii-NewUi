@@ -16,14 +16,14 @@ final class BatterySettingsContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        LinearLayout charge = ui.group("Заряд");
+        LinearLayout charge = ui.group(UiText.get(R.string.hifi_charge_1b4734));
         level = ui.addText(charge, "", 30, palette.text, true, 10, 9);
         level.setPadding(dp(8), 0, dp(8), 0);
         meter = ui.meter(charge);
-        meter.setContentDescription("Уровень заряда");
-        LinearLayout power = ui.group("Питание");
-        state = ui.row(power, "Состояние", "", LibraryIconView.BATTERY, null);
-        source = ui.row(power, "Источник", "", -1, null);
+        meter.setContentDescription(UiText.get(R.string.hifi_battery_level_569598));
+        LinearLayout power = ui.group(UiText.get(R.string.hifi_power_9418b4));
+        state = ui.row(power, UiText.get(R.string.hifi_status_ca285d), "", LibraryIconView.BATTERY, null);
+        source = ui.row(power, UiText.get(R.string.hifi_source_56e469), "", -1, null);
         update(battery);
     }
 

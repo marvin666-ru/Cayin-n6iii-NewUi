@@ -6,7 +6,7 @@ Supported: **Cayin N6iii / R202 / official firmware 1.7 / Android 12 only**. Scr
 
 | Component | ID | Version | Format |
 |---|---|---|---|
-| UI Bundle | `hifi_n6iii_ui_bundle` | 1.20 / code 21 | Magisk ZIP |
+| UI Bundle | `hifi_n6iii_ui_bundle` | 1.21 / code 22 | Magisk ZIP |
 | UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | Magisk ZIP |
 | Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.0 / code 14 | LSPosed APK |
 
@@ -24,7 +24,7 @@ Output: `systemui-shade/ui-bundle/build/hifi-n6iii-ui-bundle.zip`. Packaging doe
 
 Packaging uses a **pinned APK**, not automatically the latest Gradle output. The expected version comes from root release.properties. See [updating the prebuilt](../../systemui-shade/ui-bundle/README.md#update-the-launcher-prebuilt). Explicitly align the metadata instead of disabling checks.
 
-Bundle 1.20 contains release 1.0.0-rc.1/code120006 with the original launcher certificate. Runtime scripts and RROs are unchanged. Installation and reboot checks were performed on 18 December 2026; see [results and limitations](DEVICE_CHECK_2026-12-18.md).
+Current Bundle 1.21 contains EN/RU release 1.0.0-rc.2/code120007 with the original certificate. It has not been installed; the hardware results below apply to the previous 1.20. Runtime scripts and RROs are unchanged. Installation and reboot checks were performed on 18 December 2026; see [results and limitations](DEVICE_CHECK_2026-12-18.md).
 
 RRO sources are in `systemui-shade/overlay-sources/`. Verification requires framework-res.apk and SystemUI from the specific stock firmware; those manufacturer binaries are not distributed. Matching resource tables does not establish byte-identical reproduction of signed APKs.
 

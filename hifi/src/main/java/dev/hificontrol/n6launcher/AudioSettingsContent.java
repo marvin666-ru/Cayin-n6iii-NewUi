@@ -37,15 +37,15 @@ final class AudioSettingsContent extends LinearLayout {
         super(context);
         setOrientation(VERTICAL);
         SettingsUi ui = new SettingsUi(context, palette, this);
-        LinearLayout converter = ui.group("ЦАП и усиление");
-        ui.row(converter, "Режим ЦАП", state.dac, -1, actions::selectDac);
+        LinearLayout converter = ui.group(UiText.get(R.string.hifi_dac_and_gain_32df18));
+        ui.row(converter, UiText.get(R.string.hifi_dac_mode_4c955c), state.dac, -1, actions::selectDac);
         ui.row(converter, "Gain", state.gain, -1, actions::selectGain);
-        ui.row(converter, "Фильтр DSD", state.dsd, -1, actions::selectDsd);
+        ui.row(converter, UiText.get(R.string.hifi_dsd_filter_022fb5), state.dsd, -1, actions::selectDsd);
 
-        LinearLayout volumePanel = ui.group("Громкость");
+        LinearLayout volumePanel = ui.group(UiText.get(R.string.hifi_volume_77e13b));
         AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        volumeValue = ui.row(volumePanel, "Громкость мультимедиа", "", -1, null);
-        volume = slider(context, palette, "Громкость мультимедиа",
+        volumeValue = ui.row(volumePanel, UiText.get(R.string.hifi_media_volume_a642e2), "", -1, null);
+        volume = slider(context, palette, UiText.get(R.string.hifi_media_volume_a642e2),
                 audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),
                 audio.getStreamVolume(AudioManager.STREAM_MUSIC), value -> {
                     audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0);
@@ -53,27 +53,27 @@ final class AudioSettingsContent extends LinearLayout {
                 }, null);
         volumePanel.addView(volume, new LayoutParams(-1, dp(36)));
         setText(volumeValue, volume.getProgress() + " / " + volume.getMax());
-        ui.row(volumePanel, "Начальная громкость DLNA", state.dlnaVolume, LibraryIconView.VOLUME,
+        ui.row(volumePanel, UiText.get(R.string.hifi_initial_dlna_volume_001490), state.dlnaVolume, LibraryIconView.VOLUME,
                 actions::selectDlnaVolume);
 
-        TextView balanceTitle = ui.row(volumePanel, "Баланс каналов", Integer.toString(state.balance), -1, null);
-        SeekBar balance = slider(context, palette, "Баланс каналов", 40, state.balance + 20,
+        TextView balanceTitle = ui.row(volumePanel, UiText.get(R.string.hifi_channel_balance_da73b8), Integer.toString(state.balance), -1, null);
+        SeekBar balance = slider(context, palette, UiText.get(R.string.hifi_channel_balance_da73b8), 40, state.balance + 20,
                 value -> balanceTitle.setText(Integer.toString(value - 20)),
                 value -> actions.setBalance(value - 20));
         volumePanel.addView(balance, new LayoutParams(-1, dp(36)));
 
-        TextView maximumTitle = ui.row(volumePanel, "Максимальная громкость",
+        TextView maximumTitle = ui.row(volumePanel, UiText.get(R.string.hifi_maximum_volume_12f517),
                 Integer.toString(state.maximum), -1, null);
-        SeekBar maximum = slider(context, palette, "Максимальная громкость", 100, state.maximum,
+        SeekBar maximum = slider(context, palette, UiText.get(R.string.hifi_maximum_volume_12f517), 100, state.maximum,
                 value -> maximumTitle.setText(Integer.toString(value)), actions::setMaximum);
         volumePanel.addView(maximum, new LayoutParams(-1, dp(36)));
-        ui.row(volumePanel, "Направление ручки", state.knob, -1, actions::selectKnob);
-        wheelValue = state.showWheel ? ui.row(volumePanel, "Подсветка колеса", state.wheel,
+        ui.row(volumePanel, UiText.get(R.string.hifi_wheel_direction_ea05e9), state.knob, -1, actions::selectKnob);
+        wheelValue = state.showWheel ? ui.row(volumePanel, UiText.get(R.string.hifi_volume_wheel_light_29cb04), state.wheel,
                 LibraryIconView.WHEEL_LIGHT, actions::openWheelLight) : null;
 
-        LinearLayout processing = ui.group("Обработка");
-        ui.row(processing, "Декодер MQA", state.mqa, -1, actions::selectMqa);
-        ui.row(processing, "Эквалайзер", state.peq, -1, actions::openPeq);
+        LinearLayout processing = ui.group(UiText.get(R.string.hifi_processing_fd0ecd));
+        ui.row(processing, UiText.get(R.string.hifi_mqa_decoder_956863), state.mqa, -1, actions::selectMqa);
+        ui.row(processing, UiText.get(R.string.hifi_equalizer_352978), state.peq, -1, actions::openPeq);
     }
 
     private SeekBar slider(Context context, Palette palette, String label, int max, int progress,
