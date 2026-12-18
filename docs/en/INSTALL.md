@@ -54,7 +54,7 @@ Install **Hi-Fi System Theme**, enable it in LSPosed and select **only**:
 
 Reboot. Do not enable it for all apps or the system framework. Install the theme APK as an Android app, not through Magisk's module installer.
 
-Theme 1.6.0 uses the permanent release key. It cannot directly update the old 1.5.6 Android Debug build. Reinstall **only the theme APK**, then enable it again in LSPosed: [SIGNING.md](SIGNING.md). This migration was tested on Cayin on 18 December 2026; see [results](DEVICE_CHECK_2026-12-18.md).
+Theme 1.6.0 and later use the permanent release key. It cannot directly update the old 1.5.6 Android Debug build. Reinstall **only the theme APK**, then enable it again in LSPosed: [SIGNING.md](SIGNING.md). This migration was tested on Cayin on 18 December 2026; see [results](DEVICE_CHECK_2026-12-18.md).
 
 ## Optional performance module
 

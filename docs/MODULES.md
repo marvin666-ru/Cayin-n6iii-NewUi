@@ -6,9 +6,9 @@
 
 | Компонент | ID | Версия локального кандидата | Формат |
 |---|---|---|---|
-| UI Bundle | `hifi_n6iii_ui_bundle` | 1.21 / code 22 | ZIP Magisk |
+| UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | ZIP Magisk |
 | UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | ZIP Magisk |
-| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.0 / code 14 | APK LSPosed |
+| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.3 / code 17 | APK LSPosed |
 
 Третья строка не является Magisk-модулем. Сторонний LSPosed и Magisk не входят в наш архив.
 
@@ -24,7 +24,7 @@ sh systemui-shade/ui-bundle/build-module.sh
 
 Сборка ZIP использует **закреплённый APK**, а не автоматически результат Gradle. Ожидаемую версию она читает из корневого release.properties. Для его обновления следуйте [инструкции prebuilt](../systemui-shade/ui-bundle/README.md#update-the-launcher-prebuilt). Свежая Git-сборка может иметь другую строку версии; согласуйте ожидаемые поля явно, не отключая проверку.
 
-Текущий кандидат 1.21 содержит release 1.0.0-rc.2/code120007 с EN/RU и прежним сертификатом. Он установлен и проверен в RU → EN → RU: [отчёт RC2](DEVICE_CHECK_RC2_2026-12-18.md). Описанные далее первоначальные проверки относятся к прежнему 1.20. Загрузочные скрипты и RRO не менялись. ZIP1.20 установлен и проверен после перезагрузки на Cayin18 декабря 2026. Ограничения теста и отдельная ошибка загрузки описаны в [отчёте](DEVICE_CHECK_2026-12-18.md).
+Текущий Bundle 1.22 содержит RC3/code120010. Скрипты и RRO совпадают с 1.21. RC3 и тема 1.6.3 проверены как обновления APK поверх установленного Bundle 1.21; новый ZIP 1.22 прошёл только проверку упаковки. См. [проверку RC3](en/DEVICE_CHECK_RC3_2026-12-18.md). Прежние проверки установки, перезагрузки и RU/EN/RU относятся к указанным ниже предыдущим версиям.
 
 Источники RRO находятся в `systemui-shade/overlay-sources/`. Их проверка требует framework-res.apk и SystemUI конкретной прошивки; эти закрытые платформенные входные файлы не публикуются. Совпадение восстановленных ресурсов не означает побайтовое воспроизведение подписанных APK.
 
@@ -68,4 +68,4 @@ sh systemui-shade/hook-probe/build.sh --unsigned
 
 ## Подготовленные файлы
 
-Локальные копии для будущих GitHub Releases находятся в `distribution/releases/1.0.0-rc.1/`: два ZIP, APK оболочки, APK темы, SHA256SUMS и manifest.json. Каталог исключён из Git. Там же явно отмечены подписи, происхождение и ограничения проверки.
+Локальные копии для будущих GitHub Releases находятся в `distribution/releases/1.0.0-rc.3/`: два ZIP, APK оболочки, APK темы, SHA256SUMS и manifest.json. Каталог исключён из Git. Там же явно отмечены подписи, происхождение и ограничения проверки.

@@ -1,6 +1,6 @@
 id=hifi_n6iii_ui_bundle
 name=Hi-Fi Control UI Bundle
-version=1.21
-versionCode=22
+version=1.22
+versionCode=23
 author=Hi-Fi Control
 description=Only Cayin N6iii / R202 / official firmware 1.7 (Android 12). Quickstep launcher, SystemUI shade, status and navigation icons, and optional system palette for Cayin N6iii Android 12.

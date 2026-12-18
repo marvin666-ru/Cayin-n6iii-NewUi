@@ -6,9 +6,9 @@ Supported: **Cayin N6iii / R202 / official firmware 1.7 / Android 12 only**. Scr
 
 | Component | ID | Version | Format |
 |---|---|---|---|
-| UI Bundle | `hifi_n6iii_ui_bundle` | 1.21 / code 22 | Magisk ZIP |
+| UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | Magisk ZIP |
 | UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | Magisk ZIP |
-| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.0 / code 14 | LSPosed APK |
+| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.3 / code 17 | LSPosed APK |
 
 The theme is not a Magisk ZIP. Third-party LSPosed and Magisk are not included as our components.
 
@@ -24,7 +24,7 @@ Output: `systemui-shade/ui-bundle/build/hifi-n6iii-ui-bundle.zip`. Packaging doe
 
 Packaging uses a **pinned APK**, not automatically the latest Gradle output. The expected version comes from root release.properties. See [updating the prebuilt](../../systemui-shade/ui-bundle/README.md#update-the-launcher-prebuilt). Explicitly align the metadata instead of disabling checks.
 
-Current Bundle 1.21 contains EN/RU release 1.0.0-rc.2/code120007 with the original certificate. It was installed and checked through RU → EN → RU: [RC2 report](DEVICE_CHECK_RC2_2026-12-18.md). The earlier hardware results below apply to 1.20. Runtime scripts and RROs are unchanged. Installation and reboot checks were performed on 18 December 2026; see [results and limitations](DEVICE_CHECK_2026-12-18.md).
+Current Bundle 1.22 embeds RC3/code120010. Scripts and RROs are unchanged from 1.21. RC3 and theme 1.6.3 were tested as APK updates over Bundle 1.21; the new 1.22 ZIP has packaging checks only. See [RC3 verification](DEVICE_CHECK_RC3_2026-12-18.md). Earlier installation/reboot and RU/EN/RU results apply to the earlier bundles described below.
 
 RRO sources are in `systemui-shade/overlay-sources/`. Verification requires framework-res.apk and SystemUI from the specific stock firmware; those manufacturer binaries are not distributed. Matching resource tables does not establish byte-identical reproduction of signed APKs.
 
@@ -69,4 +69,4 @@ Scope LSPosed only to SystemUI and Settings. The palette-source generator is ret
 
 ## Release files
 
-[GitHub Releases](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases) contains the APKs, two Magisk ZIPs, SHA256SUMS and manifest.json. Local copies are under `distribution/releases/1.0.0-rc.1/`, which is ignored by Git. Their signatures, origin and testing limits are recorded there.
+[GitHub Releases](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases) contains the APKs, two Magisk ZIPs, SHA256SUMS and manifest.json. Local copies are under `distribution/releases/1.0.0-rc.3/`, which is ignored by Git. Their signatures, origin and testing limits are recorded there.

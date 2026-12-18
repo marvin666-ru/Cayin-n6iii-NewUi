@@ -2,7 +2,7 @@
 
 [English](LOCALIZATION.md) · [Русский](../LOCALIZATION.md) · [Project](../../README.md)
 
-English UI support is implemented in the current **1.0.0-rc.2** sources. The published **RC1** APK predates this work.
+English UI support was introduced in RC2 and is retained in **1.0.0-rc.3**. RC3 has 523 paired EN/RU resources after removing six unused pairs.
 
 The Hi-Fi interface follows Android's system language: Russian uses `values-ru`; English is the default resource set and the fallback for other languages. There is no separate in-app language setting in this change.
 
@@ -27,3 +27,5 @@ python3 tools/check-localization.py
 The host check verifies resource coverage, format placeholders and compatibility of cached quality labels. Its small Application test double does not replace Android configuration, layout or device testing.
 
 RC2 and UI Bundle 1.21 were installed on Cayin and checked through RU → EN → RU. See [results and limits](DEVICE_CHECK_RC2_2026-12-18.md). The original language list, brightness and timeout were restored. The existing RC1 GitHub Release is unchanged.
+
+RC3 host coverage passed. Its final on-device UI check used Russian; the RC2 locale round-trip above was not repeated for RC3. See [RC3 limits](DEVICE_CHECK_RC3_2026-12-18.md).

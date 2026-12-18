@@ -8,11 +8,11 @@
 
 The project combines a home screen, collection carousel, music library, queue, playback, device settings and a custom lock screen. It supports DLNA output to network MediaRenderers, including WiiM Ultra. It uses the stock Cayin firmware and audio stack; it does not include a replacement kernel or audio drivers.
 
-Current release candidate: **1.0.0-rc.2** (versionCode 120007). The required Cayin firmware version remains **1.7**.
+Current release candidate: **1.0.0-rc.3** (versionCode 120010), with **UI Bundle 1.22** and **System Theme 1.6.3**. The required Cayin firmware version remains **1.7**.
 
-**English and Russian UI:** included in RC2. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
+**English and Russian UI:** included since RC2. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
 
-[Download RC 1.0.0-rc.2](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.2) · [Device verification](docs/en/DEVICE_CHECK_RC2_2026-12-18.md)
+[Download RC 1.0.0-rc.3](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.3) · [Device verification and limits](docs/en/DEVICE_CHECK_RC3_2026-12-18.md)
 
 ## Screenshots
 
@@ -26,7 +26,7 @@ Real English screenshots captured on Cayin N6iii with **Hi-Fi Control 1.0.0-rc.2
 |:---:|:---:|:---:|
 | <a href="docs/screenshots/en/lock-screen.png"><img src="docs/screenshots/en/lock-screen.png" width="240" alt="Lock screen with player and notifications"></a> | <a href="docs/screenshots/en/apps.png"><img src="docs/screenshots/en/apps.png" width="240" alt="Installed applications"></a> | <a href="docs/screenshots/en/queue.png"><img src="docs/screenshots/en/queue.png" width="240" alt="Playback queue with current track"></a> |
 
-System styling below uses **theme 1.6.0**, unchanged in this release. These two earlier captures show the Russian Android interface.
+System styling below was captured with **theme 1.6.0**. Theme 1.6.3 updates shade motion; these are earlier still images. These two earlier captures show the Russian Android interface.
 
 | Notification shade | Themed Android settings |
 |:---:|:---:|
@@ -70,11 +70,11 @@ The app and the `:hifi` library are packaged into one APK. The SystemUI support 
 
 ## Release status
 
-**1.0.0-rc.2 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
+**1.0.0-rc.3 is a prerelease.** Signed APKs, Magisk ZIPs, manifest.json and SHA256SUMS are available in GitHub Releases. Local copies under `distribution/releases/` are excluded from Git.
 
 First-time root provisioning and boot partition recovery still need separate verification. Use an original image from the exact installed firmware, not someone else's patched image. A standalone APK installation does not grant the system integration provided by UI Bundle.
 
-The device check recorded a native `SIGABRT` in a process named `init` during boot. Its cause and connection to this RC have not been established. See the [verification report and limitations](docs/en/DEVICE_CHECK_RC2_2026-12-18.md).
+The earlier init-child SIGABRT events were traced to inconsistent test-service declarations in the stock firmware; this release does not patch firmware. See the [RC3 verification and remaining limits](docs/en/DEVICE_CHECK_RC3_2026-12-18.md).
 
 ## Attribution and license
 

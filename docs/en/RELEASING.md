@@ -43,10 +43,11 @@ Obtain Magisk and LSPosed from their upstream projects; do not present them as o
 
 ## RC status and remaining limits
 
-- ROOT.md still lacks a first-time-from-factory flashing/recovery procedure reproduced on N6iii. Keep that limitation explicit.
-- Theme 1.6.0 permanent signing and the debug migration were verified on 18 December 2026.
-- App version 1.0.0-rc.1/code120006 is defined by release.properties. Every distributed update needs a higher code.
-- Compile-time JAR provenance is documented and verified.
-- UI Bundle 1.20 was installed and reboot-tested. A native init SIGABRT remains unexplained; audio and DLNA were not tested in that pass. See [device report](DEVICE_CHECK_2026-12-18.md).
+- Current launcher: RC3/code120010; current theme: 1.6.3/code17; UI Bundle: 1.22/code23.
+- RC3 and the theme were tested as APK updates on Cayin over installed Bundle 1.21. Bundle 1.22 has packaging checks only; no fresh installation or reboot test of that ZIP is claimed.
+- Release/lint, host contracts, locale coverage, API 31 signatures, ZIP CRC and embedded APK equality passed.
+- First-time root/recovery, final-set reboot, 4.4 mm listening, WiiM/DLNA, phone control and a new locale round-trip remain outside this pass.
+- The earlier native init-child SIGABRT events were diagnosed in stock firmware declarations; this release does not patch them.
+- See [RC3 results and limitations](DEVICE_CHECK_RC3_2026-12-18.md).
 
-The owner authorized publication as Cayin n6iii NewUi. Mark this release as a **prerelease**, not stable.
+The owner authorized publication as Cayin n6iii NewUi. Mark RC3 as a **prerelease**, not stable.
