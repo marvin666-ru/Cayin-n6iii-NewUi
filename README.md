@@ -10,6 +10,20 @@
 
 [Скачать RC 1.0.0-rc.1](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.1) · [Проверка на устройстве](docs/DEVICE_CHECK_2026-12-18.md)
 
+## Как выглядит оболочка
+
+Реальные скриншоты с Cayin N6iii: Hi-Fi Control **1.0.0-rc.1**, тема **1.6.0**, плата R202 и официальная прошивка 1.7. Нажмите на изображение, чтобы открыть его в полном размере.
+
+| Коллекция | Сейчас играет | Медиатека |
+|:---:|:---:|:---:|
+| <a href="docs/screenshots/collection.png"><img src="docs/screenshots/collection.png" width="240" alt="Коллекция альбомов Hi-Fi Control с каруселью обложек и мини-плеером"></a> | <a href="docs/screenshots/now-playing.png"><img src="docs/screenshots/now-playing.png" width="240" alt="Экран воспроизведения с обложкой, качеством FLAC и управлением"></a> | <a href="docs/screenshots/library.png"><img src="docs/screenshots/library.png" width="240" alt="Медиатека со списком треков, обложками и отметками HR и SR"></a> |
+
+| Экран блокировки | Шторка уведомлений | Штатные настройки с нашей темой |
+|:---:|:---:|:---:|
+| <a href="docs/screenshots/lock-screen.png"><img src="docs/screenshots/lock-screen.png" width="240" alt="Экран блокировки Hi-Fi Control с часами, плеером и уведомлениями"></a> | <a href="docs/screenshots/notification-shade.png"><img src="docs/screenshots/notification-shade.png" width="240" alt="Частично раскрытая шторка с пятью плитками, яркостью, медиакарточкой и уведомлениями"></a> | <a href="docs/screenshots/android-settings.png"><img src="docs/screenshots/android-settings.png" width="240" alt="Штатные настройки Android в графитовой теме Hi-Fi Control"></a> |
+
+Оформление шторки и штатных настроек использует UI Bundle и модуль темы LSPosed; установка одного APK лаунчера его не применяет. Подробнее — в [инструкции установки](docs/INSTALL.md).
+
 ## Документация
 
 - [Сборка и подпись release](docs/BUILD.md)
