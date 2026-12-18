@@ -14,6 +14,8 @@ Current release candidate: **1.0.0-rc.3** (versionCode 120010), with **UI Bundle
 
 [Download RC 1.0.0-rc.3](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.3) · [Device verification and limits](docs/en/DEVICE_CHECK_RC3_2026-12-18.md)
 
+On `main`, the launcher separates queue editing, network settings and scan dialogs into dedicated controllers. The WiiM Ultra seek fix preserves pause and keeps the new position visible until playback resumes. Both seek modes were checked on Cayin N6iii / R202 with WiiM Ultra. The download link above points to the published RC3 assets. Build the current sources to get these changes.
+
 ## Screenshots
 
 Real English screenshots captured on Cayin N6iii with **Hi-Fi Control 1.0.0-rc.2**, R202 and official firmware 1.7. Click an image to view the original. Russian screenshots remain in the [Russian README](README.ru.md).
@@ -68,7 +70,7 @@ Open the project root in Android Studio. Use JDK 17, SDK Platforms 31 and 36, an
 
 Build variant: `hifiWithQuickstepRelease`. Package: `dev.hificontrol.n6launcher`. Output: `build/outputs/apk/hifiWithQuickstep/release/`. Without a local signing configuration, the release APK is unsigned.
 
-The app and the `:hifi` library are packaged into one APK. The SystemUI support libraries are already included in the source tree; Git submodule initialization is not required.
+The app and the `:player-ui` library are packaged into one APK. The SystemUI support libraries are already included in the source tree; Git submodule initialization is not required.
 
 ## Release status
 

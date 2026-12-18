@@ -31,13 +31,19 @@ Do not bypass downgrade or signature checks. If signatures differ, stop and chec
 
 Select Hi-Fi Control as Home when prompted. The standalone APK does not provide the full system permissions or replace Quickstep system integration. The complete configuration uses UI Bundle.
 
+## Updating an existing installation
+
+If UI Bundle is already installed and working, use `adb -d install -r` above for a launcher-only update. Check the `dev.hificontrol.n6launcher` package, version and signing certificate against the installed build using the [signing checks](BUILD.md#signing). Updating preserves application data. If certificates differ, check where both builds came from before proceeding.
+
+Open Home, check the library and play a local track. If you use WiiM Ultra, check seeking while paused, resuming from the new position and seeking while playing. The APK updates the launcher over the existing bundle. To package a new ZIP, refresh the pinned launcher APK as described in [modules](MODULES.md).
+
 ## Full system installation
 
 1. Prepare working Magisk as described in [ROOT.md](ROOT.md). Do not root again if root already works.
 2. In Magisk → Modules → Install from storage, select the matching **Hi-Fi Control UI Bundle** ZIP.
 3. Reboot and select Hi-Fi Control as Home.
 4. Check that Home opens the launcher and the screen responds to touches.
-5. Any separate launcher APK installed over the system copy must use the same certificate as the APK inside the ZIP. Follow the release's update order. This RC contains identical launcher APKs inside and outside the bundle.
+5. Any separate launcher APK installed over the system copy must use the same certificate as the APK inside the ZIP. Follow the release's update order. A matched release set contains identical launcher APKs inside and outside the bundle.
 
 UI Bundle mounts a system app, permission XML and RRO resources through Magisk without directly rewriting stock partitions. This does not turn an ordinary APK into a platform-signed application. Special Android access, such as notification access, may still require user approval.
 

@@ -18,7 +18,7 @@ The project uses Kotlin 1.9.25 and Compose compiler 1.5.15. The application comp
 
 1. Open the directory containing `settings.gradle`.
 2. Select JDK 17 for Gradle and install the SDK packages above.
-3. Sync, then select `hifiWithQuickstepRelease`.
+3. Sync, then select `hifiWithQuickstepRelease` for the root application in Build Variants. Gradle includes `:player-ui` automatically.
 4. To sign: Build → Generate Signed App Bundle or APK → APK. Use your own keystore and keep it outside the repository.
 
 For terminal builds, set `JAVA_HOME` to JDK 17 and, if needed, `ANDROID_SDK_ROOT` to the SDK. Studio creates the local `local.properties` with `sdk.dir`; do not commit it.
@@ -29,9 +29,9 @@ For terminal builds, set `JAVA_HOME` to JDK 17 and, if needed, `ANDROID_SDK_ROOT
 
 The first build needs internet access for dependencies. Use `--offline` only with a populated cache. Debug builds are not needed for a release.
 
-Output: `build/outputs/apk/hifiWithQuickstep/release/Hi-Fi-Control-1.0.0-rc.2.apk`. The version no longer depends on Git/CI. The root `release.properties` defines versionName 1.0.0-rc.2 and versionCode 120007. Also check `output-metadata.json`. This is the **application version, not the Cayin firmware version**.
+Output: `build/outputs/apk/hifiWithQuickstep/release/Hi-Fi-Control-1.0.0-rc.3.apk`. The version no longer depends on Git/CI. The root `release.properties` defines versionName 1.0.0-rc.3 and versionCode 120010. Also check `output-metadata.json`. This is the **application version, not the Cayin firmware version**.
 
-Increase versionCode for every distributed update, including RC and final releases. The sequence continues after the old 120005; the next release must use at least 120008. versionName follows the application's own sequence, such as 1.0.0-rc.1 → 1.0.0-rc.2 / 1.0.0. See [Android versioning](https://developer.android.com/studio/publish/versioning).
+Increase versionCode for every distributed update, including RC and final releases. The sequence continues after the old 120005; the next release must use at least 120011. versionName follows the application's own sequence, such as 1.0.0-rc.2 → 1.0.0-rc.3 → 1.0.0. See [Android versioning](https://developer.android.com/studio/publish/versioning).
 
 ## Signing
 

@@ -8,7 +8,7 @@ State compatibility consistently: **Cayin N6iii, R202, official firmware 1.7, An
 
 Use Git and review staged files rather than uploading the entire directory in a browser. Git lives directly in the main project folder.
 
-Include application sources, Gradle Wrapper, required libraries, licenses, both module source trees and theme sources. prebuilts/libs/*.jar are build dependencies. ui-bundle/prebuilt contains pinned project APK/RRO/XML inputs used by the packager. Their JAR origin was verified against the exact Lawnchair commit; see [provenance and hashes](../../prebuilts/libs/README.md).
+Include application sources, Gradle Wrapper, required libraries, licenses, both module source trees and theme sources. prebuilts/libs/*.jar are build dependencies. `systemui-shade/ui-bundle/prebuilt/` contains pinned project APK/RRO/XML inputs used by the packager. The three JARs were verified against the exact Lawnchair commit; see [provenance and hashes](../../prebuilts/libs/README.md).
 
 Exclude:
 
