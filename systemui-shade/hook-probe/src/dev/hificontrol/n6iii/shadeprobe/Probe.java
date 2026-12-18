@@ -81,11 +81,11 @@ public final class Probe implements IXposedHookLoadPackage {
         }
         if (!"com.android.systemui".equals(params.packageName)) return;
         XposedBridge.log("HiFiShadeProbe loaded in " + params.processName);
+        VolumeTheme.install(params.classLoader);
         hookNotificationCards(params.classLoader);
         hookNotificationFooter(params.classLoader);
         hookPanelVisibility(params.classLoader);
         hookCompactOvershoot(params.classLoader);
-        hookMediaNotificationSpacing(params.classLoader);
         hookNotificationBoundaries(params.classLoader);
         hookNotificationBackdrop(params.classLoader);
         hookNotificationGuts(params.classLoader);
@@ -99,11 +99,7 @@ public final class Probe implements IXposedHookLoadPackage {
                             if (expandedPanel.get() == null) return;
                             // The stock morph assumes horizontal tiles. Do not run its
                             // height/translation animators on our vertical tile layout.
-                            if (motionAnimator.get() != hook.thisObject) {
-                                XposedHelpers.callMethod(hook.thisObject, "clearAnimationState");
-                                motionAnimator = new WeakReference<>(hook.thisObject);
-                                appliedShadeExpansion = Float.NaN;
-                            }
+                            prepareMotionAnimator(hook.thisObject);
                             hook.setResult(null);
                         }
                         @Override protected void afterHookedMethod(MethodHookParam hook) {
@@ -112,12 +108,15 @@ public final class Probe implements IXposedHookLoadPackage {
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSAnimator",
                     params.classLoader, "updateAnimators", new XC_MethodHook() {
-                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
                             if (expandedPanel.get() == null) return;
-                            XposedHelpers.callMethod(hook.thisObject, "clearAnimationState");
-                            motionAnimator = new WeakReference<>(hook.thisObject);
+                            // Native onLayoutChange rebuilds tile/height animators. Our
+                            // setPosition hook never uses them, and rebuilding/resetting
+                            // their heights during a collapse adds unnecessary layout work.
+                            prepareMotionAnimator(hook.thisObject);
                             appliedShadeExpansion = Float.NaN;
                             requestShadeMotion();
+                            hook.setResult(null);
                         }
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSFragment",
@@ -298,6 +297,16 @@ public final class Probe implements IXposedHookLoadPackage {
                                 if (row.getBackground() != null) row.setBackground(null);
                             } else if (row.getBackground() == null) {
                                 row.setBackground(card(row.getContext(), SHADE_CARD_COLOR, SHADE_CORNER_RADIUS_DP));
+                            }
+                        }
+                    });
+            XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSPanel",
+                    params.classLoader, "onMeasure", int.class, int.class, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            if (expandedPanel.get() != hook.thisObject) return;
+                            View slider = brightnessSlider.get();
+                            if (slider != null && slider.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                                ((ViewGroup.MarginLayoutParams) slider.getLayoutParams()).topMargin = -dp(slider.getContext(), 16);
                             }
                         }
                     });
@@ -603,6 +612,29 @@ public final class Probe implements IXposedHookLoadPackage {
         try {
             XposedHelpers.findAndHookMethod(
                     "com.android.systemui.statusbar.phone.NotificationPanelViewController",
+                    loader, "calculateNotificationsTopPadding", new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            LinearLayout panel = expandedPanel.get();
+                            if (panel == null || panel.getMeasuredHeight() == 0
+                                    || XposedHelpers.getIntField(hook.thisObject, "mBarState") != 0) return;
+                            if (Boolean.TRUE.equals(XposedHelpers.callMethod(
+                                    XposedHelpers.getObjectField(hook.thisObject, "mQs"), "isCustomizing"))) return;
+                            ShadeReferences refs = shadeReferences(panel.getRootView());
+                            // Use measured layout endpoints, never getLocationInWindow or
+                            // animated media positions. Native padding owns scrolling and
+                            // hit testing; feeding animated positions back caused the lag.
+                            int expandedBottom = panel.getTop() + panel.getMeasuredHeight()
+                                    - panel.getPaddingBottom() - dp(panel.getContext(), 48);
+                            int target = expandedBottom + dp(panel.getContext(), 4) - refs.notificationInset;
+                            int nativeMax = XposedHelpers.getIntField(hook.thisObject, "mQsMaxExpansionHeight");
+                            float corrected = ShadeGeometry.notificationPadding(
+                                    ((Number) hook.getResult()).floatValue(), shadeExpansion,
+                                    nativeMax, target, dp(panel.getContext(), 36));
+                            hook.setResult(corrected);
+                        }
+                    });
+            XposedHelpers.findAndHookMethod(
+                    "com.android.systemui.statusbar.phone.NotificationPanelViewController",
                     loader, "onHeightUpdated", float.class, new XC_MethodHook() {
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
                             boolean visible = (Float) hook.args[0] > 0f
@@ -650,51 +682,9 @@ public final class Probe implements IXposedHookLoadPackage {
         }
     }
 
-    private static void hookMediaNotificationSpacing(ClassLoader loader) {
-        try {
-            XC_MethodHook spacing = new XC_MethodHook() {
-                        private final int[] position = new int[2];
-
-                        @Override
-                        protected void afterHookedMethod(MethodHookParam hook) {
-                            if (!(hook.getResult() instanceof Number)
-                                    || XposedHelpers.getIntField(hook.thisObject, "mBarState") != 0) return;
-                            View qs = (View) XposedHelpers.getObjectField(hook.thisObject, "mQsFrame");
-                            if (qs == null) return;
-                            View root = qs.getRootView();
-                            ShadeReferences references = shadeReferences(root);
-                            View media = references.media(root);
-                            if (media == null || !media.isShown() || media.getHeight() == 0) return;
-                            float original = ((Number) hook.getResult()).floatValue();
-                            int compact = ShadeGeometry.compactPadding(root, media,
-                                    dp(qs.getContext(), 4), references.notificationInset);
-                            if (compact == Integer.MIN_VALUE) return;
-                            float desired = compact;
-                            if (shadeExpansion > 0f) {
-                                root.getLocationInWindow(position);
-                                int rootTop = position[1];
-                                media.getLocationInWindow(position);
-                                int lowerLimit = position[1] + media.getHeight() - rootTop
-                                        + dp(qs.getContext(), 4);
-                                float expanded = original > lowerLimit
-                                        ? Math.max(lowerLimit, original - dp(qs.getContext(), 16)) : original;
-                                desired = ShadeGeometry.blendPadding(compact, expanded, shadeExpansion);
-                            }
-                            hook.setResult(desired);
-                        }
-                    };
-            String controller = "com.android.systemui.statusbar.phone.NotificationPanelViewController";
-            XposedHelpers.findAndHookMethod(controller, loader, "calculateNotificationsTopPadding", spacing);
-            // Intrinsic padding drives Android's appear/close curve. Never derive it
-            // from a media view that is itself moving during that same animation.
-        } catch (Throwable error) {
-            XposedBridge.log("HiFiShade media spacing hook unavailable: " + error);
-        }
-    }
-
     private static int notificationBoundary(View reference) {
         View slider = brightnessSlider.get();
-        if (shadeExpansion > 0f || slider == null) return -1;
+        if (slider == null || !shadePanelVisible) return -1;
         View root = reference.getRootView();
         ShadeReferences references = shadeReferences(root);
         View media = references.media(root);
@@ -793,7 +783,7 @@ public final class Probe implements IXposedHookLoadPackage {
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
                             int boundary = notificationBoundary((View) hook.thisObject);
                             if (boundary >= 0) hook.args[1] = Math.min((Integer) hook.args[3],
-                                    Math.max((Integer) hook.args[1], boundary));
+                                    boundary);
                         }
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSContainerImpl", loader,
@@ -1238,6 +1228,9 @@ public final class Probe implements IXposedHookLoadPackage {
     private static final class ShadeReferences {
         private final int mediaId, quickPanelId, densityDpi;
         private final int notificationInset;
+        private final int notificationStackId;
+        private WeakReference<View> notificationStack = new WeakReference<>(null);
+        private boolean notificationsHidden;
         private final int[] location = new int[2];
         private final WeakReference<View> root;
         private WeakReference<ViewTreeObserver> observer = new WeakReference<>(null);
@@ -1247,6 +1240,7 @@ public final class Probe implements IXposedHookLoadPackage {
                 shadeMotionPending = false;
                 applyShadeMotion();
             }
+            updateNotificationVisibility();
             return true;
         };
         private final View.OnAttachStateChangeListener attachment = new View.OnAttachStateChangeListener() {
@@ -1261,6 +1255,34 @@ public final class Probe implements IXposedHookLoadPackage {
         private long geometryFrame = Long.MIN_VALUE;
         private final View.OnLayoutChangeListener geometryChanged =
                 (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> invalidateGeometry();
+
+        private void updateNotificationVisibility() {
+            View view = root.get();
+            if (view == null || disposed) return;
+            View stack = notificationStack.get();
+            if (stack == null || stack.getRootView() != view) {
+                restoreNotifications();
+                stack = view.findViewById(notificationStackId);
+                notificationStack = new WeakReference<>(stack);
+            }
+            if (stack == null) return;
+            if (shadePanelVisible && ShadeGeometry.hideNotifications(shadeExpansion)) {
+                // INVISIBLE preserves measurement while also excluding hidden cards
+                // from touch dispatch and accessibility. No new scrolling mode.
+                if (stack.getVisibility() == View.VISIBLE) {
+                    stack.setVisibility(View.INVISIBLE);
+                    notificationsHidden = true;
+                }
+            } else restoreNotifications();
+        }
+
+        private void restoreNotifications() {
+            View stack = notificationStack.get();
+            if (notificationsHidden && stack != null && stack.getVisibility() == View.INVISIBLE) {
+                stack.setVisibility(View.VISIBLE);
+            }
+            notificationsHidden = false;
+        }
 
         void invalidateGeometry() { boundaryValid = false; }
 
@@ -1297,11 +1319,14 @@ public final class Probe implements IXposedHookLoadPackage {
             quickPanelId = resources.getIdentifier("quick_qs_panel", "id", "com.android.systemui");
             int inset = resources.getIdentifier("notification_side_paddings", "dimen", "com.android.systemui");
             notificationInset = inset == 0 ? 0 : resources.getDimensionPixelSize(inset);
+            notificationStackId = resources.getIdentifier("notification_stack_scroller", "id", "com.android.systemui");
         }
 
         void dispose() {
             if (disposed) return;
             disposed = true;
+            restoreNotifications();
+            notificationStack.clear();
             View view = root.get();
             ViewTreeObserver registered = observer.get();
             if (registered != null && registered.isAlive()) registered.removeOnPreDrawListener(preDraw);
@@ -1409,11 +1434,16 @@ public final class Probe implements IXposedHookLoadPackage {
                     }
                     indicatorRow.setGravity(Gravity.CENTER);
                     ViewGroup.LayoutParams indicatorParams = indicatorRow.getLayoutParams();
-                    indicatorParams.height = dp(panel.getContext(), 16);
+                    indicatorParams.height = dp(panel.getContext(), 8);
                     indicatorRow.setLayoutParams(indicatorParams);
                 }
                 ViewGroup.LayoutParams footerParams = footer.getLayoutParams();
-                footerParams.height = dp(panel.getContext(), 16);
+                footerParams.height = dp(panel.getContext(), 8);
+                if (footerParams instanceof ViewGroup.MarginLayoutParams) {
+                    ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) footerParams;
+                    margins.topMargin = 0;
+                    margins.bottomMargin = 0;
+                }
                 panel.removeView(footer);
                 panel.addView(footer, panel.indexOfChild(pager) + 1, footerParams);
             }
@@ -1484,6 +1514,15 @@ public final class Probe implements IXposedHookLoadPackage {
         if (quick.getChildCount() > 0) quick.getChildAt(0).setBackground(null);
     }
 
+    private static void prepareMotionAnimator(Object animator) {
+        if (motionAnimator.get() == animator) return;
+        // Clear stock transforms once when our panel takes over. Until the
+        // custom panel exists, both native methods retain their original behavior.
+        XposedHelpers.callMethod(animator, "clearAnimationState");
+        motionAnimator = new WeakReference<>(animator);
+        appliedShadeExpansion = Float.NaN;
+    }
+
     private static void requestShadeMotion() {
         LinearLayout panel = expandedPanel.get();
         if (panel == null) return;
@@ -1498,7 +1537,11 @@ public final class Probe implements IXposedHookLoadPackage {
 
     private static void hideShadeSurfaces() {
         View panel = expandedPanel.get();
-        if (panel != null && panel.getVisibility() != View.INVISIBLE) panel.setVisibility(View.INVISIBLE);
+        if (panel != null) {
+            ShadeReferences references = shadeReferences.get(panel.getRootView());
+            if (references != null) references.restoreNotifications();
+            if (panel.getVisibility() != View.INVISIBLE) panel.setVisibility(View.INVISIBLE);
+        }
         View quick = preparedQuickPanel.get();
         if (quick != null && quick.getVisibility() != View.INVISIBLE) quick.setVisibility(View.INVISIBLE);
         appliedShadeExpansion = Float.NaN;
