@@ -24,7 +24,7 @@ Output: `systemui-shade/ui-bundle/build/hifi-n6iii-ui-bundle.zip`. Packaging doe
 
 Packaging uses a **pinned APK**, not automatically the latest Gradle output. The expected version comes from root release.properties. See [updating the prebuilt](../../systemui-shade/ui-bundle/README.md#update-the-launcher-prebuilt). Explicitly align the metadata instead of disabling checks.
 
-Current Bundle 1.21 contains EN/RU release 1.0.0-rc.2/code120007 with the original certificate. It has not been installed; the hardware results below apply to the previous 1.20. Runtime scripts and RROs are unchanged. Installation and reboot checks were performed on 18 December 2026; see [results and limitations](DEVICE_CHECK_2026-12-18.md).
+Current Bundle 1.21 contains EN/RU release 1.0.0-rc.2/code120007 with the original certificate. It was installed and checked through RU → EN → RU: [RC2 report](DEVICE_CHECK_RC2_2026-12-18.md). The earlier hardware results below apply to 1.20. Runtime scripts and RROs are unchanged. Installation and reboot checks were performed on 18 December 2026; see [results and limitations](DEVICE_CHECK_2026-12-18.md).
 
 RRO sources are in `systemui-shade/overlay-sources/`. Verification requires framework-res.apk and SystemUI from the specific stock firmware; those manufacturer binaries are not distributed. Matching resource tables does not establish byte-identical reproduction of signed APKs.
 

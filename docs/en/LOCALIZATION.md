@@ -26,4 +26,4 @@ python3 tools/check-localization.py
 
 The host check verifies resource coverage, format placeholders and compatibility of cached quality labels. Its small Application test double does not replace Android configuration, layout or device testing.
 
-RC2 is built and signed locally; it has not been installed or visually checked on Cayin in this pass. UI Bundle 1.21 pins the matching APK. The existing RC1 GitHub Release is unchanged.
+RC2 and UI Bundle 1.21 were installed on Cayin and checked through RU → EN → RU. See [results and limits](DEVICE_CHECK_RC2_2026-12-18.md). The original language list, brightness and timeout were restored. The existing RC1 GitHub Release is unchanged.

@@ -2,7 +2,7 @@
 
 Поддержка: только **Cayin N6iii, R202, официальная прошивка 1.7, Android 12**.
 
-Текущий кандидат: UI Bundle **1.20/code21** и Hi-Fi System Theme **1.6.0/code14**. Эти файлы подготовлены локально; на устройстве в этой сессии не проверялись.
+Текущий кандидат: UI Bundle **1.21/code22** и Hi-Fi System Theme **1.6.0/code14**. UI Bundle 1.21 проверен на Cayin с RC2 в RU/EN/RU; подробности в docs/DEVICE_CHECK_RC2_2026-12-18.md.
 
 - `ui-bundle/`: основной Magisk ZIP с системным лаунчером, правами, RRO и загрузочными скриптами.
 - `hook-probe/`: APK темы LSPosed, область SystemUI и Settings; постоянная release-подпись с версии 1.6.0.
