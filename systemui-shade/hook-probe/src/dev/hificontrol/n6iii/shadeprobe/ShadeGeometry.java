@@ -5,8 +5,10 @@ final class ShadeGeometry {
     private ShadeGeometry() { }
 
     static float revealAlpha(float fraction) {
-        float t = Math.max(0f, Math.min(1f, fraction));
-        return t * t * (3f - 2f * t);
+        // The shade window already fades as it opens. Avoid easing the card
+        // group in a second time at low expansion, where the two fades multiply.
+        float t = Math.max(0f, Math.min(1f, fraction / 0.75f));
+        return t * (2f - t);
     }
     static float notificationPadding(float nativePadding, float expansion,
             int nativeMax, int measuredTarget, int compactCorrection) {
@@ -14,8 +16,5 @@ final class ShadeGeometry {
         float fullCorrection = Math.max(0, nativeMax - measuredTarget);
         return Math.max(0f, nativePadding - compactCorrection
                 - (fullCorrection - compactCorrection) * p);
-    }
-    static boolean hideNotifications(float expansion) {
-        return expansion >= 0.999f;
     }
 }

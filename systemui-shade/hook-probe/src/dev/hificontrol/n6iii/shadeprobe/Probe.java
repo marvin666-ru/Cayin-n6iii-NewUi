@@ -10,23 +10,28 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.NinePatchDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.hardware.display.DisplayManager;
+import android.os.Trace;
 import android.service.notification.StatusBarNotification;
 import java.util.WeakHashMap;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Map;
 import java.lang.ref.WeakReference;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.animation.AnimationUtils;
+import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ImageButton;
@@ -49,9 +54,10 @@ public final class Probe implements IXposedHookLoadPackage {
     private static final int SHADE_CORNER_RADIUS_DP = ThemePalette.CORNER_RADIUS_DP;
     private static boolean quickSettingsExpanded;
     private static final Float NO_OVER_EXPANSION = 0f;
+    private static final int SHADE_SECTION_GAP_DP = 14;
+    private static WeakReference<View> shadeMediaFrame = new WeakReference<>(null);
     private static WeakReference<Object> notificationScrimController = new WeakReference<>(null);
     private static java.lang.reflect.Field notificationScrimState;
-    private static java.lang.reflect.Field notificationScrimExpansion;
     private static java.lang.ref.WeakReference<LinearLayout> expandedPanel = new java.lang.ref.WeakReference<>(null);
     private static java.lang.ref.WeakReference<View> brightnessSlider = new java.lang.ref.WeakReference<>(null);
     private static float shadeExpansion;
@@ -86,9 +92,13 @@ public final class Probe implements IXposedHookLoadPackage {
         hookNotificationFooter(params.classLoader);
         hookPanelVisibility(params.classLoader);
         hookCompactOvershoot(params.classLoader);
+        hookBackDuringShadeDrag(params.classLoader);
         hookNotificationBoundaries(params.classLoader);
         hookNotificationBackdrop(params.classLoader);
+        hookShadeSurfaceRetention(params.classLoader);
         hookMediaSwipeDismissal(params.classLoader);
+        hookCompactShadeMedia(params.classLoader);
+        hookExpandedMediaMeasurement(params.classLoader);
         hookNotificationGuts(params.classLoader);
         hookEditButtonTouch(params.classLoader);
         hookCustomizerColors(params.classLoader);
@@ -104,7 +114,9 @@ public final class Probe implements IXposedHookLoadPackage {
                             hook.setResult(null);
                         }
                         @Override protected void afterHookedMethod(MethodHookParam hook) {
-                            if (expandedPanel.get() != null) requestShadeMotion();
+                            if (expandedPanel.get() != null && appliedShadeExpansion != shadeExpansion) {
+                                requestShadeMotion();
+                            }
                         }
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSAnimator",
@@ -292,13 +304,7 @@ public final class Probe implements IXposedHookLoadPackage {
                                 row.setPadding(sidePadding, row.getPaddingTop(),
                                         sidePadding, row.getPaddingBottom());
                             }
-                            View slot = compactBrightnessSlot.get();
-                            boolean joined = slot != null && slot.getParent() == row.getParent();
-                            if (joined) {
-                                if (row.getBackground() != null) row.setBackground(null);
-                            } else if (row.getBackground() == null) {
-                                row.setBackground(card(row.getContext(), SHADE_CARD_COLOR, SHADE_CORNER_RADIUS_DP));
-                            }
+                            if (row.getBackground() != null) row.setBackground(null);
                         }
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSPanel",
@@ -341,7 +347,6 @@ public final class Probe implements IXposedHookLoadPackage {
                             View header = (View) hook.thisObject;
                             boolean expanded = Boolean.TRUE.equals(hook.args[0]);
                             quickSettingsExpanded = expanded;
-                            shadeReferences(header.getRootView()).invalidateGeometry();
                             requestShadeMotion();
                             View duplicateDate = findDescendant((ViewGroup) header,
                                     "date_container");
@@ -515,7 +520,14 @@ public final class Probe implements IXposedHookLoadPackage {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam hook) {
                             View view = (View) hook.thisObject;
-                            if (!notificationRow.isInstance(view.getParent())) return;
+                            Object parent = view.getParent();
+                            if (!notificationRow.isInstance(parent)) {
+                                if (parent != null && "com.android.systemui.statusbar.NotificationShelf"
+                                        .equals(parent.getClass().getName()) && isUnlockedShade()) {
+                                    hook.setResult(null);
+                                }
+                                return;
+                            }
                             Drawable original = (Drawable) XposedHelpers.getObjectField(view, "mBackground");
                             if (!(original instanceof GradientDrawable) && !(original instanceof LayerDrawable)
                                     && !(original instanceof NinePatchDrawable)) return;
@@ -631,6 +643,11 @@ public final class Probe implements IXposedHookLoadPackage {
                             float corrected = ShadeGeometry.notificationPadding(
                                     ((Number) hook.getResult()).floatValue(), shadeExpansion,
                                     nativeMax, target, dp(panel.getContext(), 36));
+                            View media = refs.media(panel.getRootView());
+                            if (media == null) {
+                                // Keep the same card gap when notifications directly follow QS.
+                                corrected += dp(panel.getContext(), 4) * (1f - shadeExpansion);
+                            }
                             hook.setResult(corrected);
                         }
                     });
@@ -647,9 +664,12 @@ public final class Probe implements IXposedHookLoadPackage {
                         }
                         @Override protected void afterHookedMethod(MethodHookParam hook) {
                             if (shadePanelVisible) {
-                                shadePanelFraction = ((Number) XposedHelpers.callMethod(
+                                float fraction = ((Number) XposedHelpers.callMethod(
                                         hook.thisObject, "getExpandedFraction")).floatValue();
-                                requestShadeMotion();
+                                if (fraction != shadePanelFraction) {
+                                    shadePanelFraction = fraction;
+                                    requestShadeMotion();
+                                }
                             } else {
                                 shadePanelFraction = 0f;
                                 // A collapsed root may not receive another pre-draw.
@@ -660,6 +680,46 @@ public final class Probe implements IXposedHookLoadPackage {
                     });
         } catch (Throwable error) {
             XposedBridge.log("HiFiShade panel visibility hook unavailable: " + error);
+        }
+    }
+
+    private static void hookBackDuringShadeDrag(ClassLoader loader) {
+        try {
+            String phone = "com.android.systemui.statusbar.phone.";
+            WeakHashMap<Object, WeakReference<Object>> requested = new WeakHashMap<>();
+            XposedHelpers.findAndHookMethod(phone + "StatusBar", loader, "onBackPressed",
+                    new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            Object panel = XposedHelpers.getObjectField(
+                                    hook.thisObject, "mNotificationPanelViewController");
+                            if (XposedHelpers.getIntField(panel, "mBarState") == 0
+                                    && Boolean.TRUE.equals(XposedHelpers.callMethod(panel, "isTracking"))
+                                    && Boolean.FALSE.equals(XposedHelpers.callMethod(panel, "isQsExpanded"))) {
+                                // Native Back consumes the key while the panel is tracking.
+                                requested.put(panel, new WeakReference<>(hook.thisObject));
+                            }
+                        }
+                    });
+            XposedHelpers.findAndHookMethod(phone + "NotificationPanelViewController", loader,
+                    "onTrackingStopped", boolean.class, new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            Object panel = hook.thisObject;
+                            WeakReference<Object> queued = requested.remove(panel);
+                            if (queued == null || !(Boolean) hook.args[0]) return;
+                            View view = (View) XposedHelpers.getObjectField(panel, "mView");
+                            if (view == null || !view.isAttachedToWindow()) return;
+                            view.post(() -> {
+                                Object statusBar = queued.get();
+                                if (statusBar != null && XposedHelpers.getIntField(panel, "mBarState") == 0
+                                        && Boolean.FALSE.equals(XposedHelpers.callMethod(panel, "isQsExpanded"))
+                                        && Boolean.TRUE.equals(XposedHelpers.callMethod(panel, "canPanelBeCollapsed"))) {
+                                    XposedHelpers.callMethod(statusBar, "onBackPressed");
+                                }
+                            });
+                        }
+                    });
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade Back handoff unavailable: " + error);
         }
     }
 
@@ -689,11 +749,12 @@ public final class Probe implements IXposedHookLoadPackage {
         View root = reference.getRootView();
         ShadeReferences references = shadeReferences(root);
         View media = references.media(root);
-        if (media == null || !media.isShown() || media.getHeight() == 0) return -1;
+        if (media == null) return -1;
         int[] location = references.location;
-        int windowBoundary = references.notificationWindowBoundary(root, media);
+        media.getLocationInWindow(location);
+        int bottom = location[1] + media.getHeight();
         reference.getLocationInWindow(location);
-        return windowBoundary - location[1];
+        return bottom - location[1] + dp(media.getContext(), SHADE_SECTION_GAP_DP);
     }
 
     private static int qsClippingBoundary(View reference) {
@@ -701,21 +762,7 @@ public final class Probe implements IXposedHookLoadPackage {
         View slider = brightnessSlider.get();
         if (slider == null || !shadePanelVisible) return boundary;
         View root = reference.getRootView();
-        if (boundary < 0) {
-            View panel = expandedPanel.get();
-            if (panel == null || panel.getRootView() != root || !panel.isShown()
-                    || slider.getHeight() == 0 || !(panel.getBackground() instanceof QsPanelBackground)) {
-                return boundary;
-            }
-            // With no media card, the native notification cutout can still intersect
-            // the themed QS panel. Keep it below the same edge the drawable uses.
-            int[] location = shadeReferences(root).location;
-            panel.getLocationInWindow(location);
-            int panelTop = location[1];
-            reference.getLocationInWindow(location);
-            QsPanelBackground background = (QsPanelBackground) panel.getBackground();
-            return panelTop - location[1] + (int) Math.ceil(background.bottomEdge(smooth(shadeExpansion)));
-        }
+        if (boundary < 0) return qsPanelBoundary(reference);
         ShadeReferences references = shadeReferences(root);
         View media = references.media(root);
         int[] location = references.location;
@@ -728,18 +775,76 @@ public final class Probe implements IXposedHookLoadPackage {
         return boundary - dp(media.getContext(), 4) + gap;
     }
 
+    private static boolean sharesShadeWindow(View view, View root) {
+        return view != null && root != null && view.isAttachedToWindow()
+                && (view.getRootView() == root || root.getWindowToken() != null
+                    && root.getWindowToken().equals(view.getWindowToken()));
+    }
+
+    private static boolean isInOverlay(View frame) {
+        Object parent = frame.getParent();
+        return parent != null && parent.getClass().getName().equals("android.view.ViewOverlay$OverlayViewGroup");
+    }
+
+    private static int notificationViewportBottom(View stack) {
+        View root = stack.getRootView();
+        WindowInsets insets = root.getRootWindowInsets();
+        if (insets == null || root.getHeight() <= 0) return stack.getHeight();
+        int[] location = shadeReferences(root).location;
+        root.getLocationInWindow(location);
+        int bottom = location[1] + root.getHeight()
+                - insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom;
+        stack.getLocationInWindow(location);
+        return Math.max(0, Math.min(stack.getHeight(), bottom - location[1]));
+    }
+
+    private static int qsPanelBoundary(View reference) {
+        return qsPanelBoundary(reference, null);
+    }
+
+    private static int qsPanelBoundary(View reference, Rect horizontalBounds) {
+        LinearLayout panel = expandedPanel.get();
+        View slider = brightnessSlider.get();
+        if (!shadePanelVisible || panel == null || !panel.isShown() || slider == null
+                || slider.getHeight() == 0 || !sharesShadeWindow(reference, panel.getRootView())) return -1;
+        int[] location = shadeReferences(panel.getRootView()).location;
+        panel.getLocationInWindow(location);
+        int panelLeft = location[0];
+        int panelTop = location[1];
+        reference.getLocationInWindow(location);
+        if (horizontalBounds != null) {
+            horizontalBounds.left = panelLeft - location[0];
+            horizontalBounds.right = horizontalBounds.left + panel.getWidth();
+        }
+        // The layout boundary follows brightness, regardless of which surfaces are drawn.
+        float bottom = slider.getY() + slider.getHeight() + dp(panel.getContext(), 4)
+                + dp(panel.getContext(), 10) * smooth(shadeExpansion);
+        return panelTop - location[1] + (int) Math.ceil(bottom);
+    }
+
     private static void hookNotificationBoundaries(ClassLoader loader) {
         try {
             XposedHelpers.findAndHookMethod(
                     "com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout",
-                    loader, "drawBackground", Canvas.class, new XC_MethodHook() {
+                    loader, "onDraw", Canvas.class, new XC_MethodHook() {
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
-                            // Cards draw their own surface. The section surface survives clipping as an empty strip.
-                            if (isUnlockedShade() || notificationBoundary((View) hook.thisObject) >= 0) hook.setResult(null);
+                            // Skip the section surface, including its alternate heads-up paint.
+                            // The individual notification cards are drawn in dispatchDraw.
+                            if (shadePanelVisible && isUnlockedShade()) hook.setResult(null);
                         }
                     });
             WeakHashMap<ViewGroup, NotificationRows> rowStates = new WeakHashMap<>();
             String stackClass = "com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout";
+            XposedHelpers.findAndHookMethod(stackClass, loader, "setQsExpanded", boolean.class,
+                    new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            if (Boolean.TRUE.equals(hook.args[0]) && isUnlockedShade()) {
+                                // Our open QS keeps the notifications pane and its full scrolling area.
+                                // Keep the native expanded flag on QS itself and only change the stack.
+                                hook.args[0] = false;
+                            }
+                        }
+                    });
             XposedHelpers.findAndHookMethod(stackClass, loader, "setTopPadding", int.class,
                     boolean.class, new XC_MethodHook() {
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
@@ -768,28 +873,37 @@ public final class Probe implements IXposedHookLoadPackage {
                     "com.android.systemui.statusbar.notification.stack.NotificationStackScrollLayout",
                     loader, "dispatchDraw", Canvas.class, new XC_MethodHook() {
                         private final Rect clip = new Rect();
-                        private final Rect currentClip = new Rect();
-                        private boolean clipping;
+                        private int canvasSave = -1;
 
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            canvasSave = -1;
                             ViewGroup stack = (ViewGroup) hook.thisObject;
                             int boundary = notificationBoundary(stack);
-                            int clipTop = boundary;
                             NotificationRows rows = rowStates.get(stack);
                             if (rows == null) {
                                 rows = new NotificationRows();
                                 rowStates.put(stack, rows);
                             }
-                            clipTop = rows.update(stack, boundary);
-                            if (boundary >= 0) {
-                                clip.set(0, Math.min(stack.getHeight(), Math.max(0, clipTop)),
-                                        stack.getWidth(), stack.getHeight());
-                                if (!stack.getClipBounds(currentClip) || !clip.equals(currentClip)) stack.setClipBounds(clip);
-                                clipping = true;
-                            } else if (clipping) {
-                                stack.setClipBounds(null);
-                                clipping = false;
+                            int clipTop = rows.update(stack, boundary);
+                            int panelEdge = qsPanelBoundary(stack, clip);
+                            if (!shadePanelVisible || !isUnlockedShade() || (panelEdge < 0 && clipTop < 0)) return;
+                            if (panelEdge < 0 || clip.left >= clip.right) {
+                                clip.left = 0;
+                                clip.right = stack.getWidth();
                             }
+                            if (clipTop < 0) clipTop = panelEdge + dp(stack.getContext(), SHADE_SECTION_GAP_DP);
+                            // The media host can change during the gesture. Clip this draw
+                            // against its live bottom instead of updating next frame's View bounds.
+                            Canvas canvas = (Canvas) hook.args[0];
+                            canvasSave = canvas.save();
+                            canvas.clipRect(clip.left, Math.max(0, clipTop),
+                                    clip.right, notificationViewportBottom(stack));
+                        }
+
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            if (canvasSave < 0) return;
+                            ((Canvas) hook.args[0]).restoreToCount(canvasSave);
+                            canvasSave = -1;
                         }
                     });
             XposedHelpers.findAndHookMethod(
@@ -797,9 +911,44 @@ public final class Probe implements IXposedHookLoadPackage {
                     loader, "setRoundedClippingBounds", int.class, int.class, int.class,
                     int.class, int.class, int.class, new XC_MethodHook() {
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
-                            int boundary = notificationBoundary((View) hook.thisObject);
-                            if (boundary >= 0) hook.args[1] = Math.min((Integer) hook.args[3],
-                                    boundary);
+                            View stack = (View) hook.thisObject;
+                            if (shadePanelVisible && isUnlockedShade()) {
+                                // During QS motion, the window stays the same height.
+                                // dispatchDraw sets the live top and stops at the navigation bar.
+                                hook.args[1] = 0;
+                                hook.args[3] = notificationViewportBottom(stack);
+                            }
+                        }
+                    });
+            Class<?> notificationRow = Class.forName(
+                    "com.android.systemui.statusbar.notification.row.ExpandableNotificationRow", false, loader);
+            XposedHelpers.findAndHookMethod(stackClass, loader, "drawChild", Canvas.class,
+                    View.class, long.class, new XC_MethodHook() {
+                        private final Rect canvasClip = new Rect();
+                        private final Rect cardClip = new Rect();
+
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            if (!shadePanelVisible || !isUnlockedShade()) return;
+                            View child = (View) hook.args[1];
+                            if (!notificationRow.isInstance(child)) return;
+                            Canvas canvas = (Canvas) hook.args[0];
+                            if (!canvas.getClipBounds(canvasClip)) return;
+                            View stack = (View) hook.thisObject;
+                            int bottom = Math.min(canvasClip.bottom, notificationViewportBottom(stack));
+                            if (Boolean.TRUE.equals(XposedHelpers.getObjectField(stack, "mShouldUseRoundedRectClipping"))) {
+                                bottom = Math.min(bottom, XposedHelpers.getIntField(stack, "mRoundedRectClippingBottom"));
+                            }
+                            float top = child.getY();
+                            float actualBottom = top + (Integer) XposedHelpers.callMethod(child, "getActualHeight");
+                            float visibleBottom = Math.min(bottom, actualBottom);
+                            if (child.getClipBounds(cardClip)) {
+                                visibleBottom = Math.min(visibleBottom, top + cardClip.bottom);
+                            }
+                            if (visibleBottom < actualBottom && visibleBottom - top > 0f
+                                    && visibleBottom - top <= dp(child.getContext(), 6)) {
+                                // Avoid drawing a bare edge before enough of the next row is visible.
+                                hook.setResult(false);
+                            }
                         }
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.qs.QSContainerImpl", loader,
@@ -808,19 +957,6 @@ public final class Probe implements IXposedHookLoadPackage {
                             if (!Boolean.TRUE.equals(hook.args[3])) return;
                             int boundary = qsClippingBoundary((View) hook.thisObject);
                             if (boundary >= 0) hook.args[0] = Math.max((Integer) hook.args[0], boundary);
-                        }
-                    });
-            XposedHelpers.findAndHookMethod("com.android.systemui.statusbar.phone.ScrimController", loader,
-                    "setNotificationsBounds", float.class, float.class, float.class, float.class, new XC_MethodHook() {
-                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
-                            View scrim = (View) XposedHelpers.getObjectField(hook.thisObject, "mNotificationsScrim");
-                            if (scrim == null) return;
-                            int boundary = notificationBoundary(scrim);
-                            if (boundary >= 0) {
-                                hook.args[1] = Math.max((Float) hook.args[1], (float) boundary);
-                                int tint = (Integer) XposedHelpers.callMethod(scrim, "getTint");
-                                if (tint != ThemePalette.BACKGROUND) XposedHelpers.callMethod(scrim, "setTint", ThemePalette.BACKGROUND);
-                            }
                         }
                     });
         } catch (Throwable error) {
@@ -915,6 +1051,227 @@ public final class Probe implements IXposedHookLoadPackage {
         }
     }
 
+    private static void hookShadeSurfaceRetention(ClassLoader loader) {
+        try {
+            String controller = "com.android.systemui.statusbar.phone.NotificationShadeWindowControllerImpl";
+            Class<?> state = Class.forName(controller + "$State", false, loader);
+            Class<?> controllerClass = Class.forName(controller, false, loader);
+            // ART inlines these private helpers in the vendor build.
+            XposedBridge.class.getMethod("deoptimizeMethod", java.lang.reflect.Member.class)
+                    .invoke(null, controllerClass.getDeclaredMethod("apply", state));
+            ShadeOpeningHandoff handoff = new ShadeOpeningHandoff();
+            ShadeSurfaceRetention retained = new ShadeSurfaceRetention(handoff);
+            XposedHelpers.findAndHookMethod(controller, loader, "applyNotTouchable", state,
+                    new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            if (retained.view == null || retained.view != XposedHelpers.getObjectField(
+                                    hook.thisObject, "mNotificationShadeView")) return;
+                            shadeWindowParams(hook.thisObject).flags |=
+                                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                        }
+                    });
+            XposedHelpers.findAndHookMethod(controller, loader, "applyVisibility", state,
+                    new XC_MethodHook() {
+                        private boolean visibleBefore;
+                        private boolean keepParked;
+
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            View view = (View) XposedHelpers.getObjectField(
+                                    hook.thisObject, "mNotificationShadeView");
+                            visibleBefore = view != null && view.getVisibility() == View.VISIBLE;
+                            Object state = hook.args[0];
+                            keepParked = visibleBefore && retained.view == view
+                                    && canRetainShade(view, state, hook.thisObject)
+                                    && Boolean.FALSE.equals(XposedHelpers.getObjectField(state, "mForcePluginOpen"))
+                                    && Boolean.FALSE.equals(XposedHelpers.callMethod(hook.thisObject, "isExpanded", state));
+                            // Avoid toggling INVISIBLE and VISIBLE on every closed-state update.
+                            if (keepParked) hook.setResult(null);
+                        }
+
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            if (keepParked) return;
+                            View view = (View) XposedHelpers.getObjectField(
+                                    hook.thisObject, "mNotificationShadeView");
+                            if (view == null) return;
+                            if (view.getVisibility() == View.VISIBLE) {
+                                if (retained.view == view) retained.release(false);
+                                return;
+                            }
+                            if (visibleBefore && canRetainShade(view, hook.args[0], hook.thisObject)) {
+                                retained.hold(view);
+                            } else if (retained.view == view) {
+                                retained.release(true);
+                            }
+                        }
+                    });
+            hookShadeOpeningHandoff(loader, handoff);
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade surface retention unavailable: " + error);
+        }
+    }
+
+    private static WindowManager.LayoutParams shadeWindowParams(Object controller) {
+        return (WindowManager.LayoutParams) XposedHelpers.getObjectField(controller, "mLpChanged");
+    }
+
+    private static boolean canRetainShade(View view, Object state, Object controller) {
+        Display display = view.getDisplay();
+        return view.isAttachedToWindow() && display != null && display.getState() == Display.STATE_ON
+                && (shadeWindowParams(controller).flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) != 0
+                && XposedHelpers.getIntField(state, "mStatusBarState") == 0
+                && Boolean.FALSE.equals(XposedHelpers.getObjectField(state, "mForceCollapsed"))
+                && Boolean.FALSE.equals(XposedHelpers.getObjectField(state, "mKeyguardShowing"))
+                && Boolean.FALSE.equals(XposedHelpers.getObjectField(state, "mDozing"))
+                && Boolean.FALSE.equals(XposedHelpers.getObjectField(state, "mHeadsUpShowing"));
+    }
+
+    private static void hookShadeOpeningHandoff(ClassLoader loader, ShadeOpeningHandoff handoff) {
+        try {
+            String phone = "com.android.systemui.statusbar.phone.";
+            XposedHelpers.findAndHookMethod(phone + "PhoneStatusBarView", loader,
+                    "onTouchEvent", MotionEvent.class, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            MotionEvent event = (MotionEvent) hook.args[0];
+                            handoff.dragView = event.getActionMasked() == MotionEvent.ACTION_MOVE
+                                    ? (View) hook.thisObject : null;
+                        }
+
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            handoff.dragView = null;
+                            handoff.surfaceReused = false;
+                        }
+                    });
+            XposedHelpers.findAndHookMethod(phone + "StatusBar", loader, "setPanelExpanded",
+                    boolean.class, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            boolean expanded = (Boolean) hook.args[0];
+                            if (!expanded) {
+                                handoff.cancel();
+                                return;
+                            }
+                            if (handoff.pending != null) {
+                                hook.setResult(null);
+                                return;
+                            }
+                            if (!handoff.surfaceReused || handoff.dragView == null
+                                    || !handoff.dragView.isAttachedToWindow()) return;
+                            // The same MOVE has already made the window visible. Let it
+                            // draw before committing the expanded state and window focus.
+                            handoff.postExpanded(hook.thisObject);
+                            hook.setResult(null);
+                        }
+                    });
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade opening handoff unavailable: " + error);
+        }
+    }
+
+    private static final class ShadeOpeningHandoff {
+        private View dragView;
+        private View pending;
+        private Object statusBar;
+        private boolean surfaceReused;
+        private final Runnable expand = this::commit;
+        private final Runnable afterFrame = () -> {
+            if (pending == null) return;
+            if (pending.isAttachedToWindow()) pending.post(expand);
+            else cancel();
+        };
+
+        void postExpanded(Object controller) {
+            statusBar = controller;
+            pending = dragView;
+            pending.postOnAnimation(afterFrame);
+        }
+
+        void cancel() {
+            if (pending == null) return;
+            pending.removeCallbacks(afterFrame);
+            pending.removeCallbacks(expand);
+            pending = null;
+            statusBar = null;
+        }
+
+        private void commit() {
+            Object controller = statusBar;
+            View view = pending;
+            cancel();
+            if (view == null || !view.isAttachedToWindow()) return;
+            Trace.beginSection("HiFiShade.commitExpanded");
+            try {
+                XposedHelpers.callMethod(controller, "setPanelExpanded", true);
+            } finally {
+                Trace.endSection();
+            }
+        }
+    }
+
+    /** Retains the surface while the display is on without retaining input or accessibility focus. */
+    private static final class ShadeSurfaceRetention implements DisplayManager.DisplayListener,
+            View.OnAttachStateChangeListener {
+        private final ShadeOpeningHandoff handoff;
+        private View view;
+        private DisplayManager displays;
+        private int displayId;
+        private float originalAlpha;
+        private int originalAccessibility;
+
+        ShadeSurfaceRetention(ShadeOpeningHandoff handoff) {
+            this.handoff = handoff;
+        }
+
+        void hold(View next) {
+            if (view != next) {
+                release(true);
+                Display display = next.getDisplay();
+                DisplayManager manager = next.getContext().getSystemService(DisplayManager.class);
+                if (display == null || manager == null) return;
+
+                view = next;
+                displays = manager;
+                displayId = display.getDisplayId();
+                originalAlpha = next.getAlpha();
+                originalAccessibility = next.getImportantForAccessibility();
+                next.setAlpha(0f);
+                next.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+                next.addOnAttachStateChangeListener(this);
+                displays.registerDisplayListener(this, next.getHandler());
+            }
+            next.setVisibility(View.VISIBLE);
+        }
+
+        @Override public void onDisplayAdded(int id) {}
+
+        @Override public void onDisplayChanged(int id) {
+            if (view == null || id != displayId) return;
+            Display display = view.getDisplay();
+            if (display == null || display.getState() != Display.STATE_ON) release(true);
+        }
+
+        @Override public void onDisplayRemoved(int id) {
+            if (view != null && id == displayId) release(true);
+        }
+
+        @Override public void onViewAttachedToWindow(View attached) {}
+
+        @Override public void onViewDetachedFromWindow(View detached) {
+            if (view == detached) release(true);
+        }
+
+        void release(boolean hide) {
+            View retained = view;
+            if (retained == null) return;
+            view = null;
+            displays.unregisterDisplayListener(this);
+            displays = null;
+            retained.removeOnAttachStateChangeListener(this);
+            if (hide) retained.setVisibility(View.INVISIBLE);
+            else if (handoff.dragView != null) handoff.surfaceReused = true;
+            retained.setAlpha(originalAlpha);
+            retained.setImportantForAccessibility(originalAccessibility);
+        }
+    }
+
     private static void hookMediaSwipeDismissal(ClassLoader loader) {
         try {
             Class<?> filter = Class.forName("com.android.systemui.media.MediaDataFilter", false, loader);
@@ -959,6 +1316,86 @@ public final class Probe implements IXposedHookLoadPackage {
         }
     }
 
+    private static void hookCompactShadeMedia(ClassLoader loader) {
+        try {
+            XposedHelpers.findAndHookMethod("com.android.systemui.media.MediaHost", loader,
+                    "init", int.class, new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            // LOCATION_QS normally selects the tall player layout.
+                            if ((Integer) hook.args[0] == 0) {
+                                XposedHelpers.callMethod(hook.thisObject, "setExpansion", 0f);
+                            }
+                        }
+                    });
+            XposedHelpers.findAndHookMethod("com.android.systemui.media.MediaHierarchyManager", loader,
+                    "updateHostAttachment", new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            if (shadeMediaFrame.get() != null) return;
+                            Object controller = XposedHelpers.getObjectField(hook.thisObject, "mediaCarouselController");
+                            View frame = (View) XposedHelpers.callMethod(controller, "getMediaFrame");
+                            if (frame != null) shadeMediaFrame = new WeakReference<>(frame);
+                        }
+                    });
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade compact media host unavailable: " + error);
+        }
+    }
+
+    private static void hookExpandedMediaMeasurement(ClassLoader loader) {
+        try {
+            String controller = "com.android.systemui.media.MediaViewController";
+            // MediaHierarchyManager's location constants are inlined in the vendor build.
+            int compact = 1;
+            int expanded = 0;
+            WeakHashMap<Object, Object> prepared = new WeakHashMap<>();
+            XposedHelpers.findAndHookMethod(controller, loader, "refreshState", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                    prepared.remove(hook.thisObject);
+                }
+            });
+            XposedHelpers.findAndHookMethod(controller, loader, "setCurrentState",
+                    int.class, int.class, float.class, boolean.class, new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam hook) {
+                            Object instance = hook.thisObject;
+                            if ((Integer) hook.args[1] != compact || prepared.containsKey(instance)) return;
+                            View card = (View) XposedHelpers.getObjectField(instance, "transitionLayout");
+                            if (card == null || !card.isAttachedToWindow()) return;
+                            Object generation = new Object();
+                            WeakReference<Object> owner = new WeakReference<>(instance);
+                            Runnable measure = () -> {
+                                Object current = owner.get();
+                                if (current == null || prepared.get(current) != generation) return;
+                                Display display = card.getDisplay();
+                                if (display == null || display.getState() != Display.STATE_ON
+                                        || shadeExpansion > 0f
+                                        || XposedHelpers.getIntField(current, "currentEndLocation") != compact) {
+                                    prepared.remove(current);
+                                    return;
+                                }
+                                // Fill the native expanded-host cache without moving the media frame.
+                                Trace.beginSection("HiFiShade.prepareExpandedMedia");
+                                try {
+                                    Object hosts = XposedHelpers.getObjectField(current, "mediaHostStatesManager");
+                                    Map<?, ?> states = (Map<?, ?>) XposedHelpers.callMethod(hosts, "getMediaHostStates");
+                                    Object state = states.get(expanded);
+                                    if (state == null || XposedHelpers.callMethod(current, "obtainViewState", state) == null) {
+                                        prepared.remove(current);
+                                    }
+                                } catch (RuntimeException | LinkageError error) {
+                                    XposedBridge.log("HiFiShade cannot prepare expanded media: " + error);
+                                } finally {
+                                    Trace.endSection();
+                                }
+                            };
+                            prepared.put(instance, generation);
+                            card.getHandler().postDelayed(measure, 150);
+                        }
+                    });
+        } catch (Throwable error) {
+            XposedBridge.log("HiFiShade expanded media measurement unavailable: " + error);
+        }
+    }
+
     private static boolean isUnlockedShade() {
         Object controller = notificationScrimController.get();
         if (controller == null || notificationScrimState == null) return false;
@@ -970,53 +1407,31 @@ public final class Probe implements IXposedHookLoadPackage {
         }
     }
 
-    private static boolean isShadeBackdropOpen() {
-        Object controller = notificationScrimController.get();
-        if (!isUnlockedShade() || controller == null || notificationScrimExpansion == null) return false;
-        try {
-            // Heads-up uses UNLOCKED too, but must retain the native bounded scrim.
-            return notificationScrimExpansion.getFloat(controller) > 0f;
-        } catch (IllegalAccessException error) {
-            return false;
-        }
-    }
-
     private static void hookNotificationBackdrop(ClassLoader loader) {
         try {
             Class<?> controller = Class.forName("com.android.systemui.statusbar.phone.ScrimController", false, loader);
             notificationScrimState = controller.getDeclaredField("mState");
             notificationScrimState.setAccessible(true);
-            notificationScrimExpansion = controller.getDeclaredField("mPanelExpansion");
-            notificationScrimExpansion.setAccessible(true);
-            WeakReference<?>[] backdrop = {new WeakReference<>(null)};
+            WeakReference<?>[] notifications = {new WeakReference<>(null)};
             WeakReference<?>[] behind = {new WeakReference<>(null)};
-            Class<?> scrimView = Class.forName("com.android.systemui.scrim.ScrimView", false, loader);
-            java.lang.reflect.Field drawable = scrimView.getDeclaredField("mDrawable");
-            drawable.setAccessible(true);
             XposedHelpers.findAndHookMethod(controller.getName(), loader, "setNotificationsBounds",
                     float.class, float.class, float.class, float.class, new XC_MethodHook() {
                         @Override protected void beforeHookedMethod(MethodHookParam hook) {
-                            if (notificationScrimController.get() != hook.thisObject) {
-                                notificationScrimController = new WeakReference<>(hook.thisObject);
-                            }
-                            Object next = XposedHelpers.getObjectField(hook.thisObject, "mNotificationsScrim");
-                            if (backdrop[0].get() != next) backdrop[0] = new WeakReference<>(next);
-                            Object base = XposedHelpers.getObjectField(hook.thisObject, "mScrimBehind");
-                            if (behind[0].get() != base) behind[0] = new WeakReference<>(base);
+                            if (notificationScrimController.get() == hook.thisObject) return;
+                            notificationScrimController = new WeakReference<>(hook.thisObject);
+                            notifications[0] = new WeakReference<>(XposedHelpers.getObjectField(
+                                    hook.thisObject, "mNotificationsScrim"));
+                            behind[0] = new WeakReference<>(XposedHelpers.getObjectField(
+                                    hook.thisObject, "mScrimBehind"));
                         }
                     });
             XposedHelpers.findAndHookMethod("com.android.systemui.scrim.ScrimView", loader,
                     "onDraw", Canvas.class, new XC_MethodHook() {
-                        @Override protected void beforeHookedMethod(MethodHookParam hook) throws Throwable {
-                            if (hook.thisObject != backdrop[0].get() && hook.thisObject != behind[0].get()) return;
-                            if (!isShadeBackdropOpen()) return;
-                            // A flat shade still needs an opaque backing at rest. Preserve the
-                            // native fade alpha, but do not draw a separate rounded group panel.
-                            Drawable nativeSurface = (Drawable) drawable.get(hook.thisObject);
-                            int alpha = nativeSurface == null ? 0 : nativeSurface.getAlpha();
-                            if (alpha > 0) ((Canvas) hook.args[0]).drawColor(
-                                    (ThemePalette.BACKGROUND & 0x00ffffff) | (alpha << 24));
-                            hook.setResult(null);
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            if (hook.thisObject != notifications[0].get() && hook.thisObject != behind[0].get()) return;
+                            View view = (View) hook.thisObject;
+                            ShadeReferences refs = shadeReferences.get(view.getRootView());
+                            if (refs != null && refs.hasSolidBackdrop(view.getRootView())) hook.setResult(null);
                         }
                     });
         } catch (Throwable error) {
@@ -1144,7 +1559,36 @@ public final class Probe implements IXposedHookLoadPackage {
 
     private static void hookCustomizerColors(ClassLoader loader) {
         try {
+            java.util.concurrent.atomic.AtomicReference<WeakReference<View>> editorSurface =
+                    new java.util.concurrent.atomic.AtomicReference<>(new WeakReference<>(null));
+            XposedHelpers.findAndHookMethod("android.view.ViewAnimationUtils", loader,
+                    "createCircularReveal", View.class, int.class, int.class, float.class, float.class,
+                    new XC_MethodHook() {
+                        @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                            View surface = editorSurface.get().get();
+                            if (surface == null || surface != hook.args[0]) return;
+                            boolean opening = (Float) hook.args[4] > (Float) hook.args[3];
+                            float from = opening ? 0f : surface.getAlpha();
+                            surface.setAlpha(from);
+                            android.animation.ObjectAnimator fade = android.animation.ObjectAnimator.ofFloat(
+                                    surface, View.ALPHA, from, opening ? 1f : 0f);
+                            // QSDetailClipper applies its duration multiplier and owns the
+                            // editor's visibility, cancellation and completion callbacks.
+                            fade.setDuration(120);
+                            fade.addListener(new android.animation.AnimatorListenerAdapter() {
+                                @Override public void onAnimationEnd(android.animation.Animator animation) {
+                                    surface.setAlpha(1f);
+                                }
+                            });
+                            hook.setResult(fade);
+                        }
+                    });
             XC_MethodHook style = new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                    Object clipper = XposedHelpers.getObjectField(hook.thisObject, "mClipper");
+                    View surface = (View) XposedHelpers.getObjectField(clipper, "mDetail");
+                    if (surface != editorSurface.get().get()) editorSurface.set(new WeakReference<>(surface));
+                }
                 @Override protected void afterHookedMethod(MethodHookParam hook) {
                     ViewGroup customizer = (ViewGroup) hook.thisObject;
                     int id = customizer.getResources().getIdentifier("customize_container",
@@ -1288,9 +1732,15 @@ public final class Probe implements IXposedHookLoadPackage {
     private static final class ShadeReferences {
         private final int mediaId, quickPanelId, densityDpi;
         private final int notificationInset;
-        private final int notificationStackId;
+        private final int notificationStackId, closeHandleUnderlap;
         private WeakReference<View> notificationStack = new WeakReference<>(null);
-        private boolean notificationsHidden;
+        private ViewGroup.MarginLayoutParams notificationViewportParams;
+        private float stackOffset;
+        private float translatedStackY;
+        private float mediaOffset;
+        private float translatedMediaY;
+        private final Drawable solidBackdrop = new ColorDrawable(ThemePalette.BACKGROUND);
+        private Drawable originalBackdrop;
         private final int[] location = new int[2];
         private final WeakReference<View> root;
         private WeakReference<ViewTreeObserver> observer = new WeakReference<>(null);
@@ -1300,7 +1750,9 @@ public final class Probe implements IXposedHookLoadPackage {
                 shadeMotionPending = false;
                 applyShadeMotion();
             }
-            updateNotificationVisibility();
+            updateBackdrop();
+            updateMediaSpacing();
+            updateNotificationSpacing();
             return true;
         };
         private final View.OnAttachStateChangeListener attachment = new View.OnAttachStateChangeListener() {
@@ -1310,67 +1762,137 @@ public final class Probe implements IXposedHookLoadPackage {
                 if (shadeReferences.get(view) == ShadeReferences.this) shadeReferences.remove(view);
             }
         };
-        private boolean boundaryValid;
-        private int windowBoundary;
-        private long geometryFrame = Long.MIN_VALUE;
-        private final View.OnLayoutChangeListener geometryChanged =
-                (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> invalidateGeometry();
+        private void updateMediaSpacing() {
+            View frame = shadeMediaFrame.get();
+            if (!sharesShadeWindow(frame, root.get()) || !shadePanelVisible
+                    || !isUnlockedShade() || (!frame.isShown() && !isInOverlay(frame))
+                    || frame.getVisibility() != View.VISIBLE || frame.getHeight() == 0) {
+                restoreMediaSpacing();
+                return;
+            }
+            View panel = expandedPanel.get();
+            View slider = brightnessSlider.get();
+            if (panel == null || !panel.isShown() || slider == null || slider.getHeight() == 0) {
+                restoreMediaSpacing();
+                return;
+            }
+            int panelEdge = qsPanelBoundary(frame);
+            float translation = frame.getTranslationY();
+            float appliedOffset = translation == translatedMediaY ? mediaOffset : 0f;
+            // Hosts keep their native animation and layout. Move only the frame to
+            // match the current QS layout edge, including while it is in the overlay.
+            mediaOffset = panelEdge + dp(frame.getContext(), SHADE_SECTION_GAP_DP) + appliedOffset;
+            translatedMediaY = translation - appliedOffset + mediaOffset;
+            if (translation != translatedMediaY) frame.setTranslationY(translatedMediaY);
+        }
 
-        private void updateNotificationVisibility() {
+        private void restoreMediaSpacing() {
+            View frame = shadeMediaFrame.get();
+            if (frame != null && mediaOffset != 0f && frame.getTranslationY() == translatedMediaY) {
+                frame.setTranslationY(translatedMediaY - mediaOffset);
+            }
+            mediaOffset = 0f;
+        }
+
+        private boolean hasSolidBackdrop(View view) {
+            return view.getBackground() == solidBackdrop;
+        }
+
+        private void updateBackdrop() {
+            View view = root.get();
+            if (view == null || disposed) return;
+            if (shadePanelVisible && isUnlockedShade()) {
+                if (!hasSolidBackdrop(view)) {
+                    originalBackdrop = view.getBackground();
+                    view.setBackground(solidBackdrop);
+                }
+            } else {
+                restoreBackdrop();
+            }
+        }
+
+        private void restoreBackdrop() {
+            View view = root.get();
+            if (view != null && hasSolidBackdrop(view)) view.setBackground(originalBackdrop);
+            originalBackdrop = null;
+        }
+
+        private void updateNotificationSpacing() {
             View view = root.get();
             if (view == null || disposed) return;
             View stack = notificationStack.get();
             if (stack == null || stack.getRootView() != view) {
-                restoreNotifications();
+                restoreNotificationViewport();
+                restoreStackSpacing();
                 stack = view.findViewById(notificationStackId);
                 notificationStack = new WeakReference<>(stack);
             }
             if (stack == null) return;
-            if (shadePanelVisible && ShadeGeometry.hideNotifications(shadeExpansion)) {
-                // INVISIBLE preserves measurement while also excluding hidden cards
-                // from touch dispatch and accessibility. No new scrolling mode.
-                if (stack.getVisibility() == View.VISIBLE) {
-                    stack.setVisibility(View.INVISIBLE);
-                    notificationsHidden = true;
-                }
-            } else restoreNotifications();
+            updateNotificationViewport(stack);
+            int boundary = notificationBoundary(stack);
+            if (boundary < 0) {
+                int panelEdge = qsPanelBoundary(stack);
+                if (panelEdge >= 0) boundary = panelEdge + dp(stack.getContext(), SHADE_SECTION_GAP_DP);
+            }
+            updateStackSpacing(stack, boundary);
         }
 
-        private void restoreNotifications() {
+        private void updateNotificationViewport(View stack) {
+            ViewGroup.LayoutParams params = stack.getLayoutParams();
+            if (notificationViewportParams != null && (params != notificationViewportParams || !isUnlockedShade())) {
+                restoreNotificationViewport();
+            }
+            if (closeHandleUnderlap == 0 || !isUnlockedShade()
+                    || !(params instanceof ViewGroup.MarginLayoutParams)) return;
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) params;
+            if (margins.bottomMargin != closeHandleUnderlap) return;
+            // The shade window already stops above navigation. The XML also reserves
+            // space for Android's close handle, which the themed shade does not draw.
+            notificationViewportParams = margins;
+            margins.bottomMargin = 0;
+            stack.requestLayout();
+        }
+
+        private void restoreNotificationViewport() {
+            ViewGroup.MarginLayoutParams margins = notificationViewportParams;
+            notificationViewportParams = null;
+            if (margins == null || margins.bottomMargin != 0) return;
+            margins.bottomMargin = closeHandleUnderlap;
             View stack = notificationStack.get();
-            if (notificationsHidden && stack != null && stack.getVisibility() == View.INVISIBLE) {
-                stack.setVisibility(View.VISIBLE);
-            }
-            notificationsHidden = false;
+            if (stack != null && stack.getLayoutParams() == margins) stack.requestLayout();
         }
 
-        void invalidateGeometry() { boundaryValid = false; }
-
-        int notificationWindowBoundary(View root, View media) {
-            // Android locks this clock for a frame; unlike a pre-draw reset it
-            // also covers geometry queries made during measure/layout.
-            long frame = AnimationUtils.currentAnimationTimeMillis();
-            if (!boundaryValid || geometryFrame != frame || root.isLayoutRequested()) {
-                geometryFrame = frame;
-                media.getLocationInWindow(location);
-                int top = location[1];
-                int bottom = top + media.getHeight();
-                // Match the small card gap, independently of the translated
-                // brightness slider and the media hierarchy's opening animation.
-                windowBoundary = bottom + dp(media.getContext(), 4);
-                boundaryValid = true;
+        private void updateStackSpacing(View stack, int firstAllowedTop) {
+            float translation = stack.getTranslationY();
+            float appliedOffset = translation == translatedStackY ? stackOffset : 0f;
+            float correction = 0f;
+            if (shadePanelVisible && firstAllowedTop >= 0 && stack.getVisibility() == View.VISIBLE
+                    && XposedHelpers.getIntField(stack, "mOwnScrollY") == 0) {
+                View first = (View) XposedHelpers.callMethod(stack, "getFirstChildWithBackground");
+                if (first != null && first.isShown()) {
+                    // Preserve the first card's rounded top without relaying out its padding.
+                    correction = firstAllowedTop + appliedOffset - first.getY();
+                }
             }
-            return windowBoundary;
+            translatedStackY = translation - appliedOffset + correction;
+            stackOffset = correction;
+            if (translation != translatedStackY) stack.setTranslationY(translatedStackY);
         }
 
-        private java.lang.ref.WeakReference<View> media = new java.lang.ref.WeakReference<>(null);
+        private void restoreStackSpacing() {
+            View stack = notificationStack.get();
+            if (stack != null && stackOffset != 0f && stack.getTranslationY() == translatedStackY) {
+                stack.setTranslationY(translatedStackY - stackOffset);
+            }
+            stackOffset = 0f;
+        }
+
         private java.lang.ref.WeakReference<View> quickPanel = new java.lang.ref.WeakReference<>(null);
 
         ShadeReferences(View root) {
             this.root = new WeakReference<>(root);
             android.content.res.Resources resources = root.getResources();
             densityDpi = resources.getConfiguration().densityDpi;
-            root.addOnLayoutChangeListener(geometryChanged);
             root.addOnAttachStateChangeListener(attachment);
             ViewTreeObserver tree = root.getViewTreeObserver();
             tree.addOnPreDrawListener(preDraw);
@@ -1380,40 +1902,46 @@ public final class Probe implements IXposedHookLoadPackage {
             int inset = resources.getIdentifier("notification_side_paddings", "dimen", "com.android.systemui");
             notificationInset = inset == 0 ? 0 : resources.getDimensionPixelSize(inset);
             notificationStackId = resources.getIdentifier("notification_stack_scroller", "id", "com.android.systemui");
+            int underlap = resources.getIdentifier("close_handle_underlap", "dimen", "com.android.systemui");
+            closeHandleUnderlap = underlap == 0 ? 0 : resources.getDimensionPixelSize(underlap);
         }
 
         void dispose() {
             if (disposed) return;
             disposed = true;
-            restoreNotifications();
+            restoreBackdrop();
+            restoreMediaSpacing();
+            restoreNotificationViewport();
+            restoreStackSpacing();
             notificationStack.clear();
             View view = root.get();
             ViewTreeObserver registered = observer.get();
             if (registered != null && registered.isAlive()) registered.removeOnPreDrawListener(preDraw);
             if (view != null) {
-                view.removeOnLayoutChangeListener(geometryChanged);
                 view.removeOnAttachStateChangeListener(attachment);
                 ViewTreeObserver current = view.getViewTreeObserver();
                 // A floating observer can be merged into another on attach.
                 if (current != registered && current.isAlive()) current.removeOnPreDrawListener(preDraw);
             }
-            View player = media.get();
-            if (player != null) player.removeOnLayoutChangeListener(geometryChanged);
-            media.clear();
             quickPanel.clear();
             observer.clear();
-            invalidateGeometry();
         }
 
         View media(View root) {
-            View view = media.get();
-            if (view == null || !view.isAttachedToWindow()) {
-                if (view != null) view.removeOnLayoutChangeListener(geometryChanged);
-                view = root.findViewById(mediaId);
-                if (view != null) view.addOnLayoutChangeListener(geometryChanged);
-                media = new java.lang.ref.WeakReference<>(view);
+            View frame = shadeMediaFrame.get();
+            if (sharesShadeWindow(frame, root) && frame.getVisibility() == View.VISIBLE
+                    && frame.getAlpha() > 0f && frame.getHeight() > 0) {
+                boolean overlay = isInOverlay(frame);
+                if (overlay || frame.isShown()) {
+                    // The scroller remains inside the frame when Android reparents it
+                    // to the overlay, where root.findViewById cannot find it.
+                    View view = frame.findViewById(mediaId);
+                    if (view != null && view.getVisibility() == View.VISIBLE && view.getHeight() > 0) return view;
+                    if (overlay) return frame;
+                }
             }
-            return view;
+            View view = root.findViewById(mediaId);
+            return view != null && view.isShown() && view.getHeight() > 0 ? view : null;
         }
 
         View quickPanel(View root) {
@@ -1519,7 +2047,7 @@ public final class Probe implements IXposedHookLoadPackage {
             }
             expandedPager = new WeakReference<>(pager);
             expandedFooter = new WeakReference<>(footer);
-            panel.setBackground(new QsPanelBackground(panel, brightness));
+            panel.setBackground(null);
             expandedPanel = new java.lang.ref.WeakReference<>(panel);
             brightnessSlider = new java.lang.ref.WeakReference<>(brightness);
             expandedBrightnessIndex = panel.indexOfChild(brightness);
@@ -1599,7 +2127,11 @@ public final class Probe implements IXposedHookLoadPackage {
         View panel = expandedPanel.get();
         if (panel != null) {
             ShadeReferences references = shadeReferences.get(panel.getRootView());
-            if (references != null) references.restoreNotifications();
+            if (references != null) {
+                references.restoreBackdrop();
+                references.restoreMediaSpacing();
+                references.restoreStackSpacing();
+            }
             if (panel.getVisibility() != View.INVISIBLE) panel.setVisibility(View.INVISIBLE);
         }
         View quick = preparedQuickPanel.get();
@@ -1698,8 +2230,9 @@ public final class Probe implements IXposedHookLoadPackage {
         // This also prevents labels from being painted underneath brightness.
         int visibleBottom = Math.max(0, Math.min(pager.getHeight(),
                 Math.round(slider.getY() - pager.getY() - dp(panel.getContext(), 6))));
-        if (shadeExpansion >= 1f) pager.setClipBounds(null);
-        else {
+        if (shadeExpansion >= 1f) {
+            if (pager.getClipBounds(appliedPagerClip)) pager.setClipBounds(null);
+        } else {
             motionPagerClip.set(0, 0, pager.getWidth(), visibleBottom);
             if (!pager.getClipBounds(appliedPagerClip) || !motionPagerClip.equals(appliedPagerClip)) {
                 pager.setClipBounds(motionPagerClip);
@@ -1710,10 +2243,6 @@ public final class Probe implements IXposedHookLoadPackage {
         appliedPagerHeight = pager.getHeight();
         appliedSlotTop = slot.getTop();
         appliedSliderTop = slider.getTop();
-        Drawable surface = panel.getBackground();
-        if (surface instanceof QsPanelBackground) ((QsPanelBackground) surface).updateGeometry(p);
-        // Property setters and the background invalidate only what actually changed.
-        // Media geometry is cached independently for this frame.
     }
 
     private static View childWithId(ViewGroup parent, String entryName) {
@@ -1741,60 +2270,6 @@ public final class Probe implements IXposedHookLoadPackage {
             }
         }
         return null;
-    }
-
-    private static final class QsPanelBackground extends Drawable {
-        private final View panel;
-        private final View lastChild;
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF area = new RectF();
-        private float top, bottom;
-        private boolean initialized;
-
-        QsPanelBackground(View panel, View lastChild) {
-            this.panel = panel;
-            this.lastChild = lastChild;
-            paint.setColor(SHADE_CARD_COLOR);
-        }
-
-        void updateGeometry(float progress) {
-            updateGeometry(progress, true);
-        }
-
-        private void updateGeometry(float progress, boolean invalidate) {
-            View pager = expandedPager.get();
-            if (pager == null || pager.getHeight() == 0 || lastChild.getHeight() == 0) return;
-            // Both edges use actual translated child positions in this panel's
-            // coordinates. Do not interpolate a second, independent window offset.
-            float nextTop = pager.getY() - dp(panel.getContext(), 10) * progress;
-            float nextBottom = Math.max(nextTop, bottomEdge(progress));
-            if (initialized && top == nextTop && bottom == nextBottom) return;
-            top = nextTop;
-            bottom = nextBottom;
-            initialized = true;
-            // Child RenderNode translations do not invalidate the parent's cached
-            // background display list. Refresh it only when its own edges change.
-            if (invalidate) invalidateSelf();
-        }
-
-        float bottomEdge(float progress) {
-            return lastChild.getY() + lastChild.getHeight()
-                    + dp(panel.getContext(), 4) + dp(panel.getContext(), 10) * progress;
-        }
-
-        @Override
-        public void draw(Canvas canvas) {
-            if (!initialized) updateGeometry(smooth(shadeExpansion), false);
-            if (!initialized) return;
-            Rect bounds = getBounds();
-            area.set(bounds.left, top, bounds.right, bottom);
-            float radius = dp(panel.getContext(), SHADE_CORNER_RADIUS_DP);
-            canvas.drawRoundRect(area, radius, radius, paint);
-        }
-
-        @Override public void setAlpha(int alpha) { if (paint.getAlpha() != alpha) { paint.setAlpha(alpha); invalidateSelf(); } }
-        @Override public void setColorFilter(ColorFilter filter) { if (paint.getColorFilter() != filter) { paint.setColorFilter(filter); invalidateSelf(); } }
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     private static final WeakHashMap<View, MediaBindings> mediaBindings = new WeakHashMap<>();
