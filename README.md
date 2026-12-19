@@ -8,13 +8,13 @@
 
 The project combines a home screen, collection carousel, music library, queue, playback, device settings and a custom lock screen. It supports DLNA output to network MediaRenderers, including WiiM Ultra. It uses the stock Cayin firmware and audio stack; it does not include a replacement kernel or audio drivers.
 
-Current release candidate: **1.0.0-rc.4** (versionCode 120011), with **UI Bundle 1.23** and **System Theme 1.6.14**. The required Cayin firmware version remains **1.7**.
+Current launcher candidate: **1.0.0-rc.4** (versionCode 120011), with **UI Bundle 1.23**. The separately updated **System Theme 1.7.45** is available for official Cayin firmware **1.7**.
 
 **English and Russian UI:** included since RC2. The interface follows Android's language. See [localization status](docs/en/LOCALIZATION.md).
 
-[Download RC 1.0.0-rc.4](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.4) · [Earlier RC3 device verification](docs/en/DEVICE_CHECK_RC3_2026-12-18.md)
+[Download RC 1.0.0-rc.4](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.4) · [Download System Theme 1.7.45](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.45) · [Earlier RC3 device verification](docs/en/DEVICE_CHECK_RC3_2026-12-18.md)
 
-In RC4, the launcher separates queue editing, network settings and scan dialogs into dedicated controllers. The WiiM Ultra seek fix preserves pause and keeps the new position visible until playback resumes. Both seek modes were checked on Cayin N6iii / R202 with WiiM Ultra. Theme 1.6.14 fixes the lower edge of the brightness panel and keeps a swiped media card hidden in both shade layouts.
+In RC4, the launcher separates queue editing, network settings and scan dialogs into dedicated controllers. The WiiM Ultra seek fix preserves pause and keeps the new position visible until playback resumes. Both seek modes were checked on Cayin N6iii / R202 with WiiM Ultra.
 
 ## Screenshots
 
@@ -28,7 +28,7 @@ Real English screenshots captured on Cayin N6iii with **Hi-Fi Control 1.0.0-rc.2
 |:---:|:---:|:---:|
 | <a href="docs/screenshots/en/lock-screen.png"><img src="docs/screenshots/en/lock-screen.png" width="240" alt="Lock screen with player and notifications"></a> | <a href="docs/screenshots/en/apps.png"><img src="docs/screenshots/en/apps.png" width="240" alt="Installed applications"></a> | <a href="docs/screenshots/en/queue.png"><img src="docs/screenshots/en/queue.png" width="240" alt="Playback queue with current track"></a> |
 
-System styling below was captured with **theme 1.6.0**. Theme 1.6.3 updates shade motion; these are earlier still images. These two earlier captures show the Russian Android interface.
+The two system styling screenshots below show the Russian Android interface with **theme 1.6.0**.
 
 | Notification shade | Themed Android settings |
 |:---:|:---:|
@@ -56,7 +56,7 @@ The shade and stock Settings styling require UI Bundle and the LSPosed theme APK
 | Launcher3 / Lawnchair / Quickstep | `app/src/main/java/` | Home, recents and system navigation |
 | UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: system launcher installation, permissions and RROs |
 | UI Performance | `modules/ui-performance/` | Optional CPU/GPU Magisk module |
-| Hi-Fi System Theme | `systemui-shade/hook-probe/` | LSPosed APK for the shade and stock Settings |
+| Hi-Fi System Theme | `systemui-shade/shade-theme/` | LSPosed APK for the shade and stock Settings |
 
 Magisk and LSPosed are third-party dependencies, not our modules. The theme APK is installed separately; it is not a Magisk ZIP.
 

@@ -6,7 +6,7 @@ Supported: **Cayin N6iii, R202, official firmware 1.7, Android 12 only**. An ins
 
 ## Before installation
 
-Check the board and firmware on the player. Back up music, playlists, settings and the original images for the installed firmware. Download matching files from one release, verify SHA256SUMS and retain the previous working set for rollback.
+Check the board and firmware on the player. Back up music, playlists, settings and the original images for the installed firmware. For a full installation, download a matching launcher and UI Bundle, verify SHA256SUMS and retain the previous working set for rollback. The theme can be updated separately.
 
 For USB checks, connect only the player, enable debugging and accept its authorization prompt:
 
@@ -53,14 +53,22 @@ Check internal Music and microSD access. On first launch, accept library scannin
 
 The complete theme requires UI Bundle, enabled Zygisk and a compatible LSPosed installation. Development used LSPosed 1.9.2 (7024); compatibility with every newer release is not implied. Obtain third-party installers from their authors.
 
-Install **Hi-Fi System Theme**, enable it in LSPosed and select **only**:
+Get the signed `Hi-Fi-System-Theme-1.7.45.apk` and `SHA256SUMS` from the [System Theme 1.7.45 release](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.45). Install the APK as an Android application. To update a previous theme signed with the same key, install over it.
+
+```sh
+adb -d install -r "./Hi-Fi-System-Theme-1.7.45.apk"
+```
+
+Enable **Hi-Fi Shade** in LSPosed and select only these two packages.
 
 - SystemUI: `com.android.systemui`;
 - Settings: `com.android.settings`.
 
-Reboot. Do not enable it for all apps or the system framework. Install the theme APK as an Android app, not through Magisk's module installer.
+Reboot. A theme-only update needs the APK and a reboot.
 
 Theme 1.6.0 and later use the permanent release key. It cannot directly update the old 1.5.6 Android Debug build. Reinstall **only the theme APK**, then enable it again in LSPosed: [SIGNING.md](SIGNING.md). This migration was tested on Cayin on 18 December 2026; see [results](DEVICE_CHECK_2026-12-18.md).
+
+After reboot, check brightness in the compact shade, expand the second row by swiping from the tiles, and open the compact volume window over stock Settings. If styling causes problems, disable **Hi-Fi Shade** in LSPosed and reboot.
 
 ## Optional performance module
 

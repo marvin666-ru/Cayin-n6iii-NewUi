@@ -8,15 +8,15 @@
 
 Проект объединяет домашний экран, коллекцию, медиатеку, очередь, воспроизведение, настройки и собственный экран блокировки. Есть DLNA-выход на сетевые MediaRenderer, в том числе WiiM Ultra. Аудиотракт Cayin используется на штатной прошивке; проект не содержит нового ядра или драйверов.
 
-Версия кандидата: **1.0.0-rc.4** (versionCode 120011), **UI Bundle 1.23**, **System Theme 1.6.14**. Версия прошивки плеера остаётся **1.7**.
+Текущий кандидат оболочки — **1.0.0-rc.4** (versionCode 120011), UI Bundle — **1.23**. Обновление **System Theme 1.7.45** доступно отдельно для официальной прошивки **1.7**.
 
 **Русский и английский интерфейс:** включены начиная с RC2. Язык интерфейса следует языку Android. См. [статус локализации](docs/LOCALIZATION.md).
 
-[Скачать RC 1.0.0-rc.4](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.4) · [Предыдущая проверка RC3](docs/SCREEN_CONTROLLERS_2026-12-18.md) · [Проверка темы 1.6.3](docs/SHADE_MOTION_FIX_2026-12-18.md)
+[Скачать RC 1.0.0-rc.4](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.4) · [Скачать System Theme 1.7.45](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.45) · [Предыдущая проверка RC3](docs/SCREEN_CONTROLLERS_2026-12-18.md) · [Проверка темы 1.6.3](docs/SHADE_MOTION_FIX_2026-12-18.md)
 
 Английские снимки RC2 доступны в [English README](README.md#screenshots).
 
-В RC4 очередь, сетевые настройки и окна сканирования выделены в отдельные контроллеры. После перемотки на WiiM Ultra плеер сохраняет паузу и показывает новую позицию до продолжения. Оба режима перемотки проверены на Cayin N6iii / R202 с WiiM Ultra. Тема 1.6.14 исправляет край панели яркости и скрывает смахнутую медиакарточку в обоих положениях шторки.
+В RC4 очередь, сетевые настройки и окна сканирования выделены в отдельные контроллеры. После перемотки на WiiM Ultra плеер сохраняет паузу и показывает новую позицию до продолжения. Оба режима перемотки проверены на Cayin N6iii / R202 с WiiM Ultra.
 
 ## Как выглядит оболочка
 
@@ -52,7 +52,7 @@
 | Launcher3 / Lawnchair / Quickstep | `app/src/main/java/` | Домашний экран, недавние и системная навигация |
 | UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: системная установка оболочки, права, RRO |
 | UI Performance | [modules/ui-performance](modules/ui-performance/README.md) | Необязательный Magisk-модуль CPU/GPU |
-| Hi-Fi System Theme | `systemui-shade/hook-probe/` | APK для LSPosed: шторка и штатные настройки |
+| Hi-Fi System Theme | `systemui-shade/shade-theme/` | APK для LSPosed: шторка и штатные настройки |
 
 Magisk и LSPosed — сторонние зависимости, не наши модули. APK темы устанавливается отдельно и не является ZIP для Magisk.
 

@@ -8,7 +8,7 @@
 |---|---|---|---|
 | UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | ZIP Magisk |
 | UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | ZIP Magisk |
-| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.3 / code 17 | APK LSPosed |
+| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.7.45 / code 89 | APK LSPosed |
 
 Третья строка не является Magisk-модулем. Сторонний LSPosed и Magisk не входят в наш архив.
 
@@ -42,23 +42,23 @@ CPU: governor performance; минимум GPU при включённом экр
 
 ## APK темы
 
-Исходники: `systemui-shade/hook-probe/`. Нужны JDK 17, SDK Platform 31 и Build Tools 36.0.0. Debug-подпись из сборщика удалена.
+Исходники: `systemui-shade/shade-theme/`. Нужны JDK 17, SDK Platform 31 и Build Tools 36.0.0. Debug-подпись из сборщика удалена.
 
 Авторская сборка с постоянной подписью использует существующий ключ и пароль в macOS Keychain:
 
 ```sh
-sh systemui-shade/hook-probe/build.sh
+bash systemui-shade/shade-theme/build.sh
 ```
 
-Выход: `systemui-shade/hook-probe/build/hifi-system-theme-release.apk`.
+Выход: `systemui-shade/shade-theme/build/hifi-shade-release.apk`.
 
 Для самостоятельной сборки без доступа к авторскому ключу:
 
 ```sh
-sh systemui-shade/hook-probe/build.sh --unsigned
+bash systemui-shade/shade-theme/build.sh --unsigned
 ```
 
-Выход: `systemui-shade/hook-probe/build/hifi-system-theme-unsigned.apk`. Подпишите его собственным постоянным ключом через apksigner; unsigned APK установить нельзя. Чужой ключ не обновит авторский пакет. Старый HIFI_DEBUG_KEYSTORE больше не используется.
+Выход: `systemui-shade/shade-theme/build/hifi-shade-unsigned.apk`. Подпишите его собственным постоянным ключом через apksigner; unsigned APK установить нельзя. Чужой ключ не обновит авторский пакет. Старый HIFI_DEBUG_KEYSTORE больше не используется.
 
 Постоянный сертификат темы совпадает с сертификатом лаунчера:
 `f6fa8c0cfc48738acaabbbea1f2fea2042c57a410149a7ae5516baec57e34505`.

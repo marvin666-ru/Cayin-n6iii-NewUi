@@ -8,7 +8,7 @@ Supported: **Cayin N6iii / R202 / official firmware 1.7 / Android 12 only**. Scr
 |---|---|---|---|
 | UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | Magisk ZIP |
 | UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | Magisk ZIP |
-| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.6.3 / code 17 | LSPosed APK |
+| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.7.45 / code 89 | LSPosed APK |
 
 The theme is not a Magisk ZIP. Third-party LSPosed and Magisk are not included as our components.
 
@@ -42,23 +42,23 @@ See [installation](INSTALL.md) and [rollback](RECOVERY.md). original_state and a
 
 ## Theme APK
 
-Sources: `systemui-shade/hook-probe/`. Requires JDK 17, SDK Platform 31 and Build Tools 36.0.0. The builder no longer applies a debug signature.
+Sources: `systemui-shade/shade-theme/`. Requires JDK 17, SDK Platform 31 and Build Tools 36.0.0. The builder no longer applies a debug signature.
 
 The author's build uses the existing release key and macOS Keychain password:
 
 ```sh
-sh systemui-shade/hook-probe/build.sh
+bash systemui-shade/shade-theme/build.sh
 ```
 
-Output: `systemui-shade/hook-probe/build/hifi-system-theme-release.apk`.
+Output: `systemui-shade/shade-theme/build/hifi-shade-release.apk`.
 
 Without the author's key:
 
 ```sh
-sh systemui-shade/hook-probe/build.sh --unsigned
+bash systemui-shade/shade-theme/build.sh --unsigned
 ```
 
-Output: `systemui-shade/hook-probe/build/hifi-system-theme-unsigned.apk`. Sign it with your own permanent key using apksigner. An unsigned APK cannot be installed, and a different key cannot update the author's package. HIFI_DEBUG_KEYSTORE is no longer used by this builder.
+Output: `systemui-shade/shade-theme/build/hifi-shade-unsigned.apk`. Sign it with your own permanent key using apksigner. An unsigned APK cannot be installed, and a different key cannot update the author's package. HIFI_DEBUG_KEYSTORE is no longer used by this builder.
 
 The theme and launcher share this permanent certificate SHA-256:
 `f6fa8c0cfc48738acaabbbea1f2fea2042c57a410149a7ae5516baec57e34505`.
