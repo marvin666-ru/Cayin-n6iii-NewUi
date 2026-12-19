@@ -53,10 +53,10 @@ Check internal Music and microSD access. On first launch, accept library scannin
 
 The complete theme requires UI Bundle, enabled Zygisk and a compatible LSPosed installation. Development used LSPosed 1.9.2 (7024); compatibility with every newer release is not implied. Obtain third-party installers from their authors.
 
-Get the signed `Hi-Fi-System-Theme-1.7.45.apk` and `SHA256SUMS` from the [System Theme 1.7.45 release](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.45). Install the APK as an Android application. To update a previous theme signed with the same key, install over it.
+Get the signed `Hi-Fi-System-Theme-1.7.47.apk` and `SHA256SUMS` from the [System Theme 1.7.47 release](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.47). Install the APK as an Android application. To update a previous theme signed with the same key, install over it.
 
 ```sh
-adb -d install -r "./Hi-Fi-System-Theme-1.7.45.apk"
+adb -d install -r "./Hi-Fi-System-Theme-1.7.47.apk"
 ```
 
 Enable **Hi-Fi Shade** in LSPosed and select only these two packages.

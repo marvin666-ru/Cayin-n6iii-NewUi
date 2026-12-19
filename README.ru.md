@@ -8,11 +8,11 @@
 
 Проект объединяет домашний экран, коллекцию, медиатеку, очередь, воспроизведение, настройки и собственный экран блокировки. Есть DLNA-выход на сетевые MediaRenderer, в том числе WiiM Ultra. Аудиотракт Cayin используется на штатной прошивке; проект не содержит нового ядра или драйверов.
 
-Текущий кандидат оболочки — **1.0.0-rc.5** (versionCode 120012). Обновление доступно в виде подписанного APK. **UI Bundle 1.23** доступен в выпуске RC4. Обновление **System Theme 1.7.45** доступно отдельно для официальной прошивки **1.7**.
+Текущий кандидат оболочки — **1.0.0-rc.5** (versionCode 120012). Обновление доступно в виде подписанного APK. **UI Bundle 1.23** доступен в выпуске RC4. Обновление **System Theme 1.7.47** доступно отдельно для официальной прошивки **1.7**.
 
 **Русский и английский интерфейс:** включены начиная с RC2. Язык интерфейса следует языку Android. См. [статус локализации](docs/LOCALIZATION.md).
 
-[Скачать RC 1.0.0-rc.5](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.5) · [Скачать System Theme 1.7.45](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.45) · [Предыдущая проверка RC3](docs/SCREEN_CONTROLLERS_2026-12-18.md) · [Проверка темы 1.6.3](docs/SHADE_MOTION_FIX_2026-12-18.md)
+[Скачать RC 1.0.0-rc.5](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/v1.0.0-rc.5) · [Скачать System Theme 1.7.47](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/theme-v1.7.47) · [Предыдущая проверка RC3](docs/SCREEN_CONTROLLERS_2026-12-18.md) · [Проверка темы 1.6.3](docs/SHADE_MOTION_FIX_2026-12-18.md)
 
 Английские снимки RC2 доступны в [English README](README.md#screenshots).
 
