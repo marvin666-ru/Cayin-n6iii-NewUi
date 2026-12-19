@@ -57,7 +57,7 @@ The shade and stock Settings styling require UI Bundle and the LSPosed theme APK
 | Hi-Fi Control | `app/player-ui/`, `app/src/product/` and the root Gradle project | Launcher UI, player, library and settings |
 | Launcher3 / Lawnchair / Quickstep | `app/src/main/java/` | Home, recents and system navigation |
 | UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: system launcher installation, permissions and RROs |
-| UI Performance | `modules/ui-performance/` | Optional CPU/GPU Magisk module |
+| [UI Performance 1.3](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/ui-performance-v1.3) | `modules/ui-performance/` | Optional CPU/GPU Magisk module |
 | Hi-Fi System Theme | `systemui-shade/shade-theme/` | LSPosed APK for the shade and stock Settings |
 
 Magisk and LSPosed are third-party dependencies, not our modules. The theme APK is installed separately; it is not a Magisk ZIP.

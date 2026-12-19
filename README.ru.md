@@ -53,7 +53,7 @@
 | Hi-Fi Control | `app/player-ui/`, `app/src/product/` и корневой Gradle-проект | Оболочка, плеер, медиатека, настройки |
 | Launcher3 / Lawnchair / Quickstep | `app/src/main/java/` | Домашний экран, недавние и системная навигация |
 | UI Bundle | [systemui-shade/ui-bundle](systemui-shade/ui-bundle/README.md) | Magisk: системная установка оболочки, права, RRO |
-| UI Performance | [modules/ui-performance](modules/ui-performance/README.md) | Необязательный Magisk-модуль CPU/GPU |
+| [UI Performance 1.3](https://github.com/marvin666-ru/Cayin-n6iii-NewUi/releases/tag/ui-performance-v1.3) | [modules/ui-performance](modules/ui-performance/README.md) | Необязательный Magisk-модуль CPU/GPU |
 | Hi-Fi System Theme | `systemui-shade/shade-theme/` | APK для LSPosed: шторка и штатные настройки |
 
 Magisk и LSPosed — сторонние зависимости, не наши модули. APK темы устанавливается отдельно и не является ZIP для Magisk.
