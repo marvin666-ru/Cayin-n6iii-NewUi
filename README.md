@@ -42,6 +42,7 @@ The shade and stock Settings styling require UI Bundle and the LSPosed theme APK
 
 - [Build and sign a release](docs/en/BUILD.md)
 - [Install and update](docs/en/INSTALL.md)
+- [Bluetooth control protocol for third-party apps](docs/en/REMOTE_CONTROL.md)
 - [Signing keys and theme migration](docs/en/SIGNING.md)
 - [Root / Magisk](docs/en/ROOT.md)
 - [Our modules and their builds](docs/en/MODULES.md)

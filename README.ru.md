@@ -38,6 +38,7 @@
 
 - [Сборка и подпись release](docs/BUILD.md)
 - [Установка и обновление](docs/INSTALL.md)
+- [Bluetooth-протокол управления для сторонних приложений](docs/REMOTE_CONTROL.md)
 - [Подписи и переход темы на release-ключ](docs/SIGNING.md)
 - [Root / Magisk](docs/ROOT.md)
 - [Наши модули и их сборка](docs/MODULES.md)
