@@ -4,6 +4,8 @@
 
 A third-party app can control a Cayin N6iii running Hi-Fi Control over Bluetooth Classic. This document describes protocol version 1 as implemented in Hi-Fi Control 1.0.0-rc.5. The Cayin is the server. It plays the music locally or through its selected output and sends playback information to the client.
 
+[Minimal Kotlin client for Android](../../examples/kotlin-bluetooth-client/README.md).
+
 ## Connect
 
 1. Pair the controller with the Cayin in Android Bluetooth settings.
