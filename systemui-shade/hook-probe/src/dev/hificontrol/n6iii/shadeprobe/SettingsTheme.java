@@ -7,11 +7,19 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.widget.CheckedTextView;
 import android.widget.PopupWindow;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -21,6 +29,9 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.Switch;
+import android.widget.Spinner;
+import android.widget.ListPopupWindow;
+import android.widget.ListView;
 import android.widget.TextView;
 import java.util.WeakHashMap;
 import java.lang.ref.WeakReference;
@@ -30,8 +41,9 @@ import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 
 /** Scoped to Settings. Binds once per preference/layout, never per animation frame. */
-final class SettingsTheme {
+public final class SettingsTheme {
     private static final WeakHashMap<View, Drawable> cards = new WeakHashMap<>();
+    private static final WeakHashMap<ListView, Boolean> spinnerPopups = new WeakHashMap<>();
     private static final WeakHashMap<View, NodeInfo> nodes = new WeakHashMap<>();
 
     /** Metadata never retains its weak map key, a View or its Context. */
@@ -87,7 +99,7 @@ final class SettingsTheme {
         });
     }
 
-    static void install(ClassLoader loader) {
+    public static void install(ClassLoader loader) {
         XposedBridge.log("HiFi Settings theme loaded");
         XposedHelpers.findAndHookMethod("android.app.Activity", loader,
                 "onPostResume", new XC_MethodHook() {
@@ -187,6 +199,43 @@ final class SettingsTheme {
                         schedule(row);
                     }
                 });
+        XposedHelpers.findAndHookMethod("android.widget.Spinner", loader, "onLayout",
+                boolean.class, int.class, int.class, int.class, int.class, new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam hook) {
+                        Spinner spinner = (Spinner) hook.thisObject;
+                        if (isSettingsSpinner(spinner) && spinner.getSelectedView() != null) {
+                            styleTree(spinner.getSelectedView());
+                        }
+                    }
+                });
+        XposedHelpers.findAndHookMethod("android.widget.ListPopupWindow", loader, "show",
+                new XC_MethodHook() {
+                    @Override protected void beforeHookedMethod(MethodHookParam hook) {
+                        ListPopupWindow popup = (ListPopupWindow) hook.thisObject;
+                        if (popup.getAnchorView() instanceof Spinner
+                                && isSettingsSpinner((Spinner) popup.getAnchorView())) {
+                            popup.setBackgroundDrawable(surface(popup.getAnchorView(), 10));
+                        }
+                    }
+                    @Override protected void afterHookedMethod(MethodHookParam hook) {
+                        ListPopupWindow popup = (ListPopupWindow) hook.thisObject;
+                        if (!(popup.getAnchorView() instanceof Spinner)
+                                || !isSettingsSpinner((Spinner) popup.getAnchorView())) return;
+                        ListView list = popup.getListView();
+                        if (list == null) return;
+                        spinnerPopups.put(list, Boolean.TRUE);
+                        list.setBackground(surface(list, 10));
+                        list.setSelector(new RippleDrawable(RIPPLE, null, surface(list, 10)));
+                        styleSpinnerRows(list);
+                    }
+                });
+        XposedHelpers.findAndHookMethod("android.widget.ListView", loader, "layoutChildren",
+                new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam hook) {
+                        ListView list = (ListView) hook.thisObject;
+                        if (spinnerPopups.containsKey(list)) styleSpinnerRows(list);
+                    }
+                });
         XposedHelpers.findAndHookMethod("android.widget.PopupWindow", loader,
                 "showAsDropDown", View.class, int.class, int.class, int.class, new XC_MethodHook() {
                     @Override protected void afterHookedMethod(MethodHookParam hook) {
@@ -194,6 +243,9 @@ final class SettingsTheme {
                         if (content == null) return;
                         content.setBackground(surface(content, 14));
                         styleTree(content);
+                        content.post(() -> {
+                            if (content.isAttachedToWindow()) styleTree(content);
+                        });
                     }
                 });
         XposedHelpers.findAndHookMethod("android.app.Dialog", loader, "show", new XC_MethodHook() {
@@ -232,6 +284,12 @@ final class SettingsTheme {
     // reassert the surface after subclass binding and style its descendants.
     private static void preparePreferenceSurface(View row, boolean category) {
         if (!category) {
+            int switchId = row.getResources().getIdentifier("settingslib_main_switch_bar", "id", "com.android.settings");
+            View mainSwitch = switchId == 0 ? null : row.findViewById(switchId);
+            if (mainSwitch != null && mainSwitch != row && node(mainSwitch).mainSwitch) {
+                row.setBackground(null);
+                return;
+            }
             Drawable background = cards.get(row);
             if (background == null) {
                 background = new RippleDrawable(RIPPLE, surface(row, CORNER_RADIUS_DP), surface(row, CORNER_RADIUS_DP));
@@ -281,6 +339,10 @@ final class SettingsTheme {
         View frame = (View) XposedHelpers.getObjectField(view, "mFrameView");
         TextView label = (TextView) XposedHelpers.getObjectField(view, "mTextView");
         if (frame != null) {
+            for (View parent = frame; parent != view && parent.getParent() instanceof View; ) {
+                parent = (View) parent.getParent();
+                if (parent.getBackground() != null) parent.setBackground(null);
+            }
             Drawable background = cards.get(frame);
             if (background == null) {
                 background = surface(frame, CORNER_RADIUS_DP);
@@ -289,6 +351,47 @@ final class SettingsTheme {
             if (frame.getBackground() != background) frame.setBackground(background);
         }
         if (label != null) label.setTextColor(TEXT);
+    }
+
+    private static boolean isSettingsSpinner(Spinner spinner) {
+        String name = node(spinner).name;
+        return "filter_spinner".equals(name) || "spinner".equals(name);
+    }
+
+    private static void styleSpinnerRows(ListView list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View row = list.getChildAt(i);
+            if (row.getBackground() != null) row.setBackground(null);
+            styleTree(row);
+        }
+    }
+
+    private static void styleSpinner(Spinner spinner) {
+        Drawable arrow = new Drawable() {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Path triangle = new Path();
+            @Override public void draw(Canvas canvas) {
+                Rect bounds = getBounds();
+                paint.setColor(FOREGROUND);
+                triangle.reset();
+                triangle.moveTo(bounds.left, bounds.top);
+                triangle.lineTo(bounds.right, bounds.top);
+                triangle.lineTo(bounds.exactCenterX(), bounds.bottom);
+                triangle.close();
+                canvas.drawPath(triangle, paint);
+            }
+            @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }
+            @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
+            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+        };
+        LayerDrawable background = new LayerDrawable(new Drawable[] {surface(spinner, 10), arrow});
+        background.setLayerSize(1, dp(spinner, 8), dp(spinner, 5));
+        background.setLayerGravity(1, Gravity.END | Gravity.CENTER_VERTICAL);
+        background.setLayerInsetEnd(1, dp(spinner, 12));
+        spinner.setBackgroundTintList(null);
+        spinner.setBackground(new RippleDrawable(RIPPLE, background, surface(spinner, 10)));
+        spinner.setPaddingRelative(dp(spinner, 10), spinner.getPaddingTop(), dp(spinner, 26), spinner.getPaddingBottom());
+        spinner.setPopupBackgroundDrawable(surface(spinner, 10));
     }
 
     private static void styleTree(View view) { styleTree(view, false); }
@@ -307,8 +410,11 @@ final class SettingsTheme {
                 || info.toolbar || id.equals("settings_homepage_container")
                 || id.equals("homepage_container") || id.equals("main_content_scrollable_container")
                 || id.equals("main_content") || id.equals("container_material")
-                || id.equals("list_container") || id.equals("recycler_view"))) {
+                || id.equals("list_container") || id.equals("recycler_view") || id.equals("pinned_header"))) {
             view.setBackgroundColor(BACKGROUND);
+        }
+        if (view instanceof Spinner && first && isSettingsSpinner((Spinner) view)) {
+            styleSpinner((Spinner) view);
         }
         if (view instanceof CompoundButton) {
             CompoundButton button = (CompoundButton) view;

@@ -32,10 +32,10 @@ import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 
 /** Compact skin for Cayin's SystemUI volume window; the native buttons keep their listeners. */
-final class VolumeTheme {
+public final class VolumeTheme {
     private static final WeakHashMap<Dialog, WeakReference<Binding>> bindings = new WeakHashMap<>();
 
-    static void install(ClassLoader loader) {
+    public static void install(ClassLoader loader) {
         try {
             XposedHelpers.findAndHookMethod("android.app.Dialog", loader, "show", new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam hook) {
