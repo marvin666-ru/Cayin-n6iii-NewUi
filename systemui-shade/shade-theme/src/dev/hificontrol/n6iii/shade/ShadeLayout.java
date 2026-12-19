@@ -534,19 +534,26 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
 
     private void placeNotifications(float top, float closeOffset) {
         View first = (View) callMethod(stack, "getFirstChildWithBackground");
-        if (first == null || first.getVisibility() == View.GONE) {
+        boolean hasRows = first != null && first.getVisibility() != View.GONE;
+        float anchor;
+        if (hasRows) {
+            int scroll = getIntField(stack, "mOwnScrollY");
+            updateNotificationAnchor(first.getY() + Math.max(0, scroll));
+            anchor = notificationAnchor;
+        } else {
             notificationViewportEnd = 0;
             resetNotificationAnchor();
-            return;
+            View empty = (View) getObjectField(stack, "mEmptyShadeView");
+            if (empty == null || empty.getParent() != stack || empty.getVisibility() != View.VISIBLE) return;
+            // Anchor the native empty message below the controls (and media, if present).
+            anchor = empty.getY();
         }
-        int scroll = getIntField(stack, "mOwnScrollY");
-        updateNotificationAnchor(first.getY() + Math.max(0, scroll));
         float translation = stack.getTranslationY();
         if (translation != lastStackY) nativeStackY = translation;
         float origin = y(stack) - translation;
         // Keep the first row's rounded top intact at rest. Positive scroll moves
         // the list within the same viewport and never changes the card above it.
-        lastStackY = top - origin - notificationAnchor;
+        lastStackY = top - origin - anchor;
         stack.setTranslationY(lastStackY);
         WindowInsets insets = root.getRootWindowInsets();
         int navBottom = insets == null ? 0 :
@@ -554,8 +561,9 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
         int end = Math.round(y(root) + root.getHeight() - navBottom + closeOffset - y(stack));
         float contentTop = isBodyClosing() ? Math.max(y(root) + dp(root, 32), top) : top;
         int start = Math.max(0, Math.round(contentTop - y(stack)));
-        notificationViewportEnd = Math.max(start, Math.min(stack.getHeight(), end));
-        viewport.set(0, start, stack.getWidth(), notificationViewportEnd);
+        int clipEnd = Math.max(start, Math.min(stack.getHeight(), end));
+        if (hasRows) notificationViewportEnd = clipEnd;
+        viewport.set(0, start, stack.getWidth(), clipEnd);
         if (!stack.getClipBounds(oldClip) || !viewport.equals(oldClip)) stack.setClipBounds(viewport);
     }
 
