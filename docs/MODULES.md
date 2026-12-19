@@ -8,7 +8,7 @@
 |---|---|---|---|
 | UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | ZIP Magisk |
 | UI Performance | `cayin_n6iii_ui_perf` | 1.3 / code 4 | ZIP Magisk |
-| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.7.45 / code 89 | APK LSPosed |
+| Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.7.46 / code 90 | APK LSPosed |
 
 Третья строка не является Magisk-модулем. Сторонний LSPosed и Magisk не входят в наш архив.
 

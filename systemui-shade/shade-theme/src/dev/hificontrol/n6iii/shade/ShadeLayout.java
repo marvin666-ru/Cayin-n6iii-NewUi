@@ -207,7 +207,9 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
             restoreBackdropAlpha();
             compactOpeningSettled = false;
             compactClosedUntil = 0;
+            prepareNotificationViewport();
         } else {
+            restoreNotificationMargin();
             if (backdropFading) {
                 setClosingBackdropAlpha(0f);
                 holdBackdropThroughClose = true;
@@ -317,12 +319,6 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
             applied = true;
             originalBackdrop = root.getBackground();
             root.setBackground(backdrop);
-            if (stack.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) stack.getLayoutParams();
-                notificationMargin = params.bottomMargin;
-                params.bottomMargin = 0;
-                stack.requestLayout();
-            }
         }
 
         float layoutExpansion = shadeCloseStart > 0f ? closingExpansion : expansion;
@@ -513,6 +509,27 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
         footerActions.setScaleX(targetScale);
         footerActions.setScaleY(targetScale);
         footerActions.setTranslationY(center - nativeCenter);
+    }
+
+    private void prepareNotificationViewport() {
+        if (!(stack.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) stack.getLayoutParams();
+        if (params.bottomMargin <= 0) return;
+        notificationMargin = params.bottomMargin;
+        params.bottomMargin = 0;
+        // Layout once for the opening instead of scheduling another pass from pre-draw.
+        stack.requestLayout();
+    }
+
+    private void restoreNotificationMargin() {
+        int original = notificationMargin;
+        notificationMargin = -1;
+        if (original < 0 || !(stack.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) stack.getLayoutParams();
+        if (params.bottomMargin == 0) {
+            params.bottomMargin = original;
+            stack.requestLayout();
+        }
     }
 
     private void placeNotifications(float top, float closeOffset) {
@@ -844,11 +861,6 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
         stack.setClipBounds(null);
         float stackAlpha = holdBackdropThroughClose ? 0f : 1f;
         if (stack.getAlpha() != stackAlpha) stack.setAlpha(stackAlpha);
-        if (notificationMargin >= 0 && stack.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-            ((ViewGroup.MarginLayoutParams) stack.getLayoutParams()).bottomMargin = notificationMargin;
-            stack.requestLayout();
-        }
-        notificationMargin = -1;
         date.setVisibility(View.INVISIBLE);
         if (nativeDate != null) nativeDate.setAlpha(1f);
         if (duplicateClock != null) duplicateClock.setAlpha(1f);
@@ -988,6 +1000,7 @@ final class ShadeLayout implements ViewTreeObserver.OnPreDrawListener, View.OnAt
     @Override public void onViewAttachedToWindow(View view) { }
 
     @Override public void onViewDetachedFromWindow(View view) {
+        restoreNotificationMargin();
         root.removeCallbacks(restoreClosingBackdrop);
         restoreBackdropAlpha();
         endEditing();
