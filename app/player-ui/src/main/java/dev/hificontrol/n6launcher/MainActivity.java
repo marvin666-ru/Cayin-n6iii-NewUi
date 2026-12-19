@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
     private static final int MENU_ICON_SIZE_DP = 22;
     static final int HEADER_ROW_HEIGHT_DP = 48;
     private static final int CAYIN_CONTENT_STATUS_BAR_DP = 48;
-    static final int PICK_FOLDER = 101;
+    static final int PICK_FOLDER = 101, PICK_LYRICS_FOLDER = 106;
 
     static final int LIBRARY_PERMISSION = 102, BLUETOOTH_PERMISSION = 103, WIFI_SCAN_PERMISSION = 104, DISCOVERABLE_PERMISSION = 105;
 
@@ -456,6 +456,7 @@ public final class MainActivity extends Activity {
         if (artworkLoader != null) artworkLoader.prepare(java.util.Collections.emptyList(), java.util.Collections.emptyList());
         boolean reopenMenu = navigation.page() == COLLECTION && shellScreen.menuOverlay != null;
         shellScreen.menuOverlay = null;
+        shellScreen.collectionMenuButton = null;
         settingsUi = null;
         libraryScreen.selectedTrackCount = null;
         libraryScreen.folderContent = null;
@@ -1102,6 +1103,10 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_LYRICS_FOLDER) {
+            playbackScreen.onLyricsFolderResult(resultCode == RESULT_OK && data != null ? data.getData() : null);
+            return;
+        }
         if (requestCode == PICK_FOLDER) {
             libraryScreen.openScanAfterAccess = false;
             if (resultCode != RESULT_OK || data == null || data.getData() == null) return;

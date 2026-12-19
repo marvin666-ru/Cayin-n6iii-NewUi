@@ -67,6 +67,7 @@ final class ShellScreenController {
     private String displayedMiniPlayer;
 
     FrameLayout menuOverlay;
+    View collectionMenuButton;
 
     private String featuredAlbum, featuredArtist, featuredTrackUri;
 
@@ -80,6 +81,12 @@ final class ShellScreenController {
 
     void showMainMenu() {
         if (menuOverlay != null) return;
+        if (collectionMenuButton != null) {
+            collectionMenuButton.cancelPendingInputEvents();
+            collectionMenuButton.setPressed(false);
+            collectionMenuButton.jumpDrawablesToCurrentState();
+            collectionMenuButton.setVisibility(View.INVISIBLE);
+        }
         FrameLayout overlay = new FrameLayout(host);
         menuOverlay = overlay;
         host.shell.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
@@ -128,6 +135,7 @@ final class ShellScreenController {
         if (menuOverlay == null) return;
         host.shell.removeView(menuOverlay);
         menuOverlay = null;
+        if (collectionMenuButton != null) collectionMenuButton.setVisibility(View.VISIBLE);
         host.settingsScreen.drawerPeq = host.settingsScreen.drawerDac = null;
         host.root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
@@ -158,9 +166,10 @@ final class ShellScreenController {
     }
 
     void showCollection() {
-        LinearLayout header = CollectionChrome.header(host, host.palette,
+        CollectionChrome.Header header = CollectionChrome.header(host, host.palette,
                 this::showMainMenu, () -> host.libraryScreen.openLibrary(0));
-        host.root.addView(header, 0, new LinearLayout.LayoutParams(-1, host.dp(MainActivity.HEADER_ROW_HEIGHT_DP)));
+        collectionMenuButton = header.menuButton();
+        host.root.addView(header.view(), 0, new LinearLayout.LayoutParams(-1, host.dp(MainActivity.HEADER_ROW_HEIGHT_DP)));
         LinearLayout tabs = CollectionChrome.tabs(host, host.palette, collectionMode, mode -> {
             collectionMode = mode;
             host.prefs.edit().putInt("collection_mode", mode).apply();

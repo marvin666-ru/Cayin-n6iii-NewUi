@@ -13,13 +13,15 @@ import java.util.function.IntConsumer;
 final class CollectionChrome {
     private CollectionChrome() { }
 
-    static LinearLayout header(Context context, Palette palette, Runnable openMenu,
-                               Runnable openLibrary) {
+    record Header(LinearLayout view, FrameLayout menuButton) { }
+
+    static Header header(Context context, Palette palette, Runnable openMenu, Runnable openLibrary) {
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(context, 20), 0, dp(context, 20), 0);
-        addHeaderButton(header, palette, LibraryIconView.MENU, UiText.get(R.string.hifi_menu_122f71), openMenu);
+        FrameLayout menuButton = addHeaderButton(header, palette, LibraryIconView.MENU,
+                UiText.get(R.string.hifi_menu_122f71), openMenu);
         TextView title = new TextView(context);
         title.setText(UiText.get(R.string.hifi_collection_287491));
         title.setTextSize(21);
@@ -28,7 +30,7 @@ final class CollectionChrome {
         title.setGravity(Gravity.CENTER);
         header.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
         addHeaderButton(header, palette, LibraryIconView.LIBRARY, UiText.get(R.string.hifi_library_0a20dd), openLibrary);
-        return header;
+        return new Header(header, menuButton);
     }
 
     static LinearLayout tabs(Context context, Palette palette, int currentMode,
@@ -63,8 +65,8 @@ final class CollectionChrome {
         return tabs;
     }
 
-    private static void addHeaderButton(LinearLayout header, Palette palette, int kind,
-                                        String label, Runnable action) {
+    private static FrameLayout addHeaderButton(LinearLayout header, Palette palette, int kind,
+                                               String label, Runnable action) {
         Context context = header.getContext();
         FrameLayout button = new FrameLayout(context);
         LibraryIconView icon = new LibraryIconView(context, kind, Palette.ICON);
@@ -75,6 +77,7 @@ final class CollectionChrome {
         button.setContentDescription(label);
         button.setFocusable(true);
         button.setOnClickListener(v -> action.run());
+        return button;
     }
 
     private static int dp(Context context, float value) {

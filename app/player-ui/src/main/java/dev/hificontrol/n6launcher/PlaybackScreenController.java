@@ -15,6 +15,7 @@ import android.graphics.Bitmap;
 import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.IBinder;
+import android.provider.DocumentsContract;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -517,6 +518,8 @@ final class PlaybackScreenController implements QueueScreenController.PlaybackAc
         }
     }
 
+    private String pendingLyricsTrack;
+
     private void showLyrics() {
         if (trackUri.isEmpty()) return;
         Uri uri = Uri.parse(trackUri);
@@ -531,12 +534,47 @@ final class PlaybackScreenController implements QueueScreenController.PlaybackAc
 
         host.menuUi.showMenuSheet(dialog, body);
         host.libraryCoordinator.execute(() -> {
-            String found = TrackLyrics.read(host, uri, tree, folder);
+            TrackLyrics.Result result = TrackLyrics.lookup(host, uri, tree, folder);
             host.libraryCoordinator.deliver(() -> {
-                if (dialog.isShowing()) lyrics.setText(found.isEmpty()
-                        ? UiText.get(R.string.hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6) : found);
+                if (!dialog.isShowing()) return;
+                if (!result.text().isEmpty()) {
+                    lyrics.setText(result.text());
+                } else if (result.folderToAuthorize() != null) {
+                    lyrics.setText(UiText.get(R.string.hifi_lyrics_allow_folder_description));
+                    host.menuUi.menuAction(body, UiText.get(R.string.hifi_lyrics_allow_folder), LibraryIconView.FOLDER,
+                            () -> chooseLyricsFolder(uri, result.folderToAuthorize(), dialog));
+                } else {
+                    lyrics.setText(UiText.get(R.string.hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6));
+                }
             });
         });
+    }
+
+    @SuppressWarnings("deprecation") // The launcher forwards picker results through its Activity.
+    private void chooseLyricsFolder(Uri track, Uri initialFolder, Dialog dialog) {
+        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                .putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialFolder);
+        try {
+            host.startActivityForResult(picker, PICK_LYRICS_FOLDER);
+            pendingLyricsTrack = track.toString();
+            dialog.dismiss();
+        } catch (android.content.ActivityNotFoundException ignored) {
+            host.message(UiText.get(R.string.hifi_folder_access_was_not_saved_deade4));
+        }
+    }
+
+    void onLyricsFolderResult(Uri folder) {
+        String requestedTrack = pendingLyricsTrack;
+        pendingLyricsTrack = null;
+        if (folder != null) {
+            try {
+                host.getContentResolver().takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (SecurityException ignored) {
+                host.message(UiText.get(R.string.hifi_folder_access_was_not_saved_deade4));
+            }
+        }
+        if (trackUri.equals(requestedTrack)) showLyrics();
     }
 
     private void showCurrentAlbum() {

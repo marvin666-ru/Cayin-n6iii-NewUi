@@ -190,7 +190,9 @@
     <string name="hifi_could_not_open_player_e42fac" formatted="false">"Could not open player"</string>
     <string name="hifi_lyrics_94172b" formatted="false">"Lyrics"</string>
     <string name="hifi_reading_lyrics_ce5057" formatted="false">"Reading lyrics…"</string>
-    <string name="hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6" formatted="false">"This track has no embedded lyrics or adjacent .lrc file."</string>
+    <string name="hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6" formatted="false">"No embedded lyrics or matching .lrc or .txt file was found next to this track."</string>
+    <string name="hifi_lyrics_allow_folder_description">Allow read access to the track folder to look for matching .lrc and .txt files.</string>
+    <string name="hifi_lyrics_allow_folder">Allow folder access</string>
     <string name="hifi_track_not_found_in_library_d29bbe" formatted="false">"Track not found in library"</string>
     <string name="hifi_library_is_still_loading_61de83" formatted="false">"Library is still loading"</string>
     <string name="hifi_artist_albums_77cad9" formatted="false">"Artist albums"</string>

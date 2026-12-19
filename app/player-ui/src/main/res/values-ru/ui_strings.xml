@@ -190,7 +190,9 @@
     <string name="hifi_could_not_open_player_e42fac" formatted="false">"Не удалось открыть плеер"</string>
     <string name="hifi_lyrics_94172b" formatted="false">"Текст песни"</string>
     <string name="hifi_reading_lyrics_ce5057" formatted="false">"Читаем текст…"</string>
-    <string name="hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6" formatted="false">"Для этого трека нет встроенного текста или файла .lrc рядом с ним."</string>
+    <string name="hifi_this_track_has_no_embedded_lyrics_or_adjacent_lrc_file_b426e6" formatted="false">"У трека нет встроенного текста или одноимённого файла .lrc или .txt рядом."</string>
+    <string name="hifi_lyrics_allow_folder_description">Чтобы искать файлы .lrc и .txt рядом с треком, разрешите чтение его папки.</string>
+    <string name="hifi_lyrics_allow_folder">Разрешить доступ к папке</string>
     <string name="hifi_track_not_found_in_library_d29bbe" formatted="false">"Трек не найден в медиатеке"</string>
     <string name="hifi_library_is_still_loading_61de83" formatted="false">"Медиатека ещё загружается"</string>
     <string name="hifi_artist_albums_77cad9" formatted="false">"Альбомы исполнителя"</string>
