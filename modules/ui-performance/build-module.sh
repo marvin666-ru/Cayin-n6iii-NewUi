@@ -6,7 +6,7 @@ mkdir -p "$root/build"
 stage=$(mktemp -d "$root/build/.stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT HUP INT TERM
 mkdir -p "$stage/module"
-for file in module.prop service.sh customize.sh uninstall.sh skip_mount; do
+for file in module.prop service.sh customize.sh uninstall.sh controls.sh skip_mount; do
     test -f "$root/$file"
     cp "$root/$file" "$stage/module/$file"
 done

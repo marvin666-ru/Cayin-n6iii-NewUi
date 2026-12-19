@@ -72,7 +72,7 @@ After reboot, check brightness in the compact shade, expand the second row by sw
 
 ## Optional performance module
 
-Install UI Performance as a separate Magisk ZIP and reboot. It is not required for the launcher, does not overclock the kernel and is not an audio mod. Raising the GPU minimum with the screen on may increase heat and battery usage.
+Install UI Performance as a separate Magisk ZIP and reboot. It adds an optional performance profile for the launcher. Raising the GPU minimum with the screen on may increase heat and battery usage.
 
 Do not combine the old separate Quickstep/palette/icon modules with the consolidated UI Bundle. If they are already installed, retain rollback files and plan the migration first. Do not disable stock system components indiscriminately.
 

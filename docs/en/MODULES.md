@@ -7,7 +7,7 @@ Supported: **Cayin N6iii / R202 / official firmware 1.7 / Android 12 only**. Scr
 | Component | ID | Version | Format |
 |---|---|---|---|
 | UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | Magisk ZIP |
-| UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | Magisk ZIP |
+| UI Performance | `cayin_n6iii_ui_perf` | 1.3 / code 4 | Magisk ZIP |
 | Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.7.45 / code 89 | LSPosed APK |
 
 The theme is not a Magisk ZIP. Third-party LSPosed and Magisk are not included as our components.
@@ -36,7 +36,7 @@ sh modules/ui-performance/build-module.sh
 
 Output: `modules/ui-performance/build/cayin-n6iii-ui-performance.zip`.
 
-CPU governor: performance. GPU minimum: 600 MHz with the screen on, 320 MHz with it off. Maximum frequencies, voltages and thermal protection are unchanged. Screen transitions use events and a backlight-state check, not continuous screen polling. FPS gains are not guaranteed, and battery use may rise.
+With the screen on, the CPU uses `performance` and the GPU floor is 600 MHz. With the screen off, the CPU switches to `schedutil` and the GPU floor is 320 MHz. The profile responds to screen events and checks the backlight state. The higher GPU floor can increase battery use.
 
 See [installation](INSTALL.md) and [rollback](RECOVERY.md). original_state and apply.log are device-generated files and must not ship in the ZIP. Do not manually execute installation/boot/removal scripts on the Mac.
 

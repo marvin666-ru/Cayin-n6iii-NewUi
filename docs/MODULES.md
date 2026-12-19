@@ -7,7 +7,7 @@
 | Компонент | ID | Версия локального кандидата | Формат |
 |---|---|---|---|
 | UI Bundle | `hifi_n6iii_ui_bundle` | 1.22 / code 23 | ZIP Magisk |
-| UI Performance | `cayin_n6iii_ui_perf` | 1.1 / code 2 | ZIP Magisk |
+| UI Performance | `cayin_n6iii_ui_perf` | 1.3 / code 4 | ZIP Magisk |
 | Hi-Fi System Theme | `dev.hificontrol.n6iii.shadeprobe` | 1.7.45 / code 89 | APK LSPosed |
 
 Третья строка не является Magisk-модулем. Сторонний LSPosed и Magisk не входят в наш архив.
@@ -36,7 +36,7 @@ sh modules/ui-performance/build-module.sh
 
 Выход: `modules/ui-performance/build/cayin-n6iii-ui-performance.zip`.
 
-CPU: governor performance; минимум GPU при включённом экране — 600 МГц, при выключенном — 320 МГц. Максимальная частота, напряжения и термозащита не меняются. Переключение основано на событии и проверке состояния подсветки; постоянного опроса экрана нет. Это не гарантирует прирост FPS и может увеличивать расход батареи.
+При включённом экране CPU использует `performance`, минимум GPU — 600 МГц. При выключенном экране CPU переключается на `schedutil`, минимум GPU — 320 МГц. Профиль применяется по событию экрана после проверки состояния подсветки. Повышенный минимум GPU может увеличить расход батареи.
 
 Установка и удаление описаны в [INSTALL.md](INSTALL.md) и [RECOVERY.md](RECOVERY.md). `original_state` и `apply.log` создаются на устройстве, не должны поставляться внутри ZIP. Скрипты установки/загрузки/удаления на Mac вручную не запускать.
 
